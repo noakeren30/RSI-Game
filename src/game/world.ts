@@ -1,10 +1,28 @@
 import type { BossDef, Message, Quiz, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
 import type { Difficulty } from './difficulty';
+import type { PowerKind } from './powerups';
 
 export interface Bullet {
   x: number;
   y: number;
+  /** Power Shot: bigger, and smashes through drones. */
+  big?: boolean;
+}
+
+/** A falling power-up capsule. */
+export interface Capsule {
+  x: number;
+  y: number;
+  kind: PowerKind;
+}
+
+/** Active power-ups: seconds left for timed ones, and the one-hit bubble. */
+export interface Powers {
+  rapid: number;
+  power: number;
+  hitl: number;
+  bubble: boolean;
 }
 
 /** A message card riding a saucer. x is the centre, y the top of the card. */
@@ -96,6 +114,8 @@ export interface World {
   ships: MessageShip[];
   drones: Drone[];
   shots: EnemyShot[];
+  capsules: Capsule[];
+  powers: Powers;
   boss: Boss | null;
   /** The card under the scanner beam this step, if any. */
   scanTarget: MessageShip | null;
@@ -150,6 +170,8 @@ export function createWorld(
     ships: [],
     drones: [],
     shots: [],
+    capsules: [],
+    powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
     boss: null,
     scanTarget: null,
     bossDone: false,

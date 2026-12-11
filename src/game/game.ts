@@ -6,6 +6,7 @@ import { fireAttack } from './boss/patterns';
 import { circlesOverlap, pointInEllipse, pointInRect } from './collisions';
 import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
+import { HITL_SLOW, POWERS, rollDrop, type PowerKind } from './powerups';
 import {
   bossHealth,
   buildWave,
@@ -38,6 +39,14 @@ export type GameEvents = {
   };
   learned: { msg: Message };
   dronePopped: { x: number; y: number; points: number };
+  /** A power-up capsule was caught. */
+  powerUp: { kind: PowerKind; x: number; y: number };
+  /** The Firewall Bubble absorbed a hit. */
+  bubblePopped: { x: number; y: number };
+  /** Kill Switch: every drone shut down. */
+  killSwitch: { count: number };
+  /** A capsule fell off the bottom uncaught. */
+  capsuleMissed: { kind: PowerKind };
   /** The scanner revealed a card's hidden reasoning. */
   scanned: { msg: Message; x: number; y: number };
   playerHit: { x: number; y: number; cause: 'drone' | 'boss' };
@@ -163,16 +172,20 @@ export class Game {
     this.fire(dt, input);
     for (const b of w.bullets) b.y -= FEEL.bulletSpeed * dt;
     w.bullets = w.bullets.filter((b) => b.y > -10);
+    this.updatePowers(dt);
 
-    if (w.boss) this.updateBoss(dt);
+    // Human-in-the-Loop slows everything except the player.
+    const edt = w.powers.hitl > 0 ? dt * HITL_SLOW : dt;
+    if (w.boss) this.updateBoss(edt);
     if (this.halted) return;
-    if (w.banner <= 0 && !w.boss) this.spawn(dt);
-    this.updateShips(dt);
+    if (w.banner <= 0 && !w.boss) this.spawn(edt);
+    this.updateShips(edt);
     if (this.halted) return;
-    this.updateDrones(dt);
+    this.updateDrones(edt);
     if (this.halted) return;
-    this.updateShots(dt);
+    this.updateShots(edt);
     if (this.halted) return;
+    this.updateCapsules(dt);
 
     if (!w.queue.length && !w.ships.length && w.banner <= 0 && !w.boss && !w.bossDone) {
       if (w.training) {
@@ -302,8 +315,8 @@ export class Game {
     p.cooldown -= dt;
     if (p.scanning) return; // The beam replaces the gun while it's on: check, then act.
     if (!(input.fire || input.pointerX !== null) || p.cooldown > 0) return;
-    p.cooldown = FEEL.fireCooldown;
-    w.bullets.push({ x: p.x, y: p.y - 22 });
+    p.cooldown = FEEL.fireCooldown * (w.powers.rapid > 0 ? 0.5 : 1);
+    w.bullets.push({ x: p.x, y: p.y - 22, big: w.powers.power > 0 });
     this.events.emit('shoot', { x: p.x, y: p.y });
   }
 
@@ -343,6 +356,69 @@ export class Game {
       target.revealed = true;
       this.events.emit('scanned', { msg: target.msg, x: target.x, y: target.y + target.h / 2 });
     }
+  }
+
+  // ---------------------------------------------------------------- power-ups
+
+  private popDrone(d: World['drones'][number]): void {
+    const w = this.world;
+    remove(w.drones, d);
+    this.addScore(POINTS.drone);
+    this.events.emit('dronePopped', { x: d.x, y: d.y, points: POINTS.drone });
+    if (w.training) return;
+    const kind = rollDrop(w.diff.id, w.rng);
+    if (kind) w.capsules.push({ x: d.x, y: d.y, kind });
+  }
+
+  private updatePowers(dt: number): void {
+    const p = this.world.powers;
+    p.rapid = Math.max(0, p.rapid - dt);
+    p.power = Math.max(0, p.power - dt);
+    p.hitl = Math.max(0, p.hitl - dt);
+  }
+
+  private updateCapsules(dt: number): void {
+    const w = this.world;
+    for (const c of [...w.capsules]) {
+      c.y += 95 * dt;
+      if (circlesOverlap(w.player.x, w.player.y, 22, c.x, c.y, 12)) {
+        remove(w.capsules, c);
+        this.collect(c.kind, c.x, c.y);
+      } else if (c.y > w.H + 20) {
+        remove(w.capsules, c);
+        this.events.emit('capsuleMissed', { kind: c.kind });
+      }
+    }
+  }
+
+  /** Applies a power-up. Public so tests and the debug panel can grant one. */
+  collect(kind: PowerKind, x = this.world.player.x, y = this.world.player.y): void {
+    const w = this.world;
+    const secs = POWERS[kind].seconds;
+    if (kind === 'rapid') w.powers.rapid = secs;
+    else if (kind === 'power') w.powers.power = secs;
+    else if (kind === 'hitl') w.powers.hitl = secs;
+    else if (kind === 'bubble') w.powers.bubble = true;
+    else if (kind === 'patch') {
+      if (w.lives < w.diff.maxLives) w.lives++;
+      else this.addScore(POINTS.drone * 10);
+    } else if (kind === 'killswitch') {
+      const count = w.drones.length;
+      for (const d of [...w.drones]) this.popDrone(d);
+      w.shots = [];
+      this.events.emit('killSwitch', { count });
+    }
+    this.events.emit('powerUp', { kind, x, y });
+  }
+
+  /** The Firewall Bubble takes a hit instead of the ship. Returns true if it did. */
+  private absorbHit(x: number, y: number): boolean {
+    const w = this.world;
+    if (!w.powers.bubble) return false;
+    w.powers.bubble = false;
+    w.player.invulnerable = Math.max(w.player.invulnerable, 1);
+    this.events.emit('bubblePopped', { x, y });
+    return true;
   }
 
   private spawnShip(msg: Message, trick = false): MessageShip {
@@ -409,7 +485,7 @@ export class Game {
       const rect = { x: s.x - s.w / 2, y: s.y, w: s.w, h: s.h + 24 };
       // A card can only be shot once some of it is on screen: no blocking what you can't read.
       const visible = s.y + s.h > 10;
-      const hit = visible && w.bullets.find((b) => pointInRect(b.x, b.y, rect, 4));
+      const hit = visible && w.bullets.find((b) => pointInRect(b.x, b.y, rect, b.big ? 10 : 4));
       if (hit) {
         remove(w.bullets, hit);
         remove(w.ships, s);
@@ -454,16 +530,16 @@ export class Game {
       if (d.x < 10 || d.x > w.W - 10) d.vx *= -1;
     }
     for (const d of [...w.drones]) {
-      const hit = w.bullets.find((b) => circlesOverlap(b.x, b.y, 6, d.x, d.y, d.r));
+      const hit = w.bullets.find((b) => circlesOverlap(b.x, b.y, b.big ? 14 : 6, d.x, d.y, d.r));
       if (hit) {
-        remove(w.bullets, hit);
-        remove(w.drones, d);
-        this.addScore(POINTS.drone);
-        this.events.emit('dronePopped', { x: d.x, y: d.y, points: POINTS.drone });
+        // Power Shot smashes through drones and keeps going.
+        if (!hit.big) remove(w.bullets, hit);
+        this.popDrone(d);
         continue;
       }
       if (circlesOverlap(w.player.x, w.player.y, 18, d.x, d.y, d.r)) {
         remove(w.drones, d);
+        if (this.absorbHit(d.x, d.y)) continue;
         this.loseLife(d.x, d.y, 'drone');
         if (this.halted) return;
       }
@@ -481,6 +557,7 @@ export class Game {
       if (w.player.invulnerable <= 0 && circlesOverlap(w.player.x, w.player.y, 12, s.x, s.y, 6)) {
         remove(w.shots, s);
         w.player.invulnerable = 1.2;
+        if (this.absorbHit(s.x, s.y)) continue;
         this.loseLife(w.player.x, w.player.y, 'boss');
         if (this.halted) return;
       }
