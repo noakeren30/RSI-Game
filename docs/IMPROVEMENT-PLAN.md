@@ -99,6 +99,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** a playtest produces a filled-in report with real numbers in under 20 minutes.
 
 ### Wave 3: High scores, pause and first run
+**Status:** ✅ Built (pause and settings, high-score table with initials, CONTINUE? countdown, training simulation). ⏳ First-timer test still to do: see [playtests/wave-03.md](playtests/wave-03.md).
+
 *Goal: classic arcade loops, and nobody gets lost.*
 - **UI and UX:**
   - A **high-score table with 3-letter initials** entry (saved locally).

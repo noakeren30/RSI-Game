@@ -86,6 +86,8 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 
 **Between waves:** a debrief question. A right answer gives +1 life and −15% takeover. A **field guide** under the game collects every red flag you've met.
 
+**Arcade extras:** a first-run **training simulation** with Commander Volt, one **CONTINUE?** per game (half lives, score resets), and a **top-5 table** with 3-letter initials for each difficulty. Everything is saved on your device only.
+
 ### Difficulty
 
 | | Cadet | Pilot | Ace |
@@ -98,7 +100,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 
 ### Controls
 
-- **Keyboard:** ← → or A / D to fly, hold Space to fire, M to mute, C to switch CRT effects off (clean screen).
+- **Keyboard:** ← → or A / D to fly, hold Space to fire, P or Esc to pause, M to mute, C to switch CRT effects off (clean screen). More options (volumes, shake, large text, auto-fire) are in Settings.
 - **Playtesting:** add `?debug` to the address and press ` for the playtest panel (stats, debug controls, copy report). See [the playtest template](docs/playtests/TEMPLATE.md).
 - **Touch or mouse:** press and drag to fly. You fire while pressing.
 
@@ -249,7 +251,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
-| M2: Arcade feel | 🚧 In progress | Waves 1–4. Waves 1 (Max neon) and 2 (playtest kit, attract mode) are built; human fun tests are pending |
+| M2: Arcade feel | 🚧 In progress | Waves 1–4. Waves 1–3 are built (Max neon; playtest kit and attract mode; high scores, pause, continue and training); human fun tests are pending |
 | M3: Learning layer | Planned | Waves 5–11 |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |
