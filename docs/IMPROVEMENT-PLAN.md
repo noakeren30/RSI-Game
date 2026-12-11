@@ -239,6 +239,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** do combos tempt careless shooting? If so, retune.
 - **Done when:** combo play raises engagement without lowering accuracy.
 
+**Status:** ✅ Built: combos (x2 at 3, x4 at 7, x8 at 12, any card mistake resets), PERFECT SECTOR (+5,000, needs 5+ cards), daily challenge (date seed, Pilot, adaptive/repetition/upgrades off, local best), 12 badges, and the true ending (built in Wave 12). ⏳ Human test: see [playtests/wave-13.md](playtests/wave-13.md).
+
 ### Wave 14: UI and UX overhaul
 *Goal: feels like a shipped arcade game, on every device.*
 - **UI and UX:**

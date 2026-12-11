@@ -1,6 +1,7 @@
 import { DIFFICULTY_ORDER, isDifficultyId, type DifficultyId } from '../game/difficulty';
 import { ENEMY_ORDER } from '../game/malware';
 import { parseMastery, type Mastery } from '../game/mastery';
+import { BADGES } from '../game/badges';
 import {
   COSMETICS,
   DEFAULT_EQUIPPED,
@@ -46,6 +47,10 @@ export interface SaveData {
   runs: number;
   /** Wave 12: seen the true ending. */
   endingSeen: boolean;
+  /** Wave 13: badges, counters for counter badges, and today's daily best. */
+  badges: string[];
+  counters: Record<string, number>;
+  daily: { date: string; best: number } | null;
 }
 
 export interface ScoreEntry {
@@ -79,6 +84,9 @@ export const defaultSave = (): SaveData => ({
   mastery: {},
   runs: 0,
   endingSeen: false,
+  badges: [],
+  counters: {},
+  daily: null,
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -144,6 +152,23 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
           data.upgrades[id] = Math.min(v!, UPGRADES[id].costs.length);
       }
       data.mastery = parseMastery(parsed.mastery);
+      if (Array.isArray(parsed.badges))
+        data.badges = [
+          ...new Set(parsed.badges.filter((b): b is string => BADGES.some((x) => x.id === b))),
+        ];
+      if (parsed.counters && typeof parsed.counters === 'object')
+        for (const [k, v] of Object.entries(parsed.counters))
+          if (/^[a-z]{2,20}$/.test(k) && Number.isInteger(v) && (v as number) >= 0)
+            data.counters[k] = v as number;
+      const d = parsed.daily;
+      if (
+        d &&
+        typeof d.date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(d.date) &&
+        Number.isInteger(d.best) &&
+        d.best >= 0
+      )
+        data.daily = { date: d.date, best: d.best };
       if (Number.isInteger(parsed.runs) && parsed.runs! >= 0) data.runs = parsed.runs!;
       if (Array.isArray(parsed.bestiary))
         data.bestiary = [

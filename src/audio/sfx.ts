@@ -160,6 +160,22 @@ export class Sfx {
     on('scanStart', this.scanStart);
     on('wormHit', (e) => this.wormHit(e.split));
     on('agentHit', (e) => this.agentHit(e.destroyed));
+    on('combo', (e) =>
+      this.notes(
+        e.mult === 8
+          ? [523, 659, 784, 1047, 1319, 1568]
+          : e.mult === 4
+            ? [523, 784, 1047]
+            : [523, 784],
+        0.05,
+        'square',
+        0.07,
+      ),
+    );
+    on('comboLost', () => this.notes([392, 330, 262], 0.06, 'triangle', 0.05));
+    on('perfectWave', () =>
+      this.notes([523, 659, 784, 1047, 784, 1047, 1319], 0.08, 'square', 0.07),
+    );
     on('turnSpotted', () => this.notes([784, 988, 1175, 1568, 1976], 0.05, 'square', 0.07));
     on('replicated', this.replicate);
     on('pointsEaten', this.chomp);

@@ -1149,3 +1149,37 @@ button.buy {
     animation: none;
   }
 }
+
+/* Badges (Wave 13). */
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.badges > .guide-stats {
+  grid-column: 1 / -1;
+}
+.badge-tile {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--yellow, #f9c80e);
+  background: radial-gradient(circle at 50% 30%, #2a1458, #0d0221);
+  font-size: 0.8em;
+}
+.badge-tile .bi {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.badge-tile b {
+  font: 8px/1.6 var(--pixel);
+  color: var(--yellow, #f9c80e);
+  text-transform: uppercase;
+}
+.badge-tile.locked {
+  filter: grayscale(1);
+  opacity: 0.45;
+}

@@ -2,6 +2,7 @@ import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { bossRadii } from '../game/boss/boss';
 import { POWERS, type PowerKind } from '../game/powerups';
 import type { World } from '../game/world';
+import { multiplier } from '../game/combo';
 import { pixelArt } from './pixelart';
 import { FONT_PIXEL, hex, mix, PAL } from './palette';
 
@@ -35,6 +36,8 @@ export class Hud {
   private readonly wipeText2 = new Text({ text: 'LOGS DELETED', style: pixel(8, 0x9a9a9a) });
   /** Ransomware: a warning while the gun is locked. */
   private readonly lockText = new Text({ text: '', style: pixel(9, 0xff6c11) });
+  /** Wave 13: the combo multiplier under the score. */
+  private readonly comboText = new Text({ text: '', style: pixel(9, PAL.yellow) });
   private lastLives = -1;
   private lastW = -1;
   private lastBackingW = -1;
@@ -71,6 +74,7 @@ export class Hud {
       this.wipeText,
       this.wipeText2,
       this.lockText,
+      this.comboText,
       this.bannerBig,
       this.bannerSmall,
     );
@@ -224,6 +228,13 @@ export class Hud {
       }
       this.wipeText.position.set(14, 20);
       this.wipeText2.position.set(14, w.H - 42);
+    }
+    const mult = multiplier(w.combo);
+    this.comboText.visible = mult > 1;
+    if (mult > 1) {
+      this.comboText.text = `x${mult} COMBO ${w.combo}`;
+      this.comboText.position.set(12, 54);
+      this.comboText.scale.set(1 + Math.max(0, Math.sin(t * 6)) * 0.06);
     }
     this.lockText.visible = w.gunLock > 0;
     if (w.gunLock > 0) {

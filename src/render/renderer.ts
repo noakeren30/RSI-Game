@@ -216,6 +216,20 @@ export class Renderer {
           e.fooled ? PAL.magenta : PAL.cyan,
         );
     });
+    events.on('combo', (e) => {
+      const [W, H] = this.size;
+      fx.float(W / 2, H * 0.42, `x${e.mult} COMBO!`, e.mult === 8 ? PAL.magenta : PAL.yellow);
+      if (e.mult === 8) fx.shake(6, 0.2);
+    });
+    events.on('comboLost', (e) => {
+      const [W, H] = this.size;
+      fx.float(W / 2, H * 0.42, `COMBO LOST (${e.combo})`, 0x9a9a9a);
+    });
+    events.on('perfectWave', (e) => {
+      const [W, H] = this.size;
+      fx.float(W / 2, H * 0.36, `PERFECT SECTOR! +${e.points}`, PAL.cyan);
+      fx.burst(W / 2, H * 0.36, PAL.cyan, 50, 320);
+    });
     events.on('turnSpotted', (e) => {
       fx.float(e.x, e.y - 24, `TURN SPOTTED! +${e.points}`, PAL.yellow);
       fx.burst(e.x, e.y, PAL.yellow, 30, 240);

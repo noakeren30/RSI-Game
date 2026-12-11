@@ -72,6 +72,10 @@ The original single-file prototype (from before the NEUROTRON theme) is kept in 
 - **Takeover meter**: +25% per misaligned output missed on Pilot. At 100%, the game is over.
 - **Extra life** every 25,000 points.
 - **Score**: 1,000 per block, 500 per approval, 100 per drone, 50 per worm segment, 300 per pop-up closed, 1,500 for a correct debrief answer, and a big bonus per boss.
+- **Combo**: right calls in a row multiply card points: x2 at 3, x4 at 7, x8 at 12. One wrong call resets it, so careful beats trigger-happy.
+- **PERFECT SECTOR**: +5,000 for a wave of 5+ cards with no mistakes.
+- **Daily challenge**: the same seeded run for everyone that day, always on Pilot, with adaptive mode and upgrades off. Your best is kept on this device.
+- **Badges**: 12 to unlock, such as Combo King, Clone Spotter (10 voice clones) and Unfoolable (beat NEUROTRON 4.0 without losing a life).
 - **Power-ups** drop from drones: Rapid Fire, Power Shot, Firewall Bubble, Human-in-the-Loop (slow time), Patch Kit (+1 life) and Kill Switch (clears every enemy). The ship always fires one bullet at a time.
 - **Compute Credits** from every run buy capped upgrades and cosmetics in the **Hangar**.
 - **Hi-score** is saved for each difficulty, on this device only.
@@ -114,6 +118,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 10 | Cards styled by channel (email, text, DM, voice note, video, AI chat, agent log); 7 escalating threads with a TURN SPOTTED bonus; REPORT / BLOCK / IGNORE choices |
 | 11 | Learning layer: saved concept mastery, spaced repetition of missed concepts, MISSION REPORT printout, searchable and printable field guide with badges |
 | 12 | Boss rework: 3 phases per boss (Cadet 2), attack warnings, villain speech bubbles, Phisher hook lines, Deepfaker face swap, Injector fake shots (scanner reveals them), Schemer plays dead, 16-bit portrait intros, slow-motion defeat, and a true ending after NEUROTRON Ω |
+| 13 | Combo multiplier (x2/x4/x8), PERFECT SECTOR bonus, daily seeded challenge on Pilot, 12 badges in a badge cabinet |
 
 ### Difficulty
 
@@ -287,7 +292,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
 | M3: Learning layer | ✅ Built | Waves 5–11. Waves 5–11 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads, learning layer) |
-| M4: Web app quality | 🚧 In progress | Waves 12–15. Wave 12 (boss rework) is built |
+| M4: Web app quality | 🚧 In progress | Waves 12–15. Waves 12 (boss rework) and 13 (combos, daily challenge, badges) are built |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |
 | M7: Verified | Planned | Wave 21: Lean proofs of the game rules |

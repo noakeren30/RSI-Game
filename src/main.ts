@@ -10,8 +10,19 @@ import { autopilot } from './game/autopilot';
 import { FEEL } from './game/feel';
 import { insertScore, qualifies } from './game/highscores';
 import type { PowerKind } from './game/powerups';
-import { buyUpgrade, COSMETICS, creditsForRun, loadoutFor, nextGoal } from './game/hangar';
+import {
+  buyUpgrade,
+  COSMETICS,
+  creditsForRun,
+  loadoutFor,
+  nextCost,
+  nextGoal,
+  UPGRADE_ORDER,
+} from './game/hangar';
 import { hangarScreen } from './ui/hangar';
+import { dailySeed, dateKey } from './game/daily';
+import { COUNTER_BADGES, unlock } from './game/badges';
+import { renderBadges } from './ui/badges';
 import { adaptSummary } from './game/adaptive';
 import { level, priority, record, type MissionReport } from './game/mastery';
 import type { Message } from '../content/schema';
@@ -164,20 +175,42 @@ async function boot(): Promise<void> {
   const tableFor = (id: DifficultyId, highlight = 0) =>
     scoreTable(save.scores[id], `${DIFFICULTIES[id].name} hi-scores`, highlight);
 
+  /** Wave 13: the current run is today's daily challenge. */
+  let daily = false;
+  let livesAtBoss = 0;
   const startRun = () => {
+    daily = false;
+    beginRun();
+  };
+  const startDaily = () => {
+    daily = true;
+    beginRun();
+  };
+  const beginRun = () => {
     audio.unlock();
     if (state === 'demo') stopDemo();
     if (!save.trainingDone) return startTraining();
     renderer.reset();
-    game.adaptive = save.adaptive;
     save.runs++;
     writeSave(save);
-    game.priority = (m) => priority(save.mastery, m, save.runs);
     mission = { spotted: 0, approved: 0, fresh: [], practise: [], mastered: [] };
-    game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades));
+    if (daily) {
+      // Same run for everyone today: Pilot, no adaptive, no repetition order, no upgrades.
+      game.adaptive = false;
+      game.priority = null;
+      game.newRun(DIFFICULTIES.pilot, dailySeed());
+    } else {
+      game.adaptive = save.adaptive;
+      game.priority = (m) => priority(save.mastery, m, save.runs);
+      game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades));
+    }
     commander.newRun();
-    recorder.startRun(diffId);
-    renderer.hiScore = save.best[diffId];
+    recorder.startRun(daily ? 'pilot' : diffId);
+    renderer.hiScore = daily
+      ? save.daily?.date === dateKey()
+        ? save.daily.best
+        : 0
+      : save.best[diffId];
     overlay.hide();
     setState('play');
   };
@@ -192,8 +225,13 @@ async function boot(): Promise<void> {
       startRun,
       pickDifficulty,
       () => openSettings(showTitle),
-      startTraining,
+      () => {
+        daily = false;
+        startTraining();
+      },
       () => openHangar(showTitle),
+      startDaily,
+      save.daily?.date === dateKey() ? save.daily.best : null,
     );
   };
 
@@ -208,6 +246,7 @@ async function boot(): Promise<void> {
         save.credits = r.credits;
         save.upgrades = r.levels;
         writeSave(save);
+        if (UPGRADE_ORDER.every((u) => nextCost(u, save.upgrades[u]) === null)) award('hangar');
         sfx.coin();
         return true;
       },
@@ -248,7 +287,7 @@ async function boot(): Promise<void> {
     const finishTraining = () => {
       save.trainingDone = true;
       writeSave(save);
-      startRun();
+      beginRun(); // the run that was asked for: normal or daily
     };
     trainingIntroScreen(
       overlay,
@@ -272,7 +311,7 @@ async function boot(): Promise<void> {
     trainingDoneScreen(overlay, () => {
       save.trainingDone = true;
       writeSave(save);
-      startRun();
+      beginRun(); // the run that was asked for: normal or daily
     });
   });
 
@@ -386,6 +425,15 @@ async function boot(): Promise<void> {
     music.play('title');
     const w = game.world;
     const score = game.finalScore;
+    if (daily) {
+      const today = dateKey();
+      const prev = save.daily?.date === today ? save.daily.best : -1;
+      if (score > prev) save.daily = { date: today, best: score };
+      award('daily');
+      writeSave(save);
+      showResults(reason, score, score > prev, 0);
+      return;
+    }
     const newBest = score > save.best[diffId];
     if (newBest) save.best[diffId] = score;
     writeSave(save);
@@ -416,9 +464,10 @@ async function boot(): Promise<void> {
         reason,
         wave: w.wave,
         score,
-        best: save.best[diffId],
+        best: daily ? (save.daily?.best ?? score) : save.best[diffId],
         newBest,
-        diff: diffId,
+        diff: daily ? 'pilot' : diffId,
+        daily,
         flags: guide.size,
         table: tableFor(diffId, rank),
         earned: lastEarned,
@@ -427,7 +476,7 @@ async function boot(): Promise<void> {
         tuned: adaptSummary(w.adapt),
         mission,
       },
-      startRun,
+      daily ? startDaily : startRun,
       pickDifficulty,
       copyJson,
       () => openHangar(showTitle),
@@ -471,6 +520,42 @@ async function boot(): Promise<void> {
     guide.update(save.mastery);
   };
   guide.update(save.mastery);
+  // Wave 13: badges.
+  const badgeEl = document.getElementById('badges');
+  renderBadges(badgeEl, save.badges);
+  const playing = () => state !== 'demo' && !!game.world && !game.world.training;
+  function award(id: string): void {
+    const b = unlock(save.badges, id);
+    if (!b) return;
+    writeSave(save);
+    renderBadges(badgeEl, save.badges);
+    sfx.coin();
+    comms.say(`BADGE UNLOCKED: ${b.icon} ${b.name}! ${b.desc}`, 5000);
+  }
+  const count = (key: string) => {
+    if (!playing()) return;
+    save.counters[key] = (save.counters[key] ?? 0) + 1;
+    const [id, n] = COUNTER_BADGES[key];
+    if (save.counters[key] >= n) award(id);
+    writeSave(save);
+  };
+  game.events.on('popupClosed', (e) => e.points > 0 && count('popups'));
+  game.events.on('turnSpotted', () => count('turns'));
+  game.events.on('scanned', () => count('scans'));
+  game.events.on('combo', (e) => playing() && e.mult === 8 && award('combo-8'));
+  game.events.on('perfectWave', () => playing() && award('perfect'));
+  game.events.on('bossIntro', () => (livesAtBoss = game.world.lives));
+  game.events.on('bossExploded', (e) => {
+    if (!playing()) return;
+    if (e.boss.id === 'neurotron-4' && game.world.lives >= livesAtBoss) award('schemer-flawless');
+    if (e.boss.id === 'neurotron-omega') award('omega');
+  });
+  game.events.on('threatBlocked', () => {
+    if (playing()) award('first-block');
+    const v = save.mastery['voice-clone'];
+    if (v && v.right >= 10) award('voice-10');
+    if (Object.values(save.mastery).filter((s) => s.streak >= 3).length >= 10) award('master-10');
+  });
   game.events.on('threatBlocked', (e) => {
     if (state !== 'demo') mission.spotted++;
     learn(e.msg, true);
