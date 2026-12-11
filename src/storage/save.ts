@@ -8,6 +8,25 @@ export interface SaveData {
   clean: boolean;
   difficulty: DifficultyId;
   best: Record<DifficultyId, number>;
+  /** 0–1 volume multipliers. */
+  musicVol: number;
+  sfxVol: number;
+  shake: boolean;
+  largeText: boolean;
+  /** Fire all the time without holding a button. */
+  autoFire: boolean;
+  /** The first-run TRAINING SIMULATION has been finished or skipped. */
+  trainingDone: boolean;
+  /** Last initials entered, offered again next time. */
+  initials: string;
+  /** Top scores per difficulty, best first. */
+  scores: Record<DifficultyId, ScoreEntry[]>;
+}
+
+export interface ScoreEntry {
+  initials: string;
+  score: number;
+  wave: number;
 }
 
 const KEY = 'firewall-run/v1';
@@ -18,7 +37,35 @@ export const defaultSave = (): SaveData => ({
   clean: false,
   difficulty: 'pilot',
   best: { cadet: 0, pilot: 0, ace: 0 },
+  musicVol: 1,
+  sfxVol: 1,
+  shake: true,
+  largeText: false,
+  autoFire: false,
+  trainingDone: false,
+  initials: 'AAA',
+  scores: { cadet: [], pilot: [], ace: [] },
 });
+
+const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
+const isInitials = (v: unknown): v is string => typeof v === 'string' && /^[A-Z0-9 ]{3}$/.test(v);
+
+function parseScores(v: unknown): ScoreEntry[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter(
+      (e): e is ScoreEntry =>
+        !!e &&
+        isInitials(e.initials) &&
+        Number.isInteger(e.score) &&
+        e.score >= 0 &&
+        Number.isInteger(e.wave) &&
+        e.wave >= 0,
+    )
+    .map(({ initials, score, wave }) => ({ initials, score, wave }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+}
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -43,9 +90,16 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
       if (typeof parsed.muted === 'boolean') data.muted = parsed.muted;
       if (typeof parsed.clean === 'boolean') data.clean = parsed.clean;
       if (isDifficultyId(parsed.difficulty)) data.difficulty = parsed.difficulty;
+      data.musicVol = vol(parsed.musicVol) ?? data.musicVol;
+      data.sfxVol = vol(parsed.sfxVol) ?? data.sfxVol;
+      for (const k of ['shake', 'largeText', 'autoFire', 'trainingDone'] as const) {
+        if (typeof parsed[k] === 'boolean') data[k] = parsed[k];
+      }
+      if (isInitials(parsed.initials)) data.initials = parsed.initials;
       for (const d of DIFFICULTY_ORDER) {
         const v = parsed.best?.[d];
         if (typeof v === 'number' && v >= 0) data.best[d] = v;
+        data.scores[d] = parseScores(parsed.scores?.[d]);
       }
     }
   } catch {

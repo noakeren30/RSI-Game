@@ -483,3 +483,75 @@ kbd {
   box-shadow: none;
   cursor: pointer;
 }
+
+/* ---- Menus, settings, pause ---- */
+.menu {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.menu button {
+  width: 100%;
+}
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: none;
+}
+button.ghost:hover,
+button.ghost:focus-visible {
+  border-color: var(--cyan);
+}
+.settings {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 16px;
+  text-align: left;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.set-row span {
+  flex: 1;
+}
+.set-row small {
+  display: block;
+  font-size: 17px;
+  opacity: 0.7;
+}
+.set-row input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--cyan);
+  order: 2;
+}
+.set-row input[type='range'] {
+  width: 45%;
+  accent-color: var(--magenta);
+}
+.pausebtn {
+  right: 116px;
+}
+
+/* Large text setting: bigger overlay and page text. */
+body.large-text .box {
+  font-size: 26px;
+}
+body.large-text .box p,
+body.large-text .box li {
+  line-height: 1.35;
+}
+body.large-text main {
+  font-size: 26px;
+}
+.snd[hidden] {
+  display: none;
+}

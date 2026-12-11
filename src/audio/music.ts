@@ -125,6 +125,11 @@ export class Music {
     if (!this.timer) this.timer = setInterval(() => this.pump(), 25);
   }
 
+  /** Quieter music while paused. */
+  duck(on: boolean): void {
+    this.a.duck(on);
+  }
+
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;

@@ -38,6 +38,19 @@
           <p>Demo · press any key</p>
         </div>
         <button
+          class="snd pausebtn"
+          id="pause"
+          type="button"
+          aria-label="Pause"
+          title="Pause (P)"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        </button>
+        <button
           class="snd"
           id="snd"
           type="button"
@@ -53,8 +66,8 @@
           <ul>
             <li>
               <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to fly, hold
-              <kbd>SPACE</kbd> to fire. <kbd>M</kbd> mutes. <kbd>C</kbd> switches CRT effects off
-              for a clean screen.
+              <kbd>SPACE</kbd> to fire. <kbd>M</kbd> mutes, <kbd>P</kbd> or <kbd>Esc</kbd> pauses.
+              <kbd>C</kbd> switches CRT effects off for a clean screen.
             </li>
             <li>On a phone or with a mouse: press and drag to fly. You fire while pressing.</li>
             <li>

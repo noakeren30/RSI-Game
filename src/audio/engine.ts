@@ -6,6 +6,9 @@ export class AudioEngine {
   music: GainNode | null = null;
   private noise: AudioBuffer | null = null;
   private _muted = false;
+  private musicVol = 1;
+  private sfxVol = 1;
+  private ducked = false;
 
   /** Call from a user gesture (click, key, tap): browsers block audio until then. */
   unlock(): void {
@@ -18,8 +21,8 @@ export class AudioEngine {
         this.master = this.ctx.createGain();
         this.sfx = this.ctx.createGain();
         this.music = this.ctx.createGain();
-        this.sfx.gain.value = 0.7;
-        this.music.gain.value = 0.32;
+        this.sfx.gain.value = 0.7 * this.sfxVol;
+        this.music.gain.value = this.musicGain();
         this.sfx.connect(this.master);
         this.music.connect(this.master);
         this.master.connect(this.ctx.destination);
@@ -29,6 +32,25 @@ export class AudioEngine {
       }
     }
     if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+
+  /** Volume multipliers from settings, 0–1. */
+  setVolumes(music: number, sfx: number): void {
+    this.musicVol = music;
+    this.sfxVol = sfx;
+    if (!this.ctx) return;
+    this.music?.gain.setTargetAtTime(this.musicGain(), this.ctx.currentTime, 0.02);
+    this.sfx?.gain.setTargetAtTime(0.7 * sfx, this.ctx.currentTime, 0.02);
+  }
+
+  /** Turns the music down (pause menu) or back up. */
+  duck(on: boolean): void {
+    this.ducked = on;
+    this.setVolumes(this.musicVol, this.sfxVol);
+  }
+
+  private musicGain(): number {
+    return 0.32 * this.musicVol * (this.ducked ? 0.3 : 1);
   }
 
   get muted(): boolean {

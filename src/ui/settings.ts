@@ -1,0 +1,74 @@
+import type { SaveData } from '../storage/save';
+import type { Overlay } from './overlay';
+
+export type Settings = Pick<
+  SaveData,
+  'musicVol' | 'sfxVol' | 'shake' | 'clean' | 'largeText' | 'autoFire'
+>;
+
+const toggle = (id: string, label: string, hint: string, on: boolean) =>
+  `<label class="set-row"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${label}<small>${hint}</small></span></label>`;
+const slider = (id: string, label: string, v: number) =>
+  `<label class="set-row"><span>${label}</span><input type="range" id="${id}" min="0" max="100" step="10" value="${Math.round(v * 100)}"></label>`;
+
+/** Settings screen. Every change applies at once through onChange. */
+export function settingsScreen(
+  ov: Overlay,
+  s: Settings,
+  onChange: (next: Settings) => void,
+  onBack: () => void,
+): void {
+  const box = ov.show(
+    `<p class="kicker">Cabinet settings</p>
+    <h2>Settings</h2>
+    <div class="settings">
+      ${slider('set-music', 'Music volume', s.musicVol)}
+      ${slider('set-sfx', 'Sound effects volume', s.sfxVol)}
+      ${toggle('set-shake', 'Screen shake', 'The screen jolts on big hits', s.shake)}
+      ${toggle('set-crt', 'CRT effect', 'Curved old-TV screen with scanlines (C key)', !s.clean)}
+      ${toggle('set-large', 'Large text', 'Bigger text on message cards and screens', s.largeText)}
+      ${toggle('set-auto', 'Auto-fire', 'Always shooting, no button to hold. Steer around safe cards!', s.autoFire)}
+    </div>
+    <button id="go">Back</button>`,
+    0,
+  );
+  const val = (id: string) => box.querySelector<HTMLInputElement>(`#${id}`)!;
+  const read = (): Settings => ({
+    musicVol: Number(val('set-music').value) / 100,
+    sfxVol: Number(val('set-sfx').value) / 100,
+    shake: val('set-shake').checked,
+    clean: !val('set-crt').checked,
+    largeText: val('set-large').checked,
+    autoFire: val('set-auto').checked,
+  });
+  box
+    .querySelectorAll('input')
+    .forEach((el) => el.addEventListener('input', () => onChange(read())));
+  // Keys pressed inside the form (arrows on sliders, space on checkboxes) must not reach the game.
+  box.querySelector('.settings')!.addEventListener('keydown', (e) => e.stopPropagation());
+  ov.on('#go', onBack);
+}
+
+/** Pause menu. */
+export function pauseScreen(
+  ov: Overlay,
+  onResume: () => void,
+  onSettings: () => void,
+  onQuit: () => void,
+): void {
+  ov.show(
+    `<p class="kicker">Oversight on hold</p>
+    <h2 class="cool">PAUSED</h2>
+    <p>NEUROTRON is frozen mid-thought. Take your time.</p>
+    <div class="menu">
+      <button id="go" class="start">Resume</button>
+      <button id="set" class="ghost">Settings</button>
+      <button id="quit" class="ghost">Quit to title</button>
+    </div>
+    <p class="keys"><kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>`,
+    300,
+  );
+  ov.on('#go', onResume);
+  ov.on('#set', onSettings);
+  ov.on('#quit', onQuit);
+}

@@ -16,6 +16,7 @@ import { Renderer } from './render/renderer';
 import { loadSave, writeSave } from './storage/save';
 import { copyText, DevPanel, devPanelEnabled } from './ui/devPanel';
 import { FieldGuide } from './ui/fieldGuide';
+import { pauseScreen, settingsScreen, type Settings } from './ui/settings';
 import { Overlay } from './ui/overlay';
 import {
   bossIntroScreen,
@@ -50,6 +51,12 @@ async function boot(): Promise<void> {
   const save = loadSave();
   let diffId: DifficultyId = save.difficulty;
   let state: AppState = 'loading';
+  const pauseBtn = $('pause');
+  pauseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pause();
+    pauseBtn.blur();
+  });
   let idleSince = performance.now();
   let demoEnds = 0;
 
@@ -57,7 +64,6 @@ async function boot(): Promise<void> {
   const renderer = new Renderer();
   await renderer.init(host);
   renderer.prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  renderer.setClean(save.clean);
 
   const audio = new AudioEngine();
   audio.muted = save.muted;
@@ -67,6 +73,14 @@ async function boot(): Promise<void> {
   let [W, H] = renderer.size;
   renderer.resize(W, H);
   const game = new Game(content, renderer.measureLines, W, H);
+  const applySettings = () => {
+    audio.setVolumes(save.musicVol, save.sfxVol);
+    renderer.setClean(save.clean);
+    renderer.setShake(save.shake);
+    game.cardLine = renderer.setLargeText(save.largeText);
+    document.body.classList.toggle('large-text', save.largeText);
+  };
+  applySettings();
   const input = new InputState(host, () => renderer.size[0]);
   renderer.bind(game.events);
   sfx.bind(game.events);
@@ -82,6 +96,7 @@ async function boot(): Promise<void> {
   const setState = (s: AppState) => {
     state = s;
     input.enabled = s === 'play';
+    pauseBtn.hidden = s !== 'play';
     idleSince = performance.now();
     if (s !== 'play') input.clear();
   };
@@ -118,8 +133,54 @@ async function boot(): Promise<void> {
   const showTitle = () => {
     setState('title');
     music.play('title');
-    titleScreen(overlay, diffId, save.best[diffId], startRun, pickDifficulty);
+    titleScreen(overlay, diffId, save.best[diffId], startRun, pickDifficulty, () =>
+      openSettings(showTitle),
+    );
   };
+
+  // ------------------------------------------------------------ settings and pause
+
+  let settingsBack: (() => void) | null = null;
+  const openSettings = (back: () => void) => {
+    setState('settings');
+    settingsBack = back;
+    settingsScreen(
+      overlay,
+      save,
+      (next: Settings) => {
+        Object.assign(save, next);
+        writeSave(save);
+        applySettings();
+        drawTv();
+      },
+      back,
+    );
+  };
+
+  const pause = () => {
+    if (state !== 'play') return;
+    music.duck(true);
+    showPause();
+  };
+  const showPause = () => {
+    setState('paused');
+    pauseScreen(overlay, unpause, () => openSettings(showPause), quitToTitle);
+  };
+  const unpause = () => {
+    music.duck(false);
+    overlay.hide();
+    setState('play');
+  };
+  const quitToTitle = () => {
+    music.duck(false);
+    recorder.progress(game.world.time, game.world.wave, game.world.score);
+    recorder.endRun('quit');
+    renderer.reset();
+    showTitle();
+  };
+  // Switching tabs or apps pauses the game.
+  addEventListener('blur', pause);
+  document.addEventListener('visibilitychange', () => document.hidden && pause());
 
   // ------------------------------------------------------------ attract mode
 
@@ -307,6 +368,11 @@ async function boot(): Promise<void> {
       return;
     }
     activity(e);
+    if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) {
+      if (state === 'play') pause();
+      else if (state === 'paused') unpause();
+      else if (state === 'settings' && settingsBack) settingsBack();
+    }
     if ((e.key === 'm' || e.key === 'M') && !e.repeat) toggleMute();
     if ((e.key === 'c' || e.key === 'C') && !e.repeat) toggleClean();
   });
@@ -352,7 +418,9 @@ async function boot(): Promise<void> {
 
   const loop = new FixedLoop((dt) => {
     if (state !== 'play' && state !== 'demo') return false;
-    game.update(dt, state === 'demo' ? autopilot(game.world) : input);
+    const control =
+      state === 'demo' ? autopilot(game.world) : save.autoFire ? { ...input, fire: true } : input;
+    game.update(dt, control);
     return state === 'play' || state === 'demo';
   });
 

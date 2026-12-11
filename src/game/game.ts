@@ -63,7 +63,6 @@ export interface Input {
 /** Returns how many lines a card's text wraps to at the given width. */
 export type MeasureLines = (text: string, wrapWidth: number) => number;
 
-const CARD_LINE = 22;
 const CARD_PAD = 30;
 
 /**
@@ -74,6 +73,8 @@ export class Game {
   readonly events = new Emitter<GameEvents>();
   world!: World;
   private halted = false;
+  /** Card text line height in px; bigger with the Large text setting. */
+  cardLine = 22;
 
   constructor(
     private readonly content: Content,
@@ -254,7 +255,7 @@ export class Game {
   private spawnShip(msg: Message, trick = false): MessageShip {
     const w = this.world;
     const cw = Math.min(w.W * 0.7, 290);
-    const h = this.measureLines(msg.text, cw - 24) * CARD_LINE + CARD_PAD;
+    const h = this.measureLines(msg.text, cw - 24) * this.cardLine + CARD_PAD;
     const ship: MessageShip = {
       msg,
       x: cw / 2 + 10 + w.rng.next() * Math.max(0, w.W - cw - 20),

@@ -46,13 +46,14 @@ export function makePlayer(): PlayerView {
 
 // ------------------------------------------------------------------ message cards
 
+/** Card text style. Settings → Large text bumps the size; renderer.setLargeText() edits this. */
 export const CARD_TEXT_STYLE = {
   fontFamily: FONT_TERMINAL,
   fontSize: 20,
   lineHeight: 22,
   fill: PAL.ink,
   wordWrap: true,
-} as const;
+};
 
 /** A terminal-window message card riding a neon saucer. Positioned at the card's top-centre. */
 export function makeCard(ship: MessageShip): Container {

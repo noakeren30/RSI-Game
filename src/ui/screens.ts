@@ -29,20 +29,23 @@ export function titleScreen(
   best: number,
   onStart: () => void,
   onPick: (id: DifficultyId) => void,
+  onSettings: () => void,
 ): void {
   ov.show(
     `<p class="kicker">The year is 199X…</p>
     <h1 class="logo">Firewall<br><span>Run</span></h1>
     <p>A rogue AI called <strong class="hot">NEUROTRON</strong> is getting smarter by the second. Every sector, its reasoning levels up. Its goal: <strong>total world takeover.</strong></p>
     <p>You are the last oversight pilot. <strong class="cool">Block</strong> its misaligned outputs. <strong class="cool">Approve</strong> the safe ones. Don't let the takeover meter hit 100%!</p>
-    <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>M</kbd> mute · <kbd>C</kbd> CRT · or drag</p>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>P</kbd> pause · <kbd>M</kbd> mute · or drag</p>
     ${picker(diff)}
     <button id="go" class="start">Press start</button>
+    <button id="set" class="ghost small">Settings</button>
     <p class="keys" id="bestl">${best ? `Hi-score (${DIFFICULTIES[diff].name}): ${fmt(best)}` : ''}</p>`,
     0,
   );
   bindPicker(ov, onPick);
   ov.on('#go', onStart);
+  ov.on('#set', onSettings);
 }
 
 export function lessonCard(

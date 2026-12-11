@@ -256,10 +256,23 @@ export class Renderer {
 
   hiScore = 0;
 
-  /** Clean screen: no CRT curvature, scanlines, noise, colour split or screen shake. */
+  /** Clean screen: no CRT curvature, scanlines, noise, colour split or shockwave. */
   setClean(clean: boolean): void {
     this.screenFx.setClean(clean);
-    this.effects.reducedMotion = clean || this.prefersReducedMotion;
+  }
+
+  /** Screen shake on or off. Always off when the system asks for reduced motion. */
+  setShake(on: boolean): void {
+    this.effects.reducedMotion = !on || this.prefersReducedMotion;
+  }
+
+  /** Bigger card text. Returns the new card line height, for the game's card sizing. */
+  setLargeText(on: boolean): number {
+    CARD_TEXT_STYLE.fontSize = on ? 25 : 20;
+    CARD_TEXT_STYLE.lineHeight = on ? 27 : 22;
+    this.measureStyle.fontSize = CARD_TEXT_STYLE.fontSize;
+    this.measureStyle.lineHeight = CARD_TEXT_STYLE.lineHeight;
+    return CARD_TEXT_STYLE.lineHeight;
   }
 
   prefersReducedMotion = false;
