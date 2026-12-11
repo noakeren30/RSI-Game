@@ -1,6 +1,9 @@
 /** DOM overlay shown over the game for menus and cards. */
 export const esc = (s: string): string =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 
 export class Overlay {
   constructor(
@@ -20,7 +23,7 @@ export class Overlay {
     if (lockMs > 0) buttons.forEach((b) => (b.disabled = true));
     setTimeout(() => {
       buttons.forEach((b) => (b.disabled = false));
-      this.box.querySelector<HTMLElement>(focus)?.focus();
+      this.box.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
     }, lockMs);
     return this.box;
   }

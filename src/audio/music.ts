@@ -80,7 +80,18 @@ export const SONGS = {
 export type SongName = keyof typeof SONGS;
 
 const SEMITONE: Record<string, number> = {
-  C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11,
+  C: 0,
+  'C#': 1,
+  D: 2,
+  'D#': 3,
+  E: 4,
+  F: 5,
+  'F#': 6,
+  G: 7,
+  'G#': 8,
+  A: 9,
+  'A#': 10,
+  B: 11,
 };
 
 /** "A4" → 440. */
@@ -157,6 +168,7 @@ export class Music {
     const hit = song.drums[s];
     if (hit === 'k' || hit === 'x') this.a.tone(out, 150, 0.16, 'sine', 0.55, at, -110);
     if (hit === 's' || hit === 'S') this.a.hiss(out, 0.12, 0.22, 1800, at, 'highpass');
-    if (hit === 'h' || hit === 'x' || hit === 'S') this.a.hiss(out, 0.03, 0.07, 7000, at, 'highpass');
+    if (hit === 'h' || hit === 'x' || hit === 'S')
+      this.a.hiss(out, 0.03, 0.07, 7000, at, 'highpass');
   }
 }

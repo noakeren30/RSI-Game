@@ -58,6 +58,10 @@ async function boot(): Promise<void> {
   const input = new InputState(host, () => renderer.size[0]);
   renderer.bind(game.events);
   sfx.bind(game.events);
+  if (import.meta.env.DEV) {
+    // Dev-only console hook for testing (e.g. __firewall.game.world). Stripped from production builds.
+    (window as unknown as Record<string, unknown>).__firewall = { game, renderer, music };
+  }
 
   // ------------------------------------------------------------ state changes
 
@@ -79,7 +83,10 @@ async function boot(): Promise<void> {
     sfx.coin();
     const best = save.best[id];
     const el = document.getElementById('bestl');
-    if (el) el.textContent = best ? `Hi-score (${DIFFICULTIES[id].name}): ${best.toLocaleString('en-US')}` : '';
+    if (el)
+      el.textContent = best
+        ? `Hi-score (${DIFFICULTIES[id].name}): ${best.toLocaleString('en-US')}`
+        : '';
   };
 
   const startRun = () => {
@@ -230,5 +237,7 @@ async function boot(): Promise<void> {
 boot().catch((err) => {
   console.error(err);
   const box = document.getElementById('box');
-  if (box) box.innerHTML = '<h2 class="bad">Could not start</h2><p>Your browser may not support WebGL. Try another browser or device.</p>';
+  if (box)
+    box.innerHTML =
+      '<h2 class="bad">Could not start</h2><p>Your browser may not support WebGL. Try another browser or device.</p>';
 });

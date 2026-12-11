@@ -21,15 +21,26 @@ describe('content', () => {
   it('gives every boss both threat and safe trick cards', () => {
     for (const b of content.bosses) {
       const pool = content.messages.filter((m) => b.pool.includes(m.sector));
-      expect(pool.some((m) => m.threat), b.id).toBe(true);
-      expect(pool.some((m) => !m.threat), b.id).toBe(true);
+      expect(
+        pool.some((m) => m.threat),
+        b.id,
+      ).toBe(true);
+      expect(
+        pool.some((m) => !m.threat),
+        b.id,
+      ).toBe(true);
     }
   });
 
   it('rejects duplicate ids', () => {
     const m = content.messages[0];
     expect(() =>
-      parseContent({ messages: [m, m], quiz: [], bosses: content.bosses, sectors: content.sectors }),
+      parseContent({
+        messages: [m, m],
+        quiz: [],
+        bosses: content.bosses,
+        sectors: content.sectors,
+      }),
     ).toThrow(/Duplicate/);
   });
 

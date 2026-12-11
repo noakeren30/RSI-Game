@@ -180,7 +180,9 @@ export function makeBoss(def: BossDef, rx: number, ry: number): BossView {
   } else if (def.pattern === 'spread') {
     for (let i = -1; i <= 1; i++) {
       const x = i * rx * 0.32;
-      feature.poly([x - 12, -ry * 0.55, x, -ry * 1.25 - (i ? 0 : 10), x + 12, -ry * 0.55]).fill(color);
+      feature
+        .poly([x - 12, -ry * 0.55, x, -ry * 1.25 - (i ? 0 : 10), x + 12, -ry * 0.55])
+        .fill(color);
     }
   } else if (def.pattern === 'aimed') {
     feature
@@ -225,7 +227,11 @@ export function makeBoss(def: BossDef, rx: number, ry: number): BossView {
     .fill(0x07010f);
   for (let i = -3; i <= 3; i++) hull.circle(i * rx * 0.24, ry * 0.45, 2.5).fill(PAL.yellow);
 
-  const eye = new Graphics().circle(0, 0, rx * 0.12).fill(PAL.white).circle(0, 0, rx * 0.07).fill(color);
+  const eye = new Graphics()
+    .circle(0, 0, rx * 0.12)
+    .fill(PAL.white)
+    .circle(0, 0, rx * 0.07)
+    .fill(color);
   const flash = new Graphics().ellipse(0, 0, rx, ry).fill(PAL.white);
   flash.blendMode = 'add';
 
@@ -236,7 +242,10 @@ export function makeBoss(def: BossDef, rx: number, ry: number): BossView {
     root,
     update(boss, px, py, t) {
       const shake = boss.dying > 0 ? 8 : 0;
-      root.position.set(boss.x + (Math.random() - 0.5) * shake, boss.y + (Math.random() - 0.5) * shake);
+      root.position.set(
+        boss.x + (Math.random() - 0.5) * shake,
+        boss.y + (Math.random() - 0.5) * shake,
+      );
       crack.visible = boss.exposed > 0;
       crack.alpha = 0.15 + 0.1 * Math.sin(t * 20);
       aura.alpha = 0.7 + 0.3 * Math.sin(t * 3);
@@ -247,7 +256,9 @@ export function makeBoss(def: BossDef, rx: number, ry: number): BossView {
       if (boss.exposed <= 0 && boss.dying <= 0) {
         for (let i = 0; i < 26; i++) {
           const a = (i / 26) * Math.PI * 2 + t * 0.6;
-          ring.circle(Math.cos(a) * rx * 1.25, Math.sin(a) * ry * 1.5, 2).fill({ color, alpha: 0.6 });
+          ring
+            .circle(Math.cos(a) * rx * 1.25, Math.sin(a) * ry * 1.5, 2)
+            .fill({ color, alpha: 0.6 });
         }
       }
       if (def.pattern === 'hook') feature.y = Math.sin(t * 3) * 4;

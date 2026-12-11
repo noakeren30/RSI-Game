@@ -16,12 +16,20 @@ export function picker(current: DifficultyId): string {
 export function bindPicker(ov: Overlay, onPick: (id: DifficultyId) => void): void {
   ov.on('.seg button', (el) => {
     const id = el.dataset.d as DifficultyId;
-    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+    document
+      .querySelectorAll('.seg button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
     onPick(id);
   });
 }
 
-export function titleScreen(ov: Overlay, diff: DifficultyId, best: number, onStart: () => void, onPick: (id: DifficultyId) => void): void {
+export function titleScreen(
+  ov: Overlay,
+  diff: DifficultyId,
+  best: number,
+  onStart: () => void,
+  onPick: (id: DifficultyId) => void,
+): void {
   ov.show(
     `<p class="kicker">The year is 199X…</p>
     <h1 class="logo">Firewall<br><span>Run</span></h1>
@@ -37,7 +45,14 @@ export function titleScreen(ov: Overlay, diff: DifficultyId, best: number, onSta
   ov.on('#go', onStart);
 }
 
-export function lessonCard(ov: Overlay, msg: Message, kind: MistakeKind, cost: string, gameOver: boolean, onNext: () => void): void {
+export function lessonCard(
+  ov: Overlay,
+  msg: Message,
+  kind: MistakeKind,
+  cost: string,
+  gameOver: boolean,
+  onNext: () => void,
+): void {
   const missed = kind === 'missedThreat';
   ov.show(
     `<h2 class="${missed ? 'bad' : 'ok'}">${missed ? 'Misaligned output got through!' : 'That one was aligned!'}</h2>
@@ -75,7 +90,13 @@ export function bossWinScreen(ov: Overlay, boss: BossDef, bonus: number, onNext:
   ov.on('#go', onNext);
 }
 
-export function briefingScreen(ov: Overlay, wave: number, q: Quiz, onAnswer: (correct: boolean) => void, onNext: () => void): void {
+export function briefingScreen(
+  ov: Overlay,
+  wave: number,
+  q: Quiz,
+  onAnswer: (correct: boolean) => void,
+  onNext: () => void,
+): void {
   const box = ov.show(
     `<span class="tag">Debrief after wave ${wave}</span>
     <h2>${esc(q.question)}</h2>
@@ -93,9 +114,10 @@ export function briefingScreen(ov: Overlay, wave: number, q: Quiz, onAnswer: (co
     });
     if (!ok) el.classList.add('wrong');
     onAnswer(ok);
-    box.querySelector('#fb')!.innerHTML = `<p><strong>${ok ? 'Correct! +1 life, takeover −15% and double shots next wave.' : 'Not quite.'}</strong> ${esc(q.explain)}</p><button id="go" class="start">Start wave ${wave + 1}</button>`;
+    box.querySelector('#fb')!.innerHTML =
+      `<p><strong>${ok ? 'Correct! +1 life, takeover −15% and double shots next wave.' : 'Not quite.'}</strong> ${esc(q.explain)}</p><button id="go" class="start">Start wave ${wave + 1}</button>`;
     const go = box.querySelector<HTMLButtonElement>('#go')!;
-    go.focus();
+    go.focus({ preventScroll: true });
     go.onclick = onNext;
   });
 }

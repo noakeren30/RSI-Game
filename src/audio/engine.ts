@@ -11,7 +11,9 @@ export class AudioEngine {
   unlock(): void {
     if (!this.ctx) {
       try {
-        const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const Ctor =
+          window.AudioContext ??
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         this.ctx = new Ctor();
         this.master = this.ctx.createGain();
         this.sfx = this.ctx.createGain();
@@ -35,7 +37,8 @@ export class AudioEngine {
 
   set muted(v: boolean) {
     this._muted = v;
-    if (this.master && this.ctx) this.master.gain.setTargetAtTime(v ? 0 : 1, this.ctx.currentTime, 0.02);
+    if (this.master && this.ctx)
+      this.master.gain.setTargetAtTime(v ? 0 : 1, this.ctx.currentTime, 0.02);
   }
 
   get ready(): boolean {

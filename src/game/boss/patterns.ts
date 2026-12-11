@@ -13,7 +13,14 @@ export function fireAttack(boss: Boss, pattern: Pattern, world: World): number {
 
   switch (pattern) {
     case 'hook':
-      world.shots.push({ x: boss.x, y: boss.y + ry + 30, vx: 0, vy: 240 * v, kind: 'hook', phase: 0 });
+      world.shots.push({
+        x: boss.x,
+        y: boss.y + ry + 30,
+        vx: 0,
+        vy: 240 * v,
+        kind: 'hook',
+        phase: 0,
+      });
       delay = 1.3;
       break;
     case 'spread':

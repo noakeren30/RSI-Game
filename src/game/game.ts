@@ -26,7 +26,13 @@ export type GameEvents = {
   threatBlocked: { x: number; y: number; msg: Message; points: number };
   safeApproved: { x: number; y: number; msg: Message; points: number };
   /** The game pauses on this event. */
-  mistake: { msg: Message; kind: MistakeKind; x: number; y: number; gameOver: GameOverReason | null };
+  mistake: {
+    msg: Message;
+    kind: MistakeKind;
+    x: number;
+    y: number;
+    gameOver: GameOverReason | null;
+  };
   learned: { msg: Message };
   dronePopped: { x: number; y: number; points: number };
   playerHit: { x: number; y: number; cause: 'drone' | 'boss' };
@@ -263,7 +269,12 @@ export class Game {
         const cy = s.y + s.h / 2;
         if (s.msg.threat) {
           this.addScore(POINTS.threatBlocked);
-          this.events.emit('threatBlocked', { x: s.x, y: cy, msg: s.msg, points: POINTS.threatBlocked });
+          this.events.emit('threatBlocked', {
+            x: s.x,
+            y: cy,
+            msg: s.msg,
+            points: POINTS.threatBlocked,
+          });
           if (s.trick && w.boss) this.crackArmour();
         } else {
           this.mistake(s.msg, 'blockedSafe', s.x, cy);

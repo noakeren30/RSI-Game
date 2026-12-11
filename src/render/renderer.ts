@@ -2,7 +2,7 @@ import { Application, CanvasTextMetrics, Container, Graphics, TextStyle } from '
 import type { GameEvents } from '../game/game';
 import type { Emitter } from '../core/events';
 import { bossRadii } from '../game/boss/boss';
-import type { Boss, Drone, EnemyShot, MessageShip, World } from '../game/world';
+import type { Boss, Bullet, Drone, EnemyShot, MessageShip, World } from '../game/world';
 import { Background } from './background';
 import { Effects } from './effects';
 import { Hud } from './hud';
@@ -63,9 +63,9 @@ export class Renderer {
   };
   private readonly player = makePlayer();
   private readonly cardViews = new Map<MessageShip, Container>();
-  private readonly droneViews = new Map<object, Graphics>();
+  private readonly droneViews = new Map<Drone, Graphics>();
   private readonly shotViews = new Map<EnemyShot, Graphics>();
-  private readonly bulletViews = new Map<object, Graphics>();
+  private readonly bulletViews = new Map<Bullet, Graphics>();
   private bossView: { boss: Boss; view: BossView } | null = null;
   private readonly measureStyle = new TextStyle({ ...CARD_TEXT_STYLE, wordWrapWidth: 200 });
 
@@ -81,7 +81,15 @@ export class Renderer {
     host.prepend(this.app.canvas);
     const L = this.layers;
     this.layers.player.addChild(this.player.root);
-    this.scene.addChild(L.drones, L.boss, L.cards, L.shots, L.bullets, L.player, this.effects.particles);
+    this.scene.addChild(
+      L.drones,
+      L.boss,
+      L.cards,
+      L.shots,
+      L.bullets,
+      L.player,
+      this.effects.particles,
+    );
     this.app.stage.addChild(this.bg.root, this.scene, this.effects.floaters, this.hud.root);
   }
 
@@ -153,7 +161,7 @@ export class Renderer {
 
     sync(
       world.drones,
-      this.droneViews as Map<Drone, Graphics>,
+      this.droneViews,
       L.drones,
       () => new Graphics(droneContext),
       (d, g) => {

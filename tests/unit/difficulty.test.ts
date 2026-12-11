@@ -19,7 +19,8 @@ describe('difficulty', () => {
   });
 
   it('never starts above the life cap', () => {
-    for (const d of Object.values(DIFFICULTIES)) expect(d.startLives).toBeLessThanOrEqual(d.maxLives);
+    for (const d of Object.values(DIFFICULTIES))
+      expect(d.startLives).toBeLessThanOrEqual(d.maxLives);
   });
 
   it('recognises valid ids only', () => {

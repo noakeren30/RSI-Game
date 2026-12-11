@@ -20,10 +20,20 @@ function setup() {
   w.spawnTimer = 99;
   w.droneTimer = 99;
   const log: { type: keyof GameEvents; payload: unknown }[] = [];
-  for (const type of ['threatBlocked', 'safeApproved', 'mistake', 'gameOver', 'extraLife', 'bossIntro', 'bossDefeated', 'bossExploded'] as const) {
+  for (const type of [
+    'threatBlocked',
+    'safeApproved',
+    'mistake',
+    'gameOver',
+    'extraLife',
+    'bossIntro',
+    'bossDefeated',
+    'bossExploded',
+  ] as const) {
     game.events.on(type, (payload) => log.push({ type, payload }));
   }
-  const addShip = (msg: Message, y: number) => w.ships.push({ msg, x: 300, y, w: 200, h: 50, trick: false });
+  const addShip = (msg: Message, y: number) =>
+    w.ships.push({ msg, x: 300, y, w: 200, h: 50, trick: false });
   return { game, w, log, addShip };
 }
 
@@ -62,7 +72,9 @@ describe('Game rules', () => {
     s.w.bullets.push({ x: 300, y: 130 });
     s.game.update(STEP, idle);
     expect(s.w.lives).toBe(lives - 1);
-    expect((s.log.find((x) => x.type === 'mistake')!.payload as GameEvents['mistake']).kind).toBe('blockedSafe');
+    expect((s.log.find((x) => x.type === 'mistake')!.payload as GameEvents['mistake']).kind).toBe(
+      'blockedSafe',
+    );
   });
 
   it('reaching 100% takeover ends the game', () => {
@@ -70,7 +82,9 @@ describe('Game rules', () => {
     s.addShip(threat, s.w.player.y);
     s.game.update(STEP, idle);
     expect(s.w.takeover).toBe(100);
-    expect((s.log.find((x) => x.type === 'mistake')!.payload as GameEvents['mistake']).gameOver).toBe('takeover');
+    expect(
+      (s.log.find((x) => x.type === 'mistake')!.payload as GameEvents['mistake']).gameOver,
+    ).toBe('takeover');
   });
 
   it('awards an extra life at the score milestone, up to the cap', () => {
@@ -118,7 +132,12 @@ describe('Game rules', () => {
     g.events.on('mistake', (e) => (over ||= !!e.gameOver));
     g.events.on('bossIntro', () => {});
     for (let i = 0; i < 120 * 120 && !over; i++) {
-      const input: Input = { left: i % 300 < 150, right: i % 300 >= 150, fire: true, pointerX: null };
+      const input: Input = {
+        left: i % 300 < 150,
+        right: i % 300 >= 150,
+        fire: true,
+        pointerX: null,
+      };
       g.update(STEP, input);
       const w = g.world;
       expect(w.takeover).toBeGreaterThanOrEqual(0);

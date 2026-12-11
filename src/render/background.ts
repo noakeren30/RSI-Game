@@ -52,12 +52,12 @@ export class Background {
     // Striped sun sitting on the horizon.
     this.sun.clear();
     const r = Math.min(W * 0.22, 120);
-    for (let y = -r; y < 0; y += 4) {
-      const t = (y + r) / r;
-      const gap = t * 3;
-      if ((y + r) % 8 > 8 - gap) continue;
+    for (let y = -r; y < 0; y += 2) {
+      const t = (y + r) / r; // 0 at the top of the sun, 1 at the horizon
+      // Classic synthwave stripes: gaps start halfway down and widen toward the horizon.
+      if (t > 0.45 && (y + r) % 10 < (t - 0.45) * 14) continue;
       const hw = Math.sqrt(r * r - y * y);
-      this.sun.rect(W / 2 - hw, hy + y, hw * 2, 4).fill(mix(PAL.yellow, PAL.magenta, t));
+      this.sun.rect(W / 2 - hw, hy + y, hw * 2, 2).fill(mix(PAL.yellow, PAL.magenta, t));
     }
     this.sun.alpha = 0.5;
   }

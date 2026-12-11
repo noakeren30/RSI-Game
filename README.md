@@ -27,7 +27,7 @@ It runs in the browser, with WebGL graphics (PixiJS) and an original chiptune so
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 20 or newer. With [nvm](https://github.com/nvm-sh/nvm): `nvm install --lts`.
 
 ```bash
 npm install
@@ -246,7 +246,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | Milestone | Status | What |
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
-| M1: Project setup and port | 🚧 In progress | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; unit tests. Code is written, and the build and tests still need a first run |
+| M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | Planned | Waves 1–4 |
 | M3: Learning layer | Planned | Waves 5–11 |
 | M4: Web app quality | Planned | Waves 12–15 |

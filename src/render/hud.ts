@@ -14,6 +14,7 @@ export class Hud {
   private readonly hi = new Text({ text: '0', style: pixel(12, PAL.ink) });
   private readonly sector = new Text({ text: '', style: pixel(8, PAL.cyan) });
   private readonly lives = new Graphics();
+  private readonly livesCount = new Text({ text: '', style: pixel(10, PAL.cyan) });
   private readonly meter = new Graphics();
   private readonly meterLabel = new Text({ text: 'TAKEOVER', style: pixel(8, PAL.magenta) });
   private readonly bannerBig = new Text({ text: '', style: pixel(26, PAL.yellow) });
@@ -21,6 +22,7 @@ export class Hud {
   private readonly bossBar = new Graphics();
   private readonly bossName = new Text({ text: '', style: pixel(8, PAL.ink) });
   private lastLives = -1;
+  private lastW = -1;
 
   constructor() {
     this.hiLabel.anchor.set(0.5, 0);
@@ -28,6 +30,7 @@ export class Hud {
     this.bannerBig.anchor.set(0.5);
     this.bannerSmall.anchor.set(0.5);
     this.bossName.anchor.set(0.5, 0);
+    this.livesCount.anchor.set(1, 0);
     for (const t of [this.bannerBig, this.bannerSmall]) {
       t.style.stroke = { color: PAL.night, width: 4 };
       t.style.align = 'center';
@@ -39,6 +42,7 @@ export class Hud {
       this.hi,
       this.sector,
       this.lives,
+      this.livesCount,
       this.meterLabel,
       this.meter,
       this.bossBar,
@@ -61,13 +65,19 @@ export class Hud {
     this.sector.text = `LVL ${w.sector.level} ${w.sector.name.toUpperCase()}  W${w.wave}${w.doubleShot ? '  x2' : ''}`;
     this.sector.position.set(12, 44);
 
-    if (w.lives !== this.lastLives) {
+    // Up to 3 ship icons; more lives show as one icon plus "x6" so it never reaches HI-SCORE.
+    if (w.lives !== this.lastLives || W !== this.lastW) {
       this.lastLives = w.lives;
+      this.lastW = W;
       const g = this.lives.clear();
-      for (let i = 0; i < w.lives; i++) {
+      const icons = w.lives > 3 ? 1 : Math.max(0, w.lives);
+      for (let i = 0; i < icons; i++) {
         const x = W - 18 - i * 22;
         g.poly([x, 12, x + 8, 26, x, 23, x - 8, 26]).fill(PAL.cyan);
       }
+      this.livesCount.visible = w.lives > 3;
+      this.livesCount.text = `x${w.lives}`;
+      this.livesCount.position.set(W - 32, 15);
     }
 
     // Takeover meter, bottom-left: fills from cyan to red as NEUROTRON gains control.
@@ -81,7 +91,10 @@ export class Hud {
       .fill(0x2a1458)
       .rect(12, H - 14, mw, 7)
       .stroke({ width: 1, color: PAL.magenta, alpha: 0.6 });
-    if (pct > 0) this.meter.rect(12, H - 14, mw * pct, 7).fill(danger ? PAL.white : mix(PAL.cyan, 0xff1f1f, pct));
+    if (pct > 0)
+      this.meter
+        .rect(12, H - 14, mw * pct, 7)
+        .fill(danger ? PAL.white : mix(PAL.cyan, 0xff1f1f, pct));
     this.meterLabel.style.fill = pct >= 0.75 ? 0xff1f1f : PAL.magenta;
 
     // Wave banner.

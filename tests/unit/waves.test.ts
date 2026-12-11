@@ -29,7 +29,13 @@ describe('waves', () => {
 
   it('is deterministic for a given seed', () => {
     const run = () =>
-      buildWave(content.sectors[0], DIFFICULTIES.pilot, content.messages, new Set(), new Rng(7)).map((m) => m.id);
+      buildWave(
+        content.sectors[0],
+        DIFFICULTIES.pilot,
+        content.messages,
+        new Set(),
+        new Rng(7),
+      ).map((m) => m.id);
     expect(run()).toEqual(run());
   });
 
