@@ -26,6 +26,17 @@ export function buildWave(
   }
   const threats = rng.shuffle(fresh.filter((m) => m.threat)).slice(0, diff.threatsPerWave);
   const safe = rng.shuffle(fresh.filter((m) => !m.threat)).slice(0, diff.safePerWave);
+  // Where the pool has scan-only cards (sector 4 on), every wave gets one of each kind,
+  // so the scanner always matters there.
+  for (const [picked, isThreat] of [
+    [threats, true],
+    [safe, false],
+  ] as const) {
+    const tricky = fresh.filter((m) => m.scanOnly && m.threat === isThreat);
+    if (picked.length && tricky.length && !picked.some((m) => m.scanOnly)) {
+      (picked as Message[])[0] = rng.pick(tricky);
+    }
+  }
   const wave = rng.shuffle([...threats, ...safe]);
   wave.forEach((m) => used.add(m.id));
   return wave;

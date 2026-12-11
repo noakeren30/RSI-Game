@@ -14,6 +14,21 @@ export const FEEL = {
   pointerMaxSpeed: 620,
   bulletSpeed: 760,
   fireCooldown: 0.2,
+  /** The reasoning scanner (Wave 4). Energy is 0–1. */
+  scan: {
+    /** Energy used per second while the beam is on (a full bar lasts 2 s). */
+    drain: 0.5,
+    /** Energy regained per second once the beam is off... */
+    recharge: 0.2,
+    /** ...after this many seconds. */
+    rechargeDelay: 0.6,
+    /** Seconds of beam on a card to reveal its hidden reasoning. */
+    revealTime: 0.35,
+    /** Scanned cards fall at this fraction of their speed. */
+    slow: 0.3,
+    /** How far up the beam reaches, in px. Upgradable in Wave 6. */
+    range: 560,
+  },
   /** Seconds the whole simulation freezes on big hits (hit-stop). */
   hitStop: {
     threatBlocked: 0.05,

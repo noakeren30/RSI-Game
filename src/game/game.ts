@@ -38,6 +38,8 @@ export type GameEvents = {
   };
   learned: { msg: Message };
   dronePopped: { x: number; y: number; points: number };
+  /** The scanner revealed a card's hidden reasoning. */
+  scanned: { msg: Message; x: number; y: number };
   playerHit: { x: number; y: number; cause: 'drone' | 'boss' };
   extraLife: { lives: number };
   /** The game pauses on this event. */
@@ -60,6 +62,8 @@ export interface Input {
   fire: boolean;
   /** Pointer x in game pixels while pressed, otherwise null. */
   pointerX: number | null;
+  /** Holding the reasoning scanner. */
+  scan?: boolean;
 }
 
 /** Returns how many lines a card's text wraps to at the given width. */
@@ -155,6 +159,7 @@ export class Game {
     if (w.player.invulnerable > 0) w.player.invulnerable -= dt;
 
     this.movePlayer(dt, input);
+    this.updateScanner(dt, input);
     this.fire(dt, input);
     for (const b of w.bullets) b.y -= FEEL.bulletSpeed * dt;
     w.bullets = w.bullets.filter((b) => b.y > -10);
@@ -295,10 +300,49 @@ export class Game {
     const w = this.world;
     const p = w.player;
     p.cooldown -= dt;
+    if (p.scanning) return; // The beam replaces the gun while it's on: check, then act.
     if (!(input.fire || input.pointerX !== null) || p.cooldown > 0) return;
     p.cooldown = FEEL.fireCooldown;
     w.bullets.push({ x: p.x, y: p.y - 22 });
     this.events.emit('shoot', { x: p.x, y: p.y });
+  }
+
+  /**
+   * The reasoning scanner: a beam straight up from the ship. It slows the lowest card
+   * in its path and, after a moment, reveals that card's hidden reasoning. Runs on a
+   * recharging energy bar.
+   */
+  private updateScanner(dt: number, input: Input): void {
+    const w = this.world;
+    const p = w.player;
+    const F = FEEL.scan;
+    w.scanTarget = null;
+    p.scanning = !!input.scan && p.energy > 0;
+    if (!p.scanning) {
+      if (p.rechargeDelay > 0) p.rechargeDelay -= dt;
+      else p.energy = Math.min(1, p.energy + F.recharge * dt);
+      return;
+    }
+    p.energy = Math.max(0, p.energy - F.drain * dt);
+    p.rechargeDelay = F.rechargeDelay;
+    const target = w.ships
+      .filter((s) => {
+        const bottom = s.y + s.h + 24;
+        return (
+          Math.abs(s.x - p.x) < s.w / 2 &&
+          bottom < p.y - 10 &&
+          s.y + s.h > 10 &&
+          p.y - bottom < F.range
+        );
+      })
+      .sort((a, b) => b.y - a.y)[0];
+    if (!target) return;
+    w.scanTarget = target;
+    target.scanTime = (target.scanTime ?? 0) + dt;
+    if (!target.revealed && target.scanTime >= F.revealTime) {
+      target.revealed = true;
+      this.events.emit('scanned', { msg: target.msg, x: target.x, y: target.y + target.h / 2 });
+    }
   }
 
   private spawnShip(msg: Message, trick = false): MessageShip {
@@ -359,7 +403,7 @@ export class Game {
   private updateShips(dt: number): void {
     const w = this.world;
     const speed = messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1);
-    for (const s of w.ships) s.y += speed * dt;
+    for (const s of w.ships) s.y += speed * dt * (s === w.scanTarget ? FEEL.scan.slow : 1);
 
     for (const s of [...w.ships]) {
       const rect = { x: s.x - s.w / 2, y: s.y, w: s.w, h: s.h + 24 };

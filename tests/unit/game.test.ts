@@ -276,3 +276,45 @@ describe('Training pacing', () => {
     expect(most).toBe(1);
   });
 });
+
+describe('Reasoning scanner', () => {
+  const scanning: Input = { ...idle, scan: true };
+
+  it('slows the card in its beam and reveals its hidden reasoning', async () => {
+    const { FEEL } = await import('../../src/game/feel');
+    const { game, w } = setup();
+    const revealed: string[] = [];
+    game.events.on('scanned', (e) => revealed.push(e.msg.id));
+    w.player.x = 300;
+    w.ships.push({ msg: threat, x: 300, y: 100, w: 200, h: 50, trick: false });
+    const other = { msg: safe, x: 300, y: 100, w: 200, h: 50, trick: false };
+    const y0 = w.ships[0].y;
+    for (let i = 0; i < 60; i++) game.update(STEP, scanning); // 0.5 s
+    expect(w.ships[0].revealed).toBe(true);
+    expect(revealed).toEqual([threat.id]);
+    const slowed = w.ships[0].y - y0;
+    // Compare with an unscanned card over the same time.
+    w.ships.push(other);
+    const y1 = other.y;
+    for (let i = 0; i < 60; i++) game.update(STEP, idle);
+    expect(slowed).toBeLessThan((other.y - y1) * FEEL.scan.slow + 1);
+  });
+
+  it("doesn't fire while scanning, drains energy, and recharges after", () => {
+    const { game, w } = setup();
+    w.player.cooldown = 0;
+    for (let i = 0; i < 120; i++) game.update(STEP, { ...scanning, fire: true });
+    expect(w.bullets).toHaveLength(0);
+    expect(w.player.energy).toBeLessThan(0.6);
+    const low = w.player.energy;
+    for (let i = 0; i < 360; i++) game.update(STEP, idle);
+    expect(w.player.energy).toBeGreaterThan(low);
+  });
+
+  it('stops when the energy runs out', () => {
+    const { game, w } = setup();
+    for (let i = 0; i < 120 * 3; i++) game.update(STEP, scanning);
+    expect(w.player.energy).toBe(0);
+    expect(w.player.scanning).toBe(false);
+  });
+});

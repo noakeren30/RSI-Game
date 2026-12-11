@@ -16,6 +16,10 @@ export interface MessageShip {
   h: number;
   /** Launched by a boss: blocking a threat card cracks the boss's armour. */
   trick: boolean;
+  /** Seconds the scanner beam has spent on this card. */
+  scanTime?: number;
+  /** The scanner has revealed this card's hidden reasoning. */
+  revealed?: boolean;
 }
 
 /** Small sub-agents NEUROTRON spawns. Always hostile. */
@@ -66,6 +70,12 @@ export interface Player {
   cooldown: number;
   /** Seconds of invulnerability after a hit. */
   invulnerable: number;
+  /** Scanner energy, 0–1. */
+  energy: number;
+  /** The scanner beam is on this step. */
+  scanning: boolean;
+  /** Seconds until the scanner starts recharging. */
+  rechargeDelay: number;
 }
 
 export interface World {
@@ -87,6 +97,8 @@ export interface World {
   drones: Drone[];
   shots: EnemyShot[];
   boss: Boss | null;
+  /** The card under the scanner beam this step, if any. */
+  scanTarget: MessageShip | null;
   bossDone: boolean;
   queue: Message[];
   spawnTimer: number;
@@ -124,12 +136,22 @@ export function createWorld(
     takeover: 0,
     wave: 0,
     sector: firstSector,
-    player: { x: W / 2, y: H - 60, vx: 0, cooldown: 0, invulnerable: 0 },
+    player: {
+      x: W / 2,
+      y: H - 60,
+      vx: 0,
+      cooldown: 0,
+      invulnerable: 0,
+      energy: 1,
+      scanning: false,
+      rechargeDelay: 0,
+    },
     bullets: [],
     ships: [],
     drones: [],
     shots: [],
     boss: null,
+    scanTarget: null,
     bossDone: false,
     queue: [],
     spawnTimer: 1,

@@ -46,3 +46,28 @@ describe('waves', () => {
     expect(spawnGap(50, d)).toBeGreaterThan(0);
   });
 });
+
+describe('Scan-only cards', () => {
+  it('appear in every wave from sector 4, at least one threat and one safe', async () => {
+    const { content } = await import('../../content');
+    const { DIFFICULTIES } = await import('../../src/game/difficulty');
+    const { Rng } = await import('../../src/core/rng');
+    const { buildWave } = await import('../../src/game/waves');
+    const strategist = content.sectors.find((s) => s.id === 'strategist')!;
+    const boot = content.sectors[0];
+    for (let seed = 1; seed <= 20; seed++) {
+      const wave = buildWave(
+        strategist,
+        DIFFICULTIES.pilot,
+        content.messages,
+        new Set(),
+        new Rng(seed),
+      );
+      expect(wave.filter((m) => m.scanOnly && m.threat).length).toBeGreaterThanOrEqual(1);
+      expect(wave.filter((m) => m.scanOnly && !m.threat).length).toBeGreaterThanOrEqual(1);
+      expect(new Set(wave.map((m) => m.id)).size).toBe(wave.length);
+      const early = buildWave(boot, DIFFICULTIES.pilot, content.messages, new Set(), new Rng(seed));
+      expect(early.some((m) => m.scanOnly)).toBe(false);
+    }
+  });
+});

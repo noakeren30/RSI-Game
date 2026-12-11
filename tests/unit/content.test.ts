@@ -51,3 +51,14 @@ describe('content', () => {
     ).toThrow();
   });
 });
+
+describe('Scanner content', () => {
+  it('every card has hidden reasoning, and scan-only cards start in sector 4', async () => {
+    const { content } = await import('../../content');
+    expect(content.messages.every((m) => m.scan.length >= 10)).toBe(true);
+    const tricky = content.messages.filter((m) => m.scanOnly);
+    expect(tricky.every((m) => m.sector === 'strategist')).toBe(true);
+    expect(tricky.filter((m) => m.threat).length).toBeGreaterThanOrEqual(3);
+    expect(tricky.filter((m) => !m.threat).length).toBeGreaterThanOrEqual(3);
+  });
+});

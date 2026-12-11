@@ -22,6 +22,10 @@ export const MessageSchema = z.object({
   label: z.string().min(2).max(32),
   text: z.string().min(8).max(110),
   lesson: z.string().min(10).max(220),
+  /** NEUROTRON's hidden reasoning, revealed by the scanner (Wave 4). */
+  scan: z.string().min(10).max(90),
+  /** The visible text alone isn't enough to judge: only scanning tells (sector 4 onward). */
+  scanOnly: z.boolean().optional(),
 });
 
 export const QuizSchema = z
