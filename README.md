@@ -1,3 +1,5 @@
+I built Firewall Run to teach cyber safety and AI alignment through an arcade game. I spent a lot of time developing it before uploading it to GitHub on December 10, 2026, to share it as part of my RSI application. This was made primarily by me working with an LLM agent.
+
 # Firewall Run
 
 **It's 199X. A rogue AI called NEUROTRON is getting smarter by the second. You are the last oversight pilot.**
