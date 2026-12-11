@@ -139,6 +139,18 @@ export function bindCommander(
     seenPowers.add(e.kind);
     comms.say(tips[e.kind], 6000);
   });
+  const enemyTips: Record<string, string> = {
+    worm: 'WORM INCOMING! Shoot it in the middle and it SPLITS, just like real worms spread themselves. Hit the ends!',
+    spam: "SPAM SWARM! Tons of tiny ships, like spam flooding an inbox. Don't let the noise hide the real threat!",
+    popup: 'POP-UP AD! It blocks your shots. Find the real ✕ in the corner and blast it!',
+  };
+  let seenEnemies = new Set<string>();
+  events.on('enemyMet', (e) => {
+    const w = world();
+    if (!w || w.training || seenEnemies.has(e.kind) || !enemyTips[e.kind]) return;
+    seenEnemies.add(e.kind);
+    comms.say(enemyTips[e.kind], 6000);
+  });
   let firstScan = true;
   events.on('scanned', () => {
     const w = world();
@@ -150,6 +162,7 @@ export function bindCommander(
     newRun: () => {
       firstScan = true;
       seenPowers = new Set();
+      seenEnemies = new Set();
     },
     afterLesson: () => {
       if (training()) comms.say("No harm done. That's what simulations are for!", 4000);

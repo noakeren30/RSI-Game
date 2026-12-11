@@ -1,4 +1,12 @@
-import { Application, CanvasTextMetrics, Container, Graphics, Sprite, TextStyle } from 'pixi.js';
+import {
+  Application,
+  CanvasTextMetrics,
+  Container,
+  Graphics,
+  Sprite,
+  Text,
+  TextStyle,
+} from 'pixi.js';
 import type { GameEvents } from '../game/game';
 import type { Emitter } from '../core/events';
 import { bossRadii } from '../game/boss/boss';
@@ -7,6 +15,7 @@ import { Background } from './background';
 import { Effects } from './effects';
 import { FEEL } from '../game/feel';
 import { POWERS } from '../game/powerups';
+import { ENEMIES, POPUP_ADS, popupClose, wormSegments, type Popup } from '../game/malware';
 import { Hud } from './hud';
 import { pixelArt } from './pixelart';
 import { ScreenFx } from './screenfx';
@@ -62,6 +71,9 @@ export class Renderer {
   private readonly glowFront = new Container();
   private readonly beam = new Graphics();
   private readonly capsuleViews = new Map<Capsule, Container>();
+  private readonly worms = new Graphics();
+  private readonly popupViews = new Map<Popup, Container>();
+  private readonly popupLayer = new Container();
   private readonly shield = new Graphics();
   private readonly hitlTint = new Graphics();
   /** Thought bubbles on scanned cards, and when each appeared (for the glitch-in). */
@@ -107,7 +119,7 @@ export class Renderer {
       this.shield,
       this.effects.particles,
     );
-    this.scene.addChild(this.glowBack, L.cards, this.glowFront);
+    this.scene.addChild(this.glowBack, L.cards, this.popupLayer, this.glowFront);
     this.app.stage.addChild(
       this.bg.root,
       this.hitlTint,
@@ -154,6 +166,17 @@ export class Renderer {
       fx.burst(e.x, e.y, 0xff1f1f, 24);
       fx.shake(10);
     });
+    events.on('wormHit', (e) => {
+      fx.burst(e.x, e.y, ENEMIES.worm.colour, e.split ? 22 : 10, e.split ? 220 : 150);
+      if (e.split) fx.float(e.x, e.y - 16, 'IT SPLIT!', ENEMIES.worm.colour);
+    });
+    events.on('popupOpened', (e) => fx.burst(e.x, e.y, ENEMIES.popup.colour, 14, 120));
+    events.on('popupClosed', (e) => {
+      if (!e.points) return;
+      fx.burst(e.x, e.y, 0xc0c0c0, 30, 260);
+      fx.float(e.x, e.y, `AD CLOSED +${e.points}`, PAL.yellow);
+    });
+    events.on('popupBlocked', (e) => fx.burst(e.x, e.y, 0xc0c0c0, 4, 60));
     events.on('powerUp', (e) => {
       const info = POWERS[e.kind];
       fx.burst(e.x, e.y, info.colour, 24, 200);
@@ -216,8 +239,89 @@ export class Renderer {
         sp.texture = pixelArt().drone[Math.floor(t * 3 + d.spin) % 2];
         sp.rotation = Math.sin(t * 3 + d.spin) * 0.25;
         sp.scale.set((d.r / 11) * 2.4);
+        sp.tint = d.spam ? ENEMIES.spam.colour : 0xffffff;
       },
       (g) => g.destroy(),
+    );
+
+    // Worms: neon segments with a head that has eyes.
+    if (!this.worms.parent) L.drones.addChild(this.worms);
+    this.worms.clear();
+    for (const worm of world.worms) {
+      const segs = wormSegments(worm);
+      for (let i = segs.length - 1; i >= 0; i--) {
+        const s = segs[i];
+        const r = i === 0 ? 11 : 9 - (i / segs.length) * 2;
+        this.worms
+          .circle(s.x, s.y, r)
+          .fill({ color: i % 2 ? 0x2fbf3a : ENEMIES.worm.colour })
+          .circle(s.x, s.y, r)
+          .stroke({ width: 1.5, color: 0x0d0221 });
+      }
+      const h = segs[0];
+      if (h) {
+        this.worms
+          .circle(h.x - 4, h.y + 3, 2.5)
+          .fill(0x0d0221)
+          .circle(h.x + 4, h.y + 3, 2.5)
+          .fill(0x0d0221);
+      }
+    }
+
+    // Pop-up ads, drawn above the cards: they really do get in the way.
+    sync(
+      world.popups,
+      this.popupViews,
+      this.popupLayer,
+      (p) => {
+        const root = new Container();
+        const g = new Graphics()
+          .rect(-p.w / 2 + 6, -p.h / 2 + 6, p.w, p.h)
+          .fill({ color: 0x000000, alpha: 0.5 })
+          .rect(-p.w / 2, -p.h / 2, p.w, p.h)
+          .fill(0xc0c0c0)
+          .stroke({ width: 2, color: 0xffffff })
+          .rect(-p.w / 2 + 3, -p.h / 2 + 3, p.w - 6, 24)
+          .fill(0x000080);
+        const c = popupClose(p);
+        g.rect(c.x - p.x - 11, c.y - p.y - 10, 22, 20)
+          .fill(0xc0c0c0)
+          .stroke({ width: 2, color: 0xffffff });
+        const title = new Text({
+          text: 'SPECIAL OFFER!!!',
+          style: { fontFamily: 'monospace', fontSize: 13, fontWeight: 'bold', fill: 0xffffff },
+        });
+        title.position.set(-p.w / 2 + 9, -p.h / 2 + 7);
+        const x = new Text({
+          text: '✕',
+          style: { fontFamily: 'monospace', fontSize: 16, fontWeight: 'bold', fill: 0x000000 },
+        });
+        x.anchor.set(0.5);
+        x.position.set(c.x - p.x, c.y - p.y);
+        const body = new Text({
+          text: POPUP_ADS[p.ad],
+          style: {
+            fontFamily: 'monospace',
+            fontSize: 14,
+            fontWeight: 'bold',
+            fill: 0xff0080,
+            align: 'center',
+            wordWrap: true,
+            wordWrapWidth: p.w - 24,
+          },
+        });
+        body.anchor.set(0.5);
+        body.position.set(0, 14);
+        root.addChild(g, title, x, body);
+        return root;
+      },
+      (p, v) => {
+        v.position.set(p.x, p.y);
+        // Cheap ads blink; it speeds up as the window is about to give up.
+        const body = v.children[3] as Text;
+        body.tint = Math.floor(t * (p.life < 4 ? 8 : 3)) % 2 ? 0xffffff : 0x05d9e8;
+      },
+      (v) => v.destroy({ children: true }),
     );
 
     // Boss
@@ -422,6 +526,9 @@ export class Renderer {
       map.clear();
     }
     this.cardViews.clear();
+    for (const v of this.popupViews.values()) v.destroy({ children: true });
+    this.popupViews.clear();
+    this.worms.clear();
     for (const v of this.capsuleViews.values()) v.destroy({ children: true });
     this.capsuleViews.clear();
     this.shield.clear();

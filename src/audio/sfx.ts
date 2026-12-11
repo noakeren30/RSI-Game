@@ -108,6 +108,16 @@ export class Sfx {
   };
   /** Thought bubble revealed: sparkly "ding-ding-DING!". */
   reveal = () => this.notes([1319, 1760, 2637], 0.05, 'square', 0.05);
+  wormHit = (split: boolean) =>
+    split
+      ? this.notes([220, 330, 220, 440], 0.04, 'square', 0.07)
+      : this.notes([440, 330], 0.03, 'square', 0.05);
+  /** A cheesy desktop "ding!" when an ad pops up. */
+  popupOpen = () => this.notes([1568, 1175], 0.12, 'sine', 0.07);
+  popupClose = (points: number) => {
+    if (points) this.notes([880, 1319, 1760], 0.04, 'square', 0.06);
+  };
+  popupThud = () => this.notes([110], 0.03, 'square', 0.03);
   coin = () => this.notes([988, 1319], 0.06, 'square', 0.07);
 
   bind(events: Emitter<GameEvents>): void {
@@ -132,6 +142,10 @@ export class Sfx {
     on('bossDefeated', this.bossDie);
     on('powerUp', (e) => this.powerUp(e.kind));
     on('scanStart', this.scanStart);
+    on('wormHit', (e) => this.wormHit(e.split));
+    on('popupOpened', this.popupOpen);
+    on('popupClosed', (e) => this.popupClose(e.points));
+    on('popupBlocked', this.popupThud);
     on('scanning', (e) => this.scanHum(e.dt, e.locked));
     on('scanned', this.reveal);
     on('bubblePopped', this.bubblePop);

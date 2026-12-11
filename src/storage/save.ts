@@ -1,4 +1,5 @@
 import { DIFFICULTY_ORDER, isDifficultyId, type DifficultyId } from '../game/difficulty';
+import { ENEMY_ORDER } from '../game/malware';
 import {
   COSMETICS,
   DEFAULT_EQUIPPED,
@@ -35,6 +36,8 @@ export interface SaveData {
   upgrades: Levels;
   owned: string[];
   equipped: Record<CosmeticSlot, string>;
+  /** Enemy kinds met, for the Enemy files. */
+  bestiary: string[];
 }
 
 export interface ScoreEntry {
@@ -63,6 +66,7 @@ export const defaultSave = (): SaveData => ({
   upgrades: { ...NO_UPGRADES },
   owned: [],
   equipped: { ...DEFAULT_EQUIPPED },
+  bestiary: [],
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -120,6 +124,12 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         if (Number.isInteger(v) && v! >= 0)
           data.upgrades[id] = Math.min(v!, UPGRADES[id].costs.length);
       }
+      if (Array.isArray(parsed.bestiary))
+        data.bestiary = [
+          ...new Set(
+            parsed.bestiary.filter((k): k is string => (ENEMY_ORDER as string[]).includes(k)),
+          ),
+        ];
       const known = new Set(COSMETICS.map((c) => c.id));
       if (Array.isArray(parsed.owned))
         data.owned = [...new Set(parsed.owned.filter((id): id is string => known.has(id)))];

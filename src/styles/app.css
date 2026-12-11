@@ -921,3 +921,74 @@ button.cos .swatch {
 button.buy {
   margin-top: 0;
 }
+
+/* ---------------------------------------------------------------- Enemy files (Wave 7) */
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.file {
+  --c: #b14aed;
+  position: relative;
+  padding: 10px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1d0b45, #0d0221 70%);
+  border: 3px solid var(--c);
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--c) 45%, transparent),
+    inset 0 0 0 2px #0d0221;
+  font-size: 0.85em;
+}
+.file .no {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: var(--pixel);
+  font-size: 9px;
+  opacity: 0.7;
+}
+.file .art {
+  height: 54px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 60%, var(--c) 0 14px, transparent 15px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 6px), #12052e;
+  display: grid;
+  place-items: center;
+  font-family: var(--pixel);
+  font-size: 22px;
+}
+.file h3 {
+  margin: 0 0 4px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--c);
+  text-transform: uppercase;
+}
+.file p {
+  margin: 0 0 6px;
+}
+.file dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  margin: 0 0 6px;
+}
+.file dt {
+  opacity: 0.7;
+}
+.file dd {
+  margin: 0;
+  color: #f9c80e;
+  letter-spacing: 1px;
+}
+.file .lesson {
+  border-top: 1px dashed color-mix(in srgb, var(--c) 60%, transparent);
+  padding-top: 6px;
+}
+.file.locked {
+  filter: grayscale(1);
+  opacity: 0.55;
+}

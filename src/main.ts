@@ -12,6 +12,7 @@ import { insertScore, qualifies } from './game/highscores';
 import type { PowerKind } from './game/powerups';
 import { buyUpgrade, COSMETICS, creditsForRun, loadoutFor, nextGoal } from './game/hangar';
 import { hangarScreen } from './ui/hangar';
+import { renderEnemyFiles } from './ui/enemyFiles';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
 import { SessionRecorder } from './playtest/recorder';
@@ -469,6 +470,13 @@ async function boot(): Promise<void> {
     setState('bossIntro');
     music.play('boss', SECTOR_KEYS[Math.min(game.world.wave, SECTOR_KEYS.length) - 1]);
     bossIntroScreen(overlay, e.boss, resume);
+  });
+  renderEnemyFiles(document.getElementById('enemy-files'), save.bestiary);
+  game.events.on('enemyMet', (e) => {
+    if (state === 'demo' || save.bestiary.includes(e.kind)) return;
+    save.bestiary.push(e.kind);
+    writeSave(save);
+    renderEnemyFiles(document.getElementById('enemy-files'), save.bestiary);
   });
   game.events.on('bossExploded', (e) => {
     if (state === 'demo') {
