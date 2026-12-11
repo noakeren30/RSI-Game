@@ -112,6 +112,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** every first-time tester gets it within 30 seconds, and testers enter initials happily.
 
 ### Wave 4: The reasoning scanner (interpretability!)
+**Status:** ✅ Built (scanner, hidden reasoning on every card, scan-only cards from sector 4, scan stats). ⏳ Human test still to do: see [playtests/wave-04.md](playtests/wave-04.md).
+
 *Goal: reward checking before acting, which is the core real-world skill.*
 - **Mechanics:** hold Scan (or long-press) to point a beam at a card. It slows the card and reveals NEUROTRON's **hidden reasoning**, such as "(private notes: they won't check)", the real link behind link text, or "voice: AI-generated". It uses a recharging energy bar.
 - **Upgrades:** scanner range and recharge can be upgraded later (Wave 6).
