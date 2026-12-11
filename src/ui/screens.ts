@@ -4,6 +4,7 @@ import type { GameOverReason, MistakeKind } from '../game/game';
 import { esc, type Overlay } from './overlay';
 import { LINES } from '../game/boss/script';
 import { drawPortrait } from './portrait';
+import { DISCUSSION } from './teacher';
 import { mountStarMap } from './starmap';
 import type { MissionReport } from '../game/mastery';
 
@@ -51,6 +52,7 @@ export function titleScreen(
   onDaily: () => void,
   dailyBest: number | null,
   resume: { wave: number; diff: DifficultyId; onResume: () => void } | null = null,
+  onTeacher: (() => void) | null = null,
 ): void {
   const first = !titleShown;
   titleShown = true;
@@ -66,6 +68,7 @@ export function titleScreen(
     <button id="go" class="${resume ? 'ghost' : 'start'}">${resume ? 'New game' : 'Press start'}</button>
     <button id="daily" class="ghost small">Daily challenge · Pilot${dailyBest !== null ? ` · today's best ${fmt(dailyBest)}` : ''}</button>
     <div class="row3"><button id="train" class="ghost small">Training</button><button id="hangar" class="ghost small">Hangar</button><button id="set" class="ghost small">Settings</button></div>
+    <button id="teach" class="linkbtn" type="button">Teacher and parent mode · class codes</button>
     <div id="scoresl">${table}</div>`,
     0,
   );
@@ -76,6 +79,7 @@ export function titleScreen(
   ov.on('#hangar', onHangar);
   ov.on('#daily', onDaily);
   if (resume) ov.on('#resume', resume.onResume);
+  if (onTeacher) ov.on('#teach', onTeacher);
 }
 /** The title sequence plays once per visit. */
 let titleShown = false;
@@ -247,6 +251,8 @@ export function gameOverScreen(
     mission: MissionReport;
     /** Wave 13: this was today's daily challenge. */
     daily?: boolean;
+    /** Wave 19: this was a teacher's class run (its code). */
+    classCode?: string;
   },
   onAgain: () => void,
   onPick: (id: DifficultyId) => void,
@@ -254,19 +260,29 @@ export function gameOverScreen(
   onHangar: () => void,
 ): void {
   const takeover = opts.reason === 'takeover';
+  const complete = opts.reason === 'complete';
   const ending = TAKEOVER_ENDINGS[Math.floor(Math.random() * TAKEOVER_ENDINGS.length)];
   ov.show(
-    `<p class="warn">Game over</p>
-    <h2 class="bad">${takeover ? 'NEUROTRON has taken over the WORLD!' : 'Your ship is down!'}</h2>
-    <p>${takeover ? esc(ending) : 'With no pilot left to supervise it, NEUROTRON is running wild.'}</p>
-    <p>${opts.daily ? "In <strong>today's daily challenge</strong>" : `On <strong>${DIFFICULTIES[opts.diff].name}</strong>`} you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? `<strong class="hot">New ${opts.daily ? 'daily best' : 'hi-score'}!</strong>` : `${opts.daily ? "Today's best" : 'Hi-score'}: ${fmt(opts.best)}`}</p>
+    `<p class="warn">${complete ? 'Class run complete' : 'Game over'}</p>
+    <h2 class="${complete ? 'ok' : 'bad'}">${complete ? 'Every sector cleared. Great flying!' : takeover ? 'NEUROTRON has taken over the WORLD!' : 'Your ship is down!'}</h2>
+    <p>${complete ? 'NEUROTRON is offline, for now. Time to talk about what you spotted.' : takeover ? esc(ending) : 'With no pilot left to supervise it, NEUROTRON is running wild.'}</p>
+    <p>${opts.classCode ? `In <strong>class run ${esc(opts.classCode)}</strong> on ${DIFFICULTIES[opts.diff].name}` : opts.daily ? "In <strong>today's daily challenge</strong>" : `On <strong>${DIFFICULTIES[opts.diff].name}</strong>`} you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.classCode ? '' : opts.newBest ? `<strong class="hot">New ${opts.daily ? 'daily best' : 'hi-score'}!</strong>` : `${opts.daily ? "Today's best" : 'Hi-score'}: ${fmt(opts.best)}`}</p>
     <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
     <p class="credits">+${opts.earned} Compute Credits · you have <strong>${opts.credits} ¢</strong>${opts.goal ? `<br><small>Next up: ${esc(opts.goal.name)} (${opts.goal.cost} ¢)${opts.credits >= opts.goal.cost ? ' <strong class="cool">You can afford it!</strong>' : ''}</small>` : ''}</p>
     ${missionReport(opts.mission)}
     ${opts.tuned ? `<p class="tuned">${esc(opts.tuned)}</p>` : ''}
-    <div id="scoresl">${opts.table}</div>
-    ${opts.daily ? '' : picker(opts.diff)}
-    <button id="go" class="start">Insert coin · ${opts.daily ? 'try the daily again' : 'play again'}</button>
+    ${
+      opts.classCode
+        ? `<details class="discussion" open><summary>Talk about it</summary><ol>${DISCUSSION.slice(
+            0,
+            3,
+          )
+            .map((q) => `<li>${esc(q)}</li>`)
+            .join('')}</ol></details>`
+        : `<div id="scoresl">${opts.table}</div>`
+    }
+    ${opts.daily || opts.classCode ? '' : picker(opts.diff)}
+    <button id="go" class="start">Insert coin · ${opts.classCode ? 'play the class run again' : opts.daily ? 'try the daily again' : 'play again'}</button>
     <button id="hangar" class="ghost small">Hangar</button>
     <p class="tester"><button id="copy" class="linkbtn" type="button">Playtester? Copy session data</button><br><span>It stays on this device until you paste it somewhere.</span></p>`,
   );
@@ -290,7 +306,7 @@ export function continueScreen(
   const box = ov.show(
     `<p class="kicker">NEUROTRON is winning…</p>
     <h2 class="hot">CONTINUE?</h2>
-    <p class="countdown" aria-live="assertive">${left}</p>
+    ${left > 0 ? `<p class="countdown" aria-live="assertive">${left}</p>` : '<p class="keys">No rush: take your time.</p>'}
     <p>Jump back in with <strong>${opts.lives} li${opts.lives === 1 ? 'fe' : 'ves'}</strong> and the takeover meter pulled back. Your score resets to 0, but your <strong>${fmt(opts.score)}</strong> points still count for the hi-score table.</p>
     <p class="keys">One continue per game.</p>
     <div class="menu">
@@ -298,7 +314,7 @@ export function continueScreen(
       <button id="no" class="ghost">No thanks</button>
     </div>`,
   );
-  const n = box.querySelector<HTMLElement>('.countdown')!;
+  const n = box.querySelector<HTMLElement>('.countdown');
   let finished = false;
   const done = (fn: () => void) => {
     if (finished) return;
@@ -306,7 +322,9 @@ export function continueScreen(
     clearInterval(timer);
     fn();
   };
+  // Wave 19: classroom runs can switch the countdown off (seconds 0).
   const timer = setInterval(() => {
+    if (opts.seconds <= 0 || !n) return;
     left--;
     n.textContent = String(Math.max(0, left));
     if (left <= 0) done(onNo);

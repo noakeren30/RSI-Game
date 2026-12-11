@@ -1342,3 +1342,64 @@ button.buy {
   outline: 3px solid var(--yellow, #f9c80e);
   outline-offset: 2px;
 }
+
+/* ---- Wave 19: teacher and parent mode ---- */
+.teach-sectors {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 8px 0;
+}
+.teach-sectors legend {
+  font:
+    9px 'Press Start 2P',
+    monospace;
+  color: var(--yellow, #f9c80e);
+  padding: 0 4px;
+}
+.classcode {
+  text-align: center;
+  font:
+    12px/1.8 'Press Start 2P',
+    monospace;
+}
+.classcode strong {
+  color: var(--cyan);
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+.codein {
+  font:
+    12px 'Press Start 2P',
+    monospace;
+  text-transform: uppercase;
+  padding: 8px;
+  border-radius: 6px;
+  border: 2px solid var(--line);
+  background: #0d0221;
+  color: #fff;
+  min-width: 0;
+}
+.discussion summary {
+  cursor: pointer;
+  color: var(--yellow, #f9c80e);
+}
+#print-sheet {
+  display: none;
+}
+@media print {
+  body.print-sheet > *:not(#print-sheet) {
+    display: none !important;
+  }
+  body.print-sheet #print-sheet {
+    display: block;
+    color: #000;
+    background: #fff;
+    font:
+      14pt/1.5 Georgia,
+      serif;
+  }
+  body.print-sheet #print-sheet .big {
+    font-size: 20pt;
+  }
+}

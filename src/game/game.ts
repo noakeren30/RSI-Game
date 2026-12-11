@@ -60,7 +60,7 @@ import {
 import { createWorld, remove, type MessageShip, type World } from './world';
 
 export type MistakeKind = 'blockedSafe' | 'missedThreat';
-export type GameOverReason = 'lives' | 'takeover';
+export type GameOverReason = 'lives' | 'takeover' | 'complete';
 
 /** Everything the rest of the app can react to. Positions are in game pixels. */
 export type GameEvents = {
@@ -189,6 +189,10 @@ export class Game {
   adaptive = false;
   /** Wave 15: card speed multiplier (read-aloud on Cadet slows cards to 0.8). */
   cardPace = 1;
+  /** Wave 19: a class run plays just these sectors, in order. Null = the normal campaign. */
+  sectorPlan: Sector[] | null = null;
+  /** Wave 19: teachers can switch the combo multiplier off. */
+  combos = true;
   /** Wave 11: spaced-repetition deck order from saved mastery (null = no preference). */
   priority: ((m: Message) => number) | null = null;
 
@@ -250,7 +254,9 @@ export class Game {
   startWave(): void {
     const w = this.world;
     w.wave++;
-    w.sector = sectorForWave(w.wave, this.content.sectors);
+    w.sector = this.sectorPlan
+      ? this.sectorPlan[Math.min(w.wave, this.sectorPlan.length) - 1]
+      : sectorForWave(w.wave, this.content.sectors);
     w.queue = buildWave(
       w.sector,
       w.diff,
@@ -1200,9 +1206,14 @@ export class Game {
   /** Wave 13: a correct card call raises the combo; returns the multiplied points. */
   private comboPoints(base: number): number {
     const w = this.world;
+    w.waveCards++;
+    // Wave 19: with combos off (classroom), the streak isn't counted or shown.
+    if (!this.combos) {
+      this.addScore(base);
+      return base;
+    }
     const before = multiplier(w.combo);
     w.combo++;
-    w.waveCards++;
     w.bestCombo = Math.max(w.bestCombo, w.combo);
     const mult = multiplier(w.combo);
     if (mult > before) this.events.emit('combo', { combo: w.combo, mult });

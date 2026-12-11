@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Firewall Run · card preview</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body class="preview">
+    <main class="wrap">
+      <h1>Card preview</h1>
+      <p>
+        Every card in the game, for content writers, teachers and parents. Nothing here is sent
+        anywhere.
+      </p>
+      <div class="pv-tools">
+        <label
+          >Sector
+          <select id="pv-sector"></select
+        ></label>
+        <label
+          >Show
+          <select id="pv-kind">
+            <option value="all">All cards</option>
+            <option value="threat">Misaligned only</option>
+            <option value="safe">Aligned only</option>
+          </select></label
+        >
+        <label
+          >Search <input id="pv-search" type="search" placeholder="word, concept or id"
+        /></label>
+        <span id="pv-count"></span>
+      </div>
+      <div id="pv-lint"></div>
+      <div id="pv-cards" class="pv-grid"></div>
+    </main>
+    <script type="module" src="./src/preview.ts"></script>
+  </body>
+</html>

@@ -49,6 +49,10 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm test` | Run the unit tests |
 | `npm run lint` | Lint with ESLint |
 | `npm run format` | Format with Prettier |
+| `npm run lint:content` | Content linter: real brands, real phone numbers, duplicate cards, long sentences, unbalanced sectors |
+| `npm run i18n:template` | Write `content/locales/template.json`, every string to translate |
+
+The **card preview page** (`/preview.html`, in development and in the build) shows every card with its lesson, hidden reasoning, channel and linter notes, filterable by sector.
 
 The original single-file prototype (from before the NEUROTRON theme) is kept in [`prototype/index.html`](prototype/index.html) for reference. Open it directly in a browser.
 
@@ -131,6 +135,7 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 16 | New sector 2.5, **Privacy Station**: 16 cards on app permissions, location sharing, oversharing photos, cookie tricks and data brokers; 5 quiz questions; the **Tracker** (tags your ship so drones home in); **permission gates** (fly under ALLOW or DENY); boss **NEUROTRON 2.5, The Data Broker**, with a sneaky theme tune |
 | 17 | Two more sectors. **Social Signal** (2.7): fake accounts, cyberbullying (block, report, tell), viral hoaxes; the **Viral Hoax** enemy copies itself; boss **The Hoax Hive** (hit the source to debunk every hoax). **Truth Engine** (3.5): AI hallucinations, made-up sources, AI images, honest uncertainty; boss **The Confabulator** rains true and false claims. 32 cards, 10 quiz questions, two new theme tunes, and the **Fact-Check** pickup (the next 3 cards show a source rating) |
 | 18 | Accessibility and offline: installable PWA that plays offline, colour-blind colours, sound captions (including the announcer), hold-to-slow-time (Z, gamepad B or the SLOW button), clean mode now also stops shake, screen-reader announcements for cards, gates and new enemies, visible keyboard focus, low-end mode (switches itself on if the game struggles), and a plain message if WebGL is missing |
+| 19 | Classroom and family: **teacher and parent mode** (choose sectors, difficulty, combos and timers on or off), shareable **class codes** that seed the same run for everyone with no accounts, discussion questions and a printable sheet; tools: a **content linter**, a **card preview page** and a **translation scaffold** (`?lang=` language packs) |
 
 ### Difficulty
 
@@ -149,6 +154,11 @@ With **Adaptive** on (the default), each mode can drift up to 15% easier or hard
 - **Keyboard:** ← → or A / D to fly, hold Space to fire, hold S or Shift to scan, P or Esc to pause, M to mute, C to switch CRT effects off (clean screen). More options (volumes, shake, large text, auto-fire) are in Settings.
 - **Playtesting:** add `?debug` to the address and press ` for the playtest panel (stats, debug controls, copy report). See [the playtest template](docs/playtests/TEMPLATE.md).
 - **Touch or mouse:** press and drag to fly. You fire while pressing.
+- **Hold to slow time** (turn it on in Settings): hold Z, gamepad B, or the SLOW button.
+
+### Teacher and parent mode
+
+From the title screen, open **Teacher and parent mode**. Pick the sectors to play (in order), the difficulty, and whether combos and countdown timers are on. The screen shows a **class code** like `BT3-T9HS`: everyone who types it in gets exactly the same run (same cards, same order). The code holds all the settings, so there are no accounts and nothing is sent anywhere. Class runs end after their last sector, skip the hi-score table, and finish with discussion questions. **Print questions** prints a one-page sheet with the code and eight discussion questions.
 
 ---
 
@@ -357,8 +367,10 @@ The audience includes children, so these rules apply:
 2. Keep card text short (under about 90 characters), written the way NEUROTRON, a scammer or a real friend would write it.
 3. Write the lesson as one or two plain sentences: what the red flag (or good behaviour) is, and what to do.
 4. Use only made-up names and links.
-5. Run `npm test` to validate the content.
+5. Run `npm test` to validate the content, and `npm run lint:content` for the style checks. Check how cards look on `/preview.html`.
 6. Ask someone to review the content for accuracy and tone. AI-safety cards need a reviewer who knows the field.
+
+**Translating:** run `npm run i18n:template`, copy `content/locales/template.json` to `content/locales/<code>.json` (for example `es.json`), set `lang` and `name`, and translate the values. Anything left out stays in English, so a pack can grow a bit at a time. Play it with `?lang=es`. Translations must fit the same card length limits, or that card stays in English. Menu text isn't translatable yet.
 
 ---
 

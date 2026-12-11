@@ -315,6 +315,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** an adult-led class or family session. Does it fit 20 minutes?
 - **Done when:** an educator runs a session without help.
 
+**Status:** ✅ Built: teacher and parent mode, class codes (7 characters with a checksum, no accounts), sector choice, combos and timers switch, discussion questions and a printable sheet, class-complete ending; content linter, card preview page, translation scaffold. ⏳ The adult-led session: see [playtests/wave-19.md](playtests/wave-19.md).
+
 ### Wave 20: Polish and launch
 *Goal: ship v1.0.*
 - **All tracks:**

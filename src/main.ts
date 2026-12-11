@@ -1,5 +1,5 @@
 import './styles/app.css';
-import { content } from '../content';
+import { content, contentLang } from '../content';
 import { AudioEngine } from './audio/engine';
 import { Music } from './audio/music';
 import { Sfx } from './audio/sfx';
@@ -22,6 +22,8 @@ import {
 import { hangarScreen } from './ui/hangar';
 import { dailySeed, dateKey } from './game/daily';
 import type { Checkpoint } from './game/checkpoint';
+import { encodeClassRun, sectorIndices, type ClassRun } from './game/classCode';
+import { teacherScreen } from './ui/teacher';
 import { buzz, Pad } from './input/gamepad';
 import { bossSong, sectorSong } from './audio/music';
 import { spellWave, Voice } from './audio/voice';
@@ -146,6 +148,7 @@ async function boot(): Promise<void> {
   let demoEnds = 0;
 
   await waitForFonts();
+  document.documentElement.lang = contentLang;
   const renderer = new Renderer();
   try {
     await renderer.init(host);
@@ -234,20 +237,48 @@ async function boot(): Promise<void> {
 
   /** Wave 13: the current run is today's daily challenge. */
   let daily = false;
+  /** Wave 19: the current run is a teacher's class run. */
+  let classRun: ClassRun | null = null;
   let livesAtBoss = 0;
   const startRun = () => {
     daily = false;
+    classRun = null;
     beginRun();
   };
   const startDaily = () => {
     daily = true;
+    classRun = null;
     beginRun();
+  };
+  const startClass = (run: ClassRun) => {
+    daily = false;
+    classRun = run;
+    beginRun();
+  };
+  const openTeacher = () => {
+    audio.unlock();
+    if (state === 'demo') stopDemo();
+    setState('settings');
+    teacherScreen(
+      overlay,
+      content.sectors,
+      classRun ?? {
+        seed: Math.floor(Math.random() * 65536),
+        sectors: 0b111,
+        diff: 'cadet',
+        combos: false,
+        timers: false,
+      },
+      startClass,
+      showTitle,
+    );
   };
   /** Wave 14: resume from the saved wave checkpoint. */
   const resumeRun = () => {
     const cp = save.checkpoint;
     if (!cp) return startRun();
     daily = false;
+    classRun = null;
     diffId = cp.diff;
     beginRun(cp);
   };
@@ -259,7 +290,16 @@ async function boot(): Promise<void> {
     save.runs++;
     writeSave(save);
     mission = { spotted: 0, approved: 0, fresh: [], practise: [], mastered: [] };
-    if (daily) {
+    game.sectorPlan = null;
+    game.combos = true;
+    if (classRun) {
+      // Same run for the whole class: their sectors, their difficulty, no upgrades or tuning.
+      game.adaptive = false;
+      game.priority = null;
+      game.sectorPlan = sectorIndices(classRun.sectors).map((i) => content.sectors[i]);
+      game.combos = classRun.combos;
+      game.newRun(DIFFICULTIES[classRun.diff], classRun.seed + 1);
+    } else if (daily) {
       // Same run for everyone today: Pilot, no adaptive, no repetition order, no upgrades.
       game.adaptive = false;
       game.priority = null;
@@ -269,9 +309,10 @@ async function boot(): Promise<void> {
       game.priority = (m) => priority(save.mastery, m, save.runs);
       game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades), cp);
     }
-    game.cardPace = save.readAloud && !daily && diffId === 'cadet' ? 0.8 : 1;
+    const runDiff = classRun ? classRun.diff : daily ? 'pilot' : diffId;
+    game.cardPace = save.readAloud && runDiff === 'cadet' ? 0.8 : 1;
     commander.newRun();
-    recorder.startRun(daily ? 'pilot' : diffId);
+    recorder.startRun(runDiff);
     renderer.hiScore = daily
       ? save.daily?.date === dateKey()
         ? save.daily.best
@@ -301,6 +342,7 @@ async function boot(): Promise<void> {
       save.checkpoint
         ? { wave: save.checkpoint.wave, diff: save.checkpoint.diff, onResume: resumeRun }
         : null,
+      openTeacher,
     );
   };
 
@@ -464,7 +506,11 @@ async function boot(): Promise<void> {
     sfx.over();
     continueScreen(
       overlay,
-      { score: game.finalScore, lives: Math.ceil(game.world.diff.startLives / 2), seconds: 10 },
+      {
+        score: game.finalScore,
+        lives: Math.ceil(game.world.diff.startLives / 2),
+        seconds: classRun && !classRun.timers ? 0 : 10,
+      },
       () => {
         game.continueRun();
         recorder.continued();
@@ -494,6 +540,12 @@ async function boot(): Promise<void> {
     music.play('title');
     const w = game.world;
     const score = game.finalScore;
+    if (classRun) {
+      // Class runs don't go on the hi-score table: the point is the conversation after.
+      writeSave(save);
+      showResults(reason, score, false, 0);
+      return;
+    }
     if (daily) {
       const today = dateKey();
       const prev = save.daily?.date === today ? save.daily.best : -1;
@@ -537,8 +589,9 @@ async function boot(): Promise<void> {
         score,
         best: daily ? (save.daily?.best ?? score) : save.best[diffId],
         newBest,
-        diff: daily ? 'pilot' : diffId,
+        diff: classRun ? classRun.diff : daily ? 'pilot' : diffId,
         daily,
+        classCode: classRun ? encodeClassRun(classRun) : undefined,
         flags: guide.size,
         table: tableFor(diffId, rank),
         earned: lastEarned,
@@ -547,7 +600,7 @@ async function boot(): Promise<void> {
         tuned: adaptSummary(w.adapt),
         mission,
       },
-      daily ? startDaily : startRun,
+      daily ? startDaily : classRun ? () => startClass(classRun!) : startRun,
       pickDifficulty,
       copyJson,
       () => openHangar(showTitle),
@@ -693,7 +746,7 @@ async function boot(): Promise<void> {
   game.events.on('waveStart', (e) => {
     if (state === 'demo') return;
     const w = game.world;
-    if (!daily && !w.training && e.wave >= 2) {
+    if (!daily && !classRun && !w.training && e.wave >= 2) {
       save.checkpoint = {
         diff: diffId,
         wave: e.wave,
@@ -771,14 +824,20 @@ async function boot(): Promise<void> {
     }
     setState('bossWin');
     music.play('title');
+    // Wave 19: a class run ends after its last chosen sector.
+    const plan = game.sectorPlan;
+    const afterBoss =
+      classRun && plan && game.world.wave >= plan.length
+        ? () => finishRun('complete', false)
+        : briefing;
     const next =
       e.boss.id === 'neurotron-omega' && !save.endingSeen
         ? () => {
             save.endingSeen = true;
             writeSave(save);
-            endingScreen(overlay, briefing);
+            endingScreen(overlay, afterBoss);
           }
-        : briefing;
+        : afterBoss;
     bossWinScreen(overlay, e.boss, e.bonus, next);
   });
   game.events.on('gameOver', (e) => (state === 'demo' ? endDemo() : endGame(e.reason)));

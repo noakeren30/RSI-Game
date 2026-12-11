@@ -1,0 +1,74 @@
+body.preview {
+  margin: 0;
+  background: #0d0221;
+  color: #f2e9ff;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+}
+.preview .wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.preview h1 {
+  color: #f9c80e;
+}
+.pv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.pv-tools select,
+.pv-tools input {
+  font: inherit;
+  padding: 4px 8px;
+}
+.pv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.pv-card {
+  border: 2px solid #05d9e8;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #1a0b3a;
+}
+.pv-card.threat {
+  border-color: #ff2a6d;
+}
+.pv-card header {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.pv-verdict {
+  margin-left: auto;
+  font-weight: bold;
+}
+.pv-text {
+  font-family: monospace;
+  font-size: 17px;
+  background: #0d0221;
+  padding: 8px;
+  border-radius: 6px;
+}
+.pv-scan {
+  color: #7dff6a;
+}
+.pv-card footer {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.pv-notes,
+.pv-warn {
+  color: #ff9f1c;
+}
+.pv-ok {
+  color: #7dff6a;
+}
