@@ -350,7 +350,9 @@ The full plan, covering mechanics, upgrades, enemies, UI/UX, difficulty, fun tes
 npm run build
 ```
 
-The output in `dist/` is static and uses relative paths (`base: './'`), so it works on any static host, including a GitHub Pages sub-path. A GitHub Actions workflow that builds and publishes on every push to `main` is planned.
+The output in `dist/` is static and uses relative paths (`base: './'`), so it works on any static host, including a GitHub Pages sub-path.
+
+**Live site:** https://noakeren30.github.io/RSI-Game/ . CI deploys it to GitHub Pages after every push to `main`, but only when every check and proof passes. In the repository settings, Settings → Pages → Source must be set to **GitHub Actions**.
 
 ---
 

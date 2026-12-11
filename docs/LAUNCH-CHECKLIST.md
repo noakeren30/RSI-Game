@@ -25,5 +25,5 @@
 
 ## Release
 - ✅ `npm run build` produces a static site with relative paths; offline service worker
-- ⏳ Choose a host (for example GitHub Pages) and publish
+- ✅ CI deploys to GitHub Pages from `main` once every check passes (https://noakeren30.github.io/RSI-Game/)
 - ⏳ Tag the release `v1.0.0`
