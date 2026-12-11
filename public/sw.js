@@ -3,13 +3,15 @@
  * Firewall Run offline support (Wave 18). Caches the game's own files so it runs with no
  * connection. It stores nothing about the player and sends nothing anywhere.
  */
-const CACHE = 'firewall-run-v1';
+const CACHE = 'firewall-run-v2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg']))
+      .then((c) =>
+        c.addAll(['./', './index.html', './safety.html', './manifest.webmanifest', './icon.svg']),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -35,11 +37,18 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy));
+          // Each page is cached under its own address (the game, the safety page, the preview).
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html')),
+        .catch(() =>
+          caches
+            .match(req, { ignoreSearch: true })
+            .then((hit) => hit || caches.match('./index.html')),
+        ),
     );
     return;
   }

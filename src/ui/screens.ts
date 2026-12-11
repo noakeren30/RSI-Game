@@ -179,6 +179,31 @@ export function endingScreen(ov: Overlay, onNext: () => void): void {
   ov.on('#go', onNext);
 }
 
+/** Wave 20: an 80s-style credits roll. Bosses come from the content, so it stays current. */
+export function creditsScreen(ov: Overlay, bosses: readonly BossDef[], onDone: () => void): void {
+  const block = (title: string, lines: string[]) =>
+    `<h3>${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}`;
+  ov.show(
+    `<div class="credits-roll" aria-label="Credits"><div class="credits-inner">
+      <p class="kicker">A cabinet from the year 199X</p>
+      <h2 class="logo">FIREWALL RUN</h2>
+      ${block('Starring', ['YOU as the oversight pilot', ...bosses.map((b) => `${b.name}, ${b.title}`)])}
+      ${block('Game design, writing and direction', ['The Firewall Run crew'])}
+      ${block('Code, art and music', ['Written with Claude Code', 'Pixel art drawn in code', 'Chiptune synth by Web Audio'])}
+      ${block('Built with', ['PixiJS and pixi-filters', 'TypeScript and Vite', 'Zod', 'Vitest'])}
+      ${block('Fonts', ['Press Start 2P by CodeMan38', 'VT323 by Peter Hull', 'SIL Open Font License'])}
+      ${block('Special thanks', ['Every playtester who shot a safe card by mistake', 'Teachers, parents and trusted adults everywhere'])}
+      ${block('Remember', ['Check the work.', 'Keep humans in the loop.', 'Tell a trusted adult.'])}
+      <p class="small">No AIs were harmed in the making of this game. One was aligned.</p>
+      <p class="small">BSD-3-Clause licence · no accounts · no tracking</p>
+      <h2 class="hot">THANK YOU FOR PLAYING</h2>
+    </div></div>
+    <button id="go" class="start">Continue</button>`,
+    600,
+  );
+  ov.on('#go', onDone);
+}
+
 export function bossWinScreen(ov: Overlay, boss: BossDef, bonus: number, onNext: () => void): void {
   ov.show(
     `<p class="kicker">System purged</p>

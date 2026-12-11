@@ -52,6 +52,8 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run lint:content` | Content linter: real brands, real phone numbers, duplicate cards, long sentences, unbalanced sectors |
 | `npm run i18n:template` | Write `content/locales/template.json`, every string to translate |
 
+The **How to stay safe** page (`/safety.html`) is for players and families: red flags in plain words and free help lines.
+
 The **card preview page** (`/preview.html`, in development and in the build) shows every card with its lesson, hidden reasoning, channel and linter notes, filterable by sector.
 
 The original single-file prototype (from before the NEUROTRON theme) is kept in [`prototype/index.html`](prototype/index.html) for reference. Open it directly in a browser.
@@ -136,6 +138,7 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 17 | Two more sectors. **Social Signal** (2.7): fake accounts, cyberbullying (block, report, tell), viral hoaxes; the **Viral Hoax** enemy copies itself; boss **The Hoax Hive** (hit the source to debunk every hoax). **Truth Engine** (3.5): AI hallucinations, made-up sources, AI images, honest uncertainty; boss **The Confabulator** rains true and false claims. 32 cards, 10 quiz questions, two new theme tunes, and the **Fact-Check** pickup (the next 3 cards show a source rating) |
 | 18 | Accessibility and offline: installable PWA that plays offline, colour-blind colours, sound captions (including the announcer), hold-to-slow-time (Z, gamepad B or the SLOW button), clean mode now also stops shake, screen-reader announcements for cards, gates and new enemies, visible keyboard focus, low-end mode (switches itself on if the game struggles), and a plain message if WebGL is missing |
 | 19 | Classroom and family: **teacher and parent mode** (choose sectors, difficulty, combos and timers on or off), shareable **class codes** that seed the same run for everyone with no accounts, discussion questions and a printable sheet; tools: a **content linter**, a **card preview page** and a **translation scaffold** (`?lang=` language packs) |
+| 20 | Polish and launch, **v1.0.0**: a soak-test bug bash on every difficulty (fixed enemy pile-ups on long Ace runs and an offline-cache mix-up), a balance pass, an 80s **credits roll**, a **How to stay safe** page with free help lines, and a [launch checklist](docs/LAUNCH-CHECKLIST.md) |
 
 ### Difficulty
 

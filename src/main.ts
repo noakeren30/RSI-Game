@@ -56,6 +56,7 @@ import { Overlay } from './ui/overlay';
 import {
   bossIntroScreen,
   bossWinScreen,
+  creditsScreen,
   endingScreen,
   briefingScreen,
   continueScreen,
@@ -149,6 +150,9 @@ async function boot(): Promise<void> {
 
   await waitForFonts();
   document.documentElement.lang = contentLang;
+  // Wave 20: the version in the footer, and the credits roll from the title.
+  const versionEl = document.getElementById('version');
+  if (versionEl) versionEl.textContent = `v${__APP_VERSION__}`;
   const renderer = new Renderer();
   try {
     await renderer.init(host);
@@ -322,6 +326,13 @@ async function boot(): Promise<void> {
     setState('play');
   };
 
+  document.getElementById('credits-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (state === 'play' || state === 'lesson' || state === 'bossWin') return;
+    if (state === 'demo') stopDemo();
+    setState('settings');
+    creditsScreen(overlay, content.bosses, () => showTitle());
+  });
   const showTitle = () => {
     setState('title');
     music.play('title');
@@ -835,7 +846,10 @@ async function boot(): Promise<void> {
         ? () => {
             save.endingSeen = true;
             writeSave(save);
-            endingScreen(overlay, afterBoss);
+            endingScreen(overlay, () => {
+              setState('bossWin');
+              creditsScreen(overlay, content.bosses, afterBoss);
+            });
           }
         : afterBoss;
     bossWinScreen(overlay, e.boss, e.bonus, next);

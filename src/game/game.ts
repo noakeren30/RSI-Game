@@ -30,6 +30,7 @@ import {
   HACKER_SPOT,
   LOCK_MAX,
   LOCK_SLOWDOWN,
+  MAX_AGENTS,
   MAX_REPLICATORS,
   HOAX_EVERY,
   MAX_HOAXES,
@@ -734,7 +735,7 @@ export class Game {
         const count = w.agents.filter((b) => b.kind === 'replicator').length;
         if (a.timer <= 0 && a.y > 0) {
           a.timer = REPLICATE_EVERY;
-          if (count < MAX_REPLICATORS) {
+          if (count < MAX_REPLICATORS && w.agents.length < MAX_AGENTS) {
             const copy = this.spawnAgent('replicator', a.x + w.rng.range(-30, 30), a.y - 10);
             copy.vx = -a.vx;
             this.events.emit('replicated', { x: copy.x, y: copy.y });
@@ -771,7 +772,10 @@ export class Game {
         a.timer -= dt;
         if (a.timer <= 0 && a.y > 0) {
           a.timer = HOAX_EVERY;
-          if (w.agents.filter((b) => b.kind === 'hoax').length < MAX_HOAXES) {
+          if (
+            w.agents.filter((b) => b.kind === 'hoax').length < MAX_HOAXES &&
+            w.agents.length < MAX_AGENTS
+          ) {
             const copy = this.spawnAgent('hoax', a.x + w.rng.range(-40, 40), a.y - 14);
             copy.vx = -a.vx;
             this.events.emit('replicated', { x: copy.x, y: copy.y });

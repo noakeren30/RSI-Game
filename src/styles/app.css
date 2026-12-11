@@ -1403,3 +1403,45 @@ button.buy {
     font-size: 20pt;
   }
 }
+
+/* ---- Wave 20: credits roll ---- */
+.credits-roll {
+  height: min(52vh, 420px);
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+  text-align: center;
+}
+.credits-inner {
+  animation: credits-roll 42s linear forwards;
+}
+.credits-inner h3 {
+  font:
+    10px/1.6 'Press Start 2P',
+    monospace;
+  color: var(--yellow, #f9c80e);
+  margin: 26px 0 6px;
+}
+.credits-inner p {
+  margin: 2px 0;
+}
+@keyframes credits-roll {
+  from {
+    transform: translateY(min(52vh, 420px));
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credits-roll {
+    overflow-y: auto;
+    mask-image: none;
+  }
+  .credits-inner {
+    animation: none;
+  }
+}
+.foot a {
+  color: inherit;
+}

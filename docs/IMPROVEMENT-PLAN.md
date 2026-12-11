@@ -328,6 +328,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** a final round with 5 or more new players from the target age group, plus 1 educator.
 - **Done when:** the launch checklist is complete, the pass bar is met, and v1.0 is deployed.
 
+**Status:** ✅ Built: soak-test bug bash (two bugs fixed), balance pass, credits roll, How to stay safe page, v1.0.0, [launch checklist](LAUNCH-CHECKLIST.md). ⏳ Final playtest round, reviewers, Lighthouse, and publishing to a host: see [playtests/wave-20.md](playtests/wave-20.md).
+
 ### Wave 21: Lean proofs, verified fun
 *Goal: mathematically prove the core rules are right, and keep the code honest about it.*
 
