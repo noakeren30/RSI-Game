@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { bossSong, noteFreq, sectorSong, SONGS } from '../../src/audio/music';
 import { speakable, spellWave } from '../../src/audio/voice';
+import { content } from '../../content';
+import { DIFFICULTIES } from '../../src/game/difficulty';
+import { Game } from '../../src/game/game';
 
 describe('Soundtrack and voice (Wave 15)', () => {
   it('every song is 4 bars: 64 lead steps, 4 chords, 16-step drums, valid notes', () => {
@@ -28,5 +31,23 @@ describe('Soundtrack and voice (Wave 15)', () => {
     expect(speakable('Go to free-gemz.co/claim now')).toBe('Go to a link now');
     expect(spellWave(3)).toBe('THREE');
     expect(spellWave(12)).toBe('12');
+  });
+
+  it('read-aloud pace slows message cards, not enemies', () => {
+    const moved = (pace: number) => {
+      const game = new Game(content, (t, w) => Math.ceil((t.length * 9) / w), 600, 700);
+      game.cardPace = pace;
+      game.newRun(DIFFICULTIES.cadet, 1);
+      const w = game.world;
+      w.banner = 0;
+      w.spawnTimer = 99;
+      w.droneTimer = 99;
+      w.queue = [content.messages[0]];
+      const msg = content.messages.find((m) => !m.threat && !m.thread)!;
+      w.ships = [{ msg, x: 300, y: 100, w: 200, h: 50, trick: false }];
+      game.update(0.5, { left: false, right: false, fire: false, pointerX: null });
+      return w.ships[0].y - 100;
+    };
+    expect(moved(0.8) / moved(1)).toBeCloseTo(0.8, 5);
   });
 });

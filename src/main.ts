@@ -620,7 +620,7 @@ async function boot(): Promise<void> {
         wave: e.wave,
         score: w.score,
         lives: w.lives,
-        takeover: Math.min(0.99, w.takeover),
+        takeover: Math.min(99, w.takeover),
         at: Date.now(),
       };
       writeSave(save);
@@ -882,15 +882,15 @@ async function boot(): Promise<void> {
         : Math.min(
             1,
             0.25 +
-              w.takeover * 0.6 +
+              (w.takeover / 100) * 0.6 +
               Math.min(0.3, w.ships.length * 0.07) +
               (w.wave >= 3 ? 0.1 : 0),
           );
-      if (state === 'play' && w.takeover >= 0.75 && !takeoverWarned) {
+      if (state === 'play' && w.takeover >= 75 && !takeoverWarned) {
         takeoverWarned = true;
         voice.announce('WORLD TAKEOVER IMMINENT!');
       }
-      if (w.takeover < 0.5) takeoverWarned = false;
+      if (w.takeover < 50) takeoverWarned = false;
     } else music.intensity = 1;
     const now = performance.now();
     const showWorld = state !== 'title' && state !== 'loading';

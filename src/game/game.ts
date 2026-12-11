@@ -520,7 +520,7 @@ export class Game {
   spawnEnemy(kind: EnemyKind): void {
     const w = this.world;
     const rng = w.rng;
-    const pace = (70 + w.wave * 8) * w.diff.speed * this.cardPace;
+    const pace = (70 + w.wave * 8) * w.diff.speed;
     if (!w.met.includes(kind)) {
       w.met.push(kind);
       this.events.emit('enemyMet', { kind });
@@ -921,7 +921,8 @@ export class Game {
 
   private updateShips(dt: number): void {
     const w = this.world;
-    const speed = messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1) * pacing(w.adapt).speed;
+    const speed =
+      messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1) * pacing(w.adapt).speed * this.cardPace;
     const boss = w.boss;
     const [, bry] = bossRadii(w.W);
     for (const s of w.ships) {

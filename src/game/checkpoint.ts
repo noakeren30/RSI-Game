@@ -6,6 +6,7 @@ export interface Checkpoint {
   wave: number;
   score: number;
   lives: number;
+  /** Takeover meter, 0–100 (below 100, or the run would be over). */
   takeover: number;
   /** When it was saved (ms). Checkpoints older than a week are dropped. */
   at: number;
@@ -20,7 +21,7 @@ export function parseCheckpoint(v: unknown, now: number = Date.now()): Checkpoin
     typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
   if (!['cadet', 'pilot', 'ace'].includes(c.diff as string)) return null;
   if (!int(c.wave, 2, 999) || !int(c.score, 0, 1e9) || !int(c.lives, 1, 9)) return null;
-  if (typeof c.takeover !== 'number' || !(c.takeover >= 0 && c.takeover < 1)) return null;
+  if (typeof c.takeover !== 'number' || !(c.takeover >= 0 && c.takeover < 100)) return null;
   if (!int(c.at, 0, now) || now - (c.at as number) > CHECKPOINT_MAX_AGE) return null;
   return c as unknown as Checkpoint;
 }
