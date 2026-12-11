@@ -38,6 +38,7 @@ import { Overlay } from './ui/overlay';
 import {
   bossIntroScreen,
   bossWinScreen,
+  endingScreen,
   briefingScreen,
   continueScreen,
   gameOverScreen,
@@ -545,7 +546,15 @@ async function boot(): Promise<void> {
     }
     setState('bossWin');
     music.play('title');
-    bossWinScreen(overlay, e.boss, e.bonus, briefing);
+    const next =
+      e.boss.id === 'neurotron-omega' && !save.endingSeen
+        ? () => {
+            save.endingSeen = true;
+            writeSave(save);
+            endingScreen(overlay, briefing);
+          }
+        : briefing;
+    bossWinScreen(overlay, e.boss, e.bonus, next);
   });
   game.events.on('gameOver', (e) => (state === 'demo' ? endDemo() : endGame(e.reason)));
 

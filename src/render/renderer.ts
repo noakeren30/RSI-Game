@@ -84,6 +84,19 @@ export class Renderer {
   private readonly agentViews = new Map<Agent, Graphics>();
   private readonly lockFx = new Graphics();
   private lastBoss: { x: number; y: number } | null = null;
+  private readonly speechBg = new Graphics();
+  private readonly speechText = new Text({
+    text: '',
+    style: {
+      fontFamily: 'monospace',
+      fontSize: 12,
+      fontWeight: 'bold',
+      fill: 0x0d0221,
+      wordWrap: true,
+      wordWrapWidth: 200,
+      align: 'center',
+    },
+  });
   private readonly shield = new Graphics();
   private readonly hitlTint = new Graphics();
   /** Thought bubbles on scanned cards, and when each appeared (for the glitch-in). */
@@ -187,11 +200,6 @@ export class Renderer {
       fx.float(e.x, e.y, `AD CLOSED +${e.points}`, PAL.yellow);
     });
     events.on('popupBlocked', (e) => fx.burst(e.x, e.y, 0xc0c0c0, 4, 60));
-    events.on('bossSay', (e) => {
-      const b = this.lastBoss;
-      const [W] = this.size;
-      fx.float(b ? b.x : W / 2, b ? b.y - 70 : 90, `"${e.text}"`, PAL.white);
-    });
     events.on('bossPhase', (e) => {
       fx.shake(10, 0.4);
       this.screenFx.shockwave(e.x, e.y);
@@ -498,6 +506,37 @@ export class Renderer {
     // Boss
     const b = world.boss;
     this.lastBoss = b ? { x: b.x, y: b.y } : null;
+    // Wave 12: villain speech bubble, beside the boss while it talks.
+    if (!this.speechBg.parent) {
+      this.speechText.anchor.set(0.5);
+      this.popupLayer.addChild(this.speechBg, this.speechText);
+    }
+    const say = b?.say;
+    this.speechBg.clear();
+    this.speechText.visible = !!say;
+    if (b && say) {
+      if (this.speechText.text !== say.text) this.speechText.text = say.text;
+      const tw = this.speechText.width + 20;
+      const th = this.speechText.height + 14;
+      const [brx] = bossRadii(world.W);
+      // Sit on whichever side of the boss has more room.
+      const right = b.x < world.W / 2;
+      const cx = Math.max(
+        tw / 2 + 6,
+        Math.min(world.W - tw / 2 - 6, b.x + (right ? 1 : -1) * (brx + tw / 2 - 10)),
+      );
+      const cy = Math.max(th / 2 + 60, b.y - 50);
+      const tailX = Math.max(cx - tw / 2 + 12, Math.min(cx + tw / 2 - 12, b.x));
+      this.speechBg
+        .roundRect(cx - tw / 2, cy - th / 2, tw, th, 8)
+        .fill(0xffffff)
+        .poly([tailX - 6, cy + th / 2 - 1, tailX + 6, cy + th / 2 - 1, tailX, cy + th / 2 + 10])
+        .fill(0xffffff)
+        .roundRect(cx - tw / 2, cy - th / 2, tw, th, 8)
+        .stroke({ width: 2, color: hex(b.def.colour) });
+      this.speechText.position.set(cx, cy);
+      this.speechText.alpha = this.speechBg.alpha = Math.min(1, say.t * 3);
+    }
     if (this.bossView && this.bossView.boss !== b) {
       this.bossView.view.root.destroy({ children: true, context: true });
       this.bossView = null;

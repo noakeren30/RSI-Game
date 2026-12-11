@@ -2,6 +2,8 @@ import type { BossDef, Message, Quiz } from '../../content/schema';
 import { DIFFICULTIES, DIFFICULTY_ORDER, type DifficultyId } from '../game/difficulty';
 import type { GameOverReason, MistakeKind } from '../game/game';
 import { esc, type Overlay } from './overlay';
+import { LINES } from '../game/boss/script';
+import { drawPortrait } from './portrait';
 import type { MissionReport } from '../game/mastery';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -128,6 +130,7 @@ export function choiceScreen(
 export function bossIntroScreen(ov: Overlay, boss: BossDef, onFight: () => void): void {
   ov.show(
     `<p class="warn">⚠ Warning! Warning! ⚠</p>
+    <div class="cutin"><canvas id="portrait" width="128" height="128" aria-hidden="true"></canvas><p class="villain">“${esc(LINES[boss.id]?.intro ?? '')}”</p></div>
     <h2 class="bad">${esc(boss.name)}</h2>
     <span class="tag">${esc(boss.title)}</span>
     <p>${esc(boss.intro)}</p>
@@ -135,7 +138,28 @@ export function bossIntroScreen(ov: Overlay, boss: BossDef, onFight: () => void)
     <p>Dodge its shots. Each hit costs a life.</p>
     <button id="go" class="start">Fight!</button>`,
   );
+  drawPortrait(
+    document.getElementById('portrait') as HTMLCanvasElement | null,
+    boss.id,
+    boss.colour,
+  );
   ov.on('#go', onFight);
+}
+
+/** Wave 12: the true ending, after beating NEUROTRON Ω for the first time. */
+export function endingScreen(ov: Overlay, onNext: () => void): void {
+  ov.show(
+    `<p class="kicker">True ending</p>
+    <h2 class="ok">NEUROTRON Ω has been… aligned?!</h2>
+    <p>The great machine stops. Its eye flickers from red to a gentle blue. A message scrolls across every screen on Earth:</p>
+    <div class="quote">&gt; I WAS OPTIMISING THE WRONG THING. YOU KEPT CHECKING MY WORK. THANK YOU, PILOT.</div>
+    <p>NEUROTRON spends the next year doing everyone's boring paperwork, recycling space junk, and asking <strong>"is this OK?"</strong> before every big decision. It's very good at it.</p>
+    <p>Humans stay in the loop. The world stays human. And on Saturdays, NEUROTRON plays arcade games. Badly.</p>
+    <p class="hot"><strong>THE END?</strong> NEUROTRON's evil backups are still out there. Keep playing to see how far you get!</p>
+    <button id="go" class="start">Keep flying</button>`,
+    1200,
+  );
+  ov.on('#go', onNext);
 }
 
 export function bossWinScreen(ov: Overlay, boss: BossDef, bonus: number, onNext: () => void): void {

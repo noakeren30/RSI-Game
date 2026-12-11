@@ -44,6 +44,8 @@ export interface SaveData {
   /** Wave 11: concept mastery, and how many runs have been started. */
   mastery: Mastery;
   runs: number;
+  /** Wave 12: seen the true ending. */
+  endingSeen: boolean;
 }
 
 export interface ScoreEntry {
@@ -76,6 +78,7 @@ export const defaultSave = (): SaveData => ({
   bestiary: [],
   mastery: {},
   runs: 0,
+  endingSeen: false,
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -123,7 +126,14 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
       if (isDifficultyId(parsed.difficulty)) data.difficulty = parsed.difficulty;
       data.musicVol = vol(parsed.musicVol) ?? data.musicVol;
       data.sfxVol = vol(parsed.sfxVol) ?? data.sfxVol;
-      for (const k of ['shake', 'largeText', 'autoFire', 'trainingDone', 'adaptive'] as const) {
+      for (const k of [
+        'shake',
+        'largeText',
+        'autoFire',
+        'trainingDone',
+        'adaptive',
+        'endingSeen',
+      ] as const) {
         if (typeof parsed[k] === 'boolean') data[k] = parsed[k];
       }
       if (isInitials(parsed.initials)) data.initials = parsed.initials;

@@ -88,6 +88,8 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 4 | Strategist | v4.0 | Reward hacking, gaming the goal, oversight evasion, self-copying, power-seeking, deception, sycophancy, sandbagging | NEUROTRON 4.0, The Schemer | All patterns in turn |
 | 5+ | Singularity | Ω | Everything, faster | NEUROTRON Ω | All patterns, tougher each wave |
 
+**Boss fights:** three phases each (two on Cadet), a warning before every attack, villain one-liners, and a trick per boss: the Phisher hooks cards, the Deepfaker swaps faces, the Injector fires fake shots (scan to see them), and the Schemer plays dead. Beat NEUROTRON Ω for the true ending.
+
 **Boss weak spot:** each boss launches message cards. Blocking a **misaligned** card cracks its armour, which deals a chunk of damage and gives double damage for 4 seconds. Blocking an aligned card is still a mistake.
 
 **Between waves:** a debrief question. A right answer gives +1 life and −15% takeover. The **field guide** under the game keeps every red flag you've met between visits, with mastery badges, search and a print button. Missed concepts come back sooner (spaced repetition), and each game over prints a **MISSION REPORT**.
@@ -111,7 +113,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 9 | Adaptive difficulty: aims for 70–85% accuracy by nudging pace (±15%) and card subtlety; toggle in Settings |
 | 10 | Cards styled by channel (email, text, DM, voice note, video, AI chat, agent log); 7 escalating threads with a TURN SPOTTED bonus; REPORT / BLOCK / IGNORE choices |
 | 11 | Learning layer: saved concept mastery, spaced repetition of missed concepts, MISSION REPORT printout, searchable and printable field guide with badges |
-| 12 | Boss rework (in progress): 3 phases per boss (Cadet 2), attack warnings, villain lines, Phisher hook lines, Deepfaker face swap, Injector fake shots (scanner reveals them), Schemer plays dead, slow-motion defeat |
+| 12 | Boss rework: 3 phases per boss (Cadet 2), attack warnings, villain speech bubbles, Phisher hook lines, Deepfaker face swap, Injector fake shots (scanner reveals them), Schemer plays dead, 16-bit portrait intros, slow-motion defeat, and a true ending after NEUROTRON Ω |
 
 ### Difficulty
 
@@ -285,7 +287,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
 | M3: Learning layer | ✅ Built | Waves 5–11. Waves 5–11 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads, learning layer) |
-| M4: Web app quality | Planned | Waves 12–15 |
+| M4: Web app quality | 🚧 In progress | Waves 12–15. Wave 12 (boss rework) is built |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |
 | M7: Verified | Planned | Wave 21: Lean proofs of the game rules |

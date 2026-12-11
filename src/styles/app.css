@@ -1114,3 +1114,38 @@ button.buy {
 .printout b {
   color: #8a0f3a;
 }
+
+/* Boss intro cut-in (Wave 12). */
+.cutin {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0;
+  animation: cutin 0.35s ease-out;
+}
+#portrait {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  border: 3px solid var(--magenta);
+  border-radius: 6px;
+  background: #0d0221;
+  flex: none;
+}
+.villain {
+  font-family: var(--pixel);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--yellow, #f9c80e);
+}
+@keyframes cutin {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cutin {
+    animation: none;
+  }
+}
