@@ -68,5 +68,6 @@ describe('Save data', () => {
     expect(s.best.pilot).toBe(5000);
     expect(s.trainingDone).toBe(false);
     expect(s.scores.ace).toEqual([]);
+    expect(s.scores.pilot).toEqual([{ initials: 'YOU', score: 5000, wave: 0 }]);
   });
 });

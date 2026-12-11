@@ -8,6 +8,7 @@ import type { AppState } from './core/state';
 import { DIFFICULTIES, type DifficultyId } from './game/difficulty';
 import { autopilot } from './game/autopilot';
 import { FEEL } from './game/feel';
+import { insertScore, qualifies } from './game/highscores';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
 import { SessionRecorder } from './playtest/recorder';
@@ -16,6 +17,7 @@ import { Renderer } from './render/renderer';
 import { loadSave, writeSave } from './storage/save';
 import { copyText, DevPanel, devPanelEnabled } from './ui/devPanel';
 import { FieldGuide } from './ui/fieldGuide';
+import { initialsScreen, scoreTable } from './ui/highscores';
 import { pauseScreen, settingsScreen, type Settings } from './ui/settings';
 import { Overlay } from './ui/overlay';
 import {
@@ -111,13 +113,11 @@ async function boot(): Promise<void> {
     save.difficulty = id;
     writeSave(save);
     sfx.coin();
-    const best = save.best[id];
-    const el = document.getElementById('bestl');
-    if (el)
-      el.textContent = best
-        ? `Hi-score (${DIFFICULTIES[id].name}): ${best.toLocaleString('en-US')}`
-        : '';
+    const el = document.getElementById('scoresl');
+    if (el) el.innerHTML = tableFor(id);
   };
+  const tableFor = (id: DifficultyId, highlight = 0) =>
+    scoreTable(save.scores[id], `${DIFFICULTIES[id].name} hi-scores`, highlight);
 
   const startRun = () => {
     audio.unlock();
@@ -133,7 +133,7 @@ async function boot(): Promise<void> {
   const showTitle = () => {
     setState('title');
     music.play('title');
-    titleScreen(overlay, diffId, save.best[diffId], startRun, pickDifficulty, () =>
+    titleScreen(overlay, diffId, tableFor(diffId), startRun, pickDifficulty, () =>
       openSettings(showTitle),
     );
   };
@@ -209,28 +209,51 @@ async function boot(): Promise<void> {
 
   const copyJson = () => copyText(recorder.toJSON());
 
-  const endGame = (reason: GameOverReason) => {
-    setState('gameOver');
+  const endGame = (reason: GameOverReason) => finishRun(reason);
+
+  /** The run is really over: record it, offer initials if it placed, then show results. */
+  const finishRun = (reason: GameOverReason) => {
     recorder.progress(game.world.time, game.world.wave, game.world.score);
     recorder.endRun(reason);
     sfx.over();
     music.play('title');
     const w = game.world;
-    const newBest = w.score > save.best[diffId];
-    if (newBest) {
-      save.best[diffId] = w.score;
-      writeSave(save);
-    }
+    const score = w.score;
+    const newBest = score > save.best[diffId];
+    if (newBest) save.best[diffId] = score;
+    writeSave(save);
+    if (qualifies(save.scores[diffId], score)) {
+      setState('initials');
+      const rank = insertScore(save.scores[diffId], {
+        initials: save.initials,
+        score,
+        wave: w.wave,
+      }).rank;
+      initialsScreen(overlay, { score, rank, start: save.initials }, (initials) => {
+        const placed = insertScore(save.scores[diffId], { initials, score, wave: w.wave });
+        save.scores[diffId] = placed.table;
+        save.initials = initials;
+        writeSave(save);
+        sfx.coin();
+        showResults(reason, score, newBest, placed.rank);
+      });
+    } else showResults(reason, score, newBest, 0);
+  };
+
+  const showResults = (reason: GameOverReason, score: number, newBest: boolean, rank: number) => {
+    setState('gameOver');
+    const w = game.world;
     gameOverScreen(
       overlay,
       {
         reason,
         wave: w.wave,
-        score: w.score,
+        score,
         best: save.best[diffId],
         newBest,
         diff: diffId,
         flags: guide.size,
+        table: tableFor(diffId, rank),
       },
       startRun,
       pickDifficulty,

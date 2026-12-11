@@ -555,3 +555,93 @@ body.large-text main {
 .snd[hidden] {
   display: none;
 }
+
+/* ---- High scores ---- */
+.scores {
+  margin: 14px 0 6px;
+}
+.scores-title {
+  margin: 0 0 6px;
+  font:
+    10px 'Press Start 2P',
+    monospace;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+.scores-empty {
+  margin: 0;
+  opacity: 0.7;
+}
+.scores table {
+  width: 100%;
+  border-collapse: collapse;
+  font:
+    11px/1.9 'Press Start 2P',
+    monospace;
+}
+.scores th {
+  font-size: 8px;
+  opacity: 0.6;
+  text-align: left;
+  font-weight: 400;
+}
+.scores td.num,
+.scores th:nth-child(2) {
+  text-align: right;
+  padding-right: 14px;
+}
+.scores td.ini {
+  color: var(--yellow);
+}
+.scores tr.me td {
+  color: var(--magenta);
+  animation: blink 0.8s steps(2) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scores tr.me td {
+    animation: none;
+  }
+}
+.big-score {
+  font:
+    22px 'Press Start 2P',
+    monospace;
+  color: var(--yellow);
+  margin: 6px 0 12px;
+}
+.initials {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 18px;
+}
+.slot {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.slot .char {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 60px;
+  cursor: pointer;
+  font:
+    30px 'Press Start 2P',
+    monospace;
+  color: var(--yellow);
+  border-bottom: 4px solid var(--line);
+}
+.slot.on .char {
+  border-color: var(--magenta);
+  text-shadow: 0 0 10px var(--magenta);
+}
+.slot .arrow {
+  min-height: 0;
+  padding: 4px 14px;
+  font-size: 14px;
+  box-shadow: none;
+  background: #2a1458;
+  color: var(--ink);
+  border: 2px solid var(--line);
+}

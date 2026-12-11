@@ -26,7 +26,7 @@ export function bindPicker(ov: Overlay, onPick: (id: DifficultyId) => void): voi
 export function titleScreen(
   ov: Overlay,
   diff: DifficultyId,
-  best: number,
+  table: string,
   onStart: () => void,
   onPick: (id: DifficultyId) => void,
   onSettings: () => void,
@@ -40,7 +40,7 @@ export function titleScreen(
     ${picker(diff)}
     <button id="go" class="start">Press start</button>
     <button id="set" class="ghost small">Settings</button>
-    <p class="keys" id="bestl">${best ? `Hi-score (${DIFFICULTIES[diff].name}): ${fmt(best)}` : ''}</p>`,
+    <div id="scoresl">${table}</div>`,
     0,
   );
   bindPicker(ov, onPick);
@@ -142,6 +142,7 @@ export function gameOverScreen(
     newBest: boolean;
     diff: DifficultyId;
     flags: number;
+    table: string;
   },
   onAgain: () => void,
   onPick: (id: DifficultyId) => void,
@@ -155,6 +156,7 @@ export function gameOverScreen(
     <p>${takeover ? esc(ending) : 'With no pilot left to supervise it, NEUROTRON is running wild.'}</p>
     <p>On <strong>${DIFFICULTIES[opts.diff].name}</strong> you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? '<strong class="hot">New hi-score!</strong>' : `Hi-score: ${fmt(opts.best)}`}</p>
     <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
+    <div id="scoresl">${opts.table}</div>
     ${picker(opts.diff)}
     <button id="go" class="start">Insert coin · play again</button>
     <p class="tester"><button id="copy" class="linkbtn" type="button">Playtester? Copy session data</button><br><span>It stays on this device until you paste it somewhere.</span></p>`,

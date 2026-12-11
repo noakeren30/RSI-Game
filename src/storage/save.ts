@@ -100,6 +100,9 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         const v = parsed.best?.[d];
         if (typeof v === 'number' && v >= 0) data.best[d] = v;
         data.scores[d] = parseScores(parsed.scores?.[d]);
+        // Saves from before the table existed: keep the old hi-score as a "YOU" entry.
+        if (!data.scores[d].length && data.best[d] > 0)
+          data.scores[d] = [{ initials: 'YOU', score: data.best[d], wave: 0 }];
       }
     }
   } catch {
