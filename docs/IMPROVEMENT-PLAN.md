@@ -267,6 +267,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** play with and without sound. Do younger readers use read-aloud?
 - **Done when:** testers prefer sound on, and read-aloud works smoothly.
 
+**Status:** ✅ Built: 5 sector themes, a boss theme plus an Ω theme, a high-score loop, intensity layers (arpeggio, full drums and a lead double come in as the takeover meter, cards on screen and bosses build), ducking under lessons and choices, an announcer and read-aloud using the browser's on-device speech (Settings toggles; read-aloud slows Cadet cards to 0.8×). ⏳ Human test: see [playtests/wave-15.md](playtests/wave-15.md).
+
 ### Wave 16: New sector, Privacy Station
 *Goal: broaden the lessons.*
 - **Content:** cards about app permissions, location sharing, oversharing photos and cookie tricks.

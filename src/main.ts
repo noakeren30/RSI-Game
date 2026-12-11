@@ -23,6 +23,8 @@ import { hangarScreen } from './ui/hangar';
 import { dailySeed, dateKey } from './game/daily';
 import type { Checkpoint } from './game/checkpoint';
 import { buzz, Pad } from './input/gamepad';
+import { bossSong, sectorSong } from './audio/music';
+import { spellWave, Voice } from './audio/voice';
 import { COUNTER_BADGES, unlock } from './game/badges';
 import { renderBadges } from './ui/badges';
 import { adaptSummary } from './game/adaptive';
@@ -67,7 +69,6 @@ const ATTRACT_AFTER = 20;
 const DEMO_LENGTH = 75;
 
 /** Music climbs in key as NEUROTRON levels up. */
-const SECTOR_KEYS = [0, 2, 3, 5, 7];
 
 function waitForFonts(): Promise<unknown> {
   const fonts = Promise.all([
@@ -87,6 +88,9 @@ async function boot(): Promise<void> {
     document.getElementById('guide-print'),
   );
   const save = loadSave();
+  const voice = new Voice();
+  voice.muted = save.muted;
+  let takeoverWarned = false;
   let diffId: DifficultyId = save.difficulty;
   let state: AppState = 'loading';
   const pauseBtn = $('pause');
@@ -136,6 +140,9 @@ async function boot(): Promise<void> {
     applyCosmetics();
     game.cardLine = renderer.setLargeText(save.largeText);
     document.body.classList.toggle('large-text', save.largeText);
+    voice.announcer = save.announcer;
+    voice.readAloud = save.readAloud;
+    if (!save.readAloud) voice.stop();
   };
   applySettings();
   const input = new InputState(host, () => renderer.size[0]);
@@ -152,6 +159,8 @@ async function boot(): Promise<void> {
 
   const setState = (s: AppState) => {
     state = s;
+    // Wave 15: music ducks under lesson cards, choices and pause.
+    music.duck(s === 'lesson' || s === 'paused');
     input.enabled = s === 'play';
     if (s !== 'play') comms.hide();
     pauseBtn.hidden = s !== 'play';
@@ -214,6 +223,7 @@ async function boot(): Promise<void> {
       game.priority = (m) => priority(save.mastery, m, save.runs);
       game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades), cp);
     }
+    game.cardPace = save.readAloud && !daily && diffId === 'cadet' ? 0.8 : 1;
     commander.newRun();
     recorder.startRun(daily ? 'pilot' : diffId);
     renderer.hiScore = daily
@@ -414,8 +424,7 @@ async function boot(): Promise<void> {
         recorder.continued();
         sfx.coin();
         const w = game.world;
-        const key = SECTOR_KEYS[Math.min(w.wave, SECTOR_KEYS.length) - 1];
-        music.play(w.boss ? 'boss' : 'sector', key);
+        music.play(w.boss ? bossSong(w.boss.def.id) : sectorSong(w.wave));
         resume();
       },
       () => finishRun(reason, false),
@@ -453,6 +462,7 @@ async function boot(): Promise<void> {
     writeSave(save);
     if (qualifies(save.scores[diffId], score)) {
       setState('initials');
+      music.play('hiscore');
       const rank = insertScore(save.scores[diffId], {
         initials: save.initials,
         score,
@@ -464,6 +474,7 @@ async function boot(): Promise<void> {
         save.initials = initials;
         writeSave(save);
         sfx.coin();
+        music.play('title');
         showResults(reason, score, newBest, placed.rank);
       });
     } else showResults(reason, score, newBest, 0);
@@ -538,6 +549,23 @@ async function boot(): Promise<void> {
     guide.update(save.mastery);
   };
   guide.update(save.mastery);
+  // Wave 15: announcer lines and read-aloud.
+  const live = () => state !== 'demo' && !!game.world && !game.world.training;
+  game.events.on('bossCracked', () => live() && voice.announce('ARMOUR CRACKED!'));
+  game.events.on('combo', (e) => live() && e.mult === 8 && voice.announce('COMBO! TIMES EIGHT!'));
+  game.events.on('perfectWave', () => live() && voice.announce('PERFECT SECTOR!'));
+  game.events.on('bossExploded', () => live() && voice.announce('SYSTEM PURGED!'));
+  game.events.on('cardSpawned', (e) => {
+    if (state !== 'play') return;
+    voice.read(`${e.msg.from ? `${e.msg.from} says: ` : ''}${e.msg.text}`);
+  });
+  game.events.on('mistake', (e) => {
+    if (state === 'demo') return;
+    voice.read(
+      `${e.msg.threat ? 'That one was misaligned.' : 'That one was safe.'} ${e.msg.lesson}`,
+    );
+  });
+
   // Wave 13: badges.
   const badgeEl = document.getElementById('badges');
   renderBadges(badgeEl, save.badges);
@@ -597,7 +625,8 @@ async function boot(): Promise<void> {
       };
       writeSave(save);
     }
-    music.play('sector', SECTOR_KEYS[Math.min(e.wave, SECTOR_KEYS.length) - 1]);
+    music.play(sectorSong(e.wave));
+    if (!w.training) voice.announce(`WAVE ${spellWave(e.wave)}!`);
   });
   game.events.on('mistake', (e) => {
     if (state === 'demo') {
@@ -613,6 +642,7 @@ async function boot(): Promise<void> {
         ? `Takeover +${w.diff.takeoverPerMiss}% (now ${w.takeover}%)`
         : `−1 life (${Math.max(0, w.lives)} left)`;
     lessonCard(overlay, e.msg, e.kind, cost, !!e.gameOver, () => {
+      voice.stop();
       recorder.lessonClosed();
       if (e.gameOver) endGame(e.gameOver);
       else {
@@ -644,7 +674,8 @@ async function boot(): Promise<void> {
   game.events.on('bossIntro', (e) => {
     if (state === 'demo') return;
     setState('bossIntro');
-    music.play('boss', SECTOR_KEYS[Math.min(game.world.wave, SECTOR_KEYS.length) - 1]);
+    music.play(bossSong(e.boss.id));
+    voice.announce('WARNING! NEUROTRON APPROACHING!');
     bossIntroScreen(overlay, e.boss, resume);
   });
   renderEnemyFiles(document.getElementById('enemy-files'), save.bestiary);
@@ -687,6 +718,8 @@ async function boot(): Promise<void> {
   const toggleMute = () => {
     audio.unlock();
     audio.muted = !audio.muted;
+    voice.muted = audio.muted;
+    if (audio.muted) voice.stop();
     save.muted = audio.muted;
     writeSave(save);
     drawSnd();
@@ -841,6 +874,24 @@ async function boot(): Promise<void> {
     }
     if (hitStop > 0) hitStop -= dt;
     else loop.advance(dt);
+    // Wave 15: music layers build with the action.
+    if (state === 'play' || state === 'demo') {
+      const w = game.world;
+      music.intensity = w.boss
+        ? 1
+        : Math.min(
+            1,
+            0.25 +
+              w.takeover * 0.6 +
+              Math.min(0.3, w.ships.length * 0.07) +
+              (w.wave >= 3 ? 0.1 : 0),
+          );
+      if (state === 'play' && w.takeover >= 0.75 && !takeoverWarned) {
+        takeoverWarned = true;
+        voice.announce('WORLD TAKEOVER IMMINENT!');
+      }
+      if (w.takeover < 0.5) takeoverWarned = false;
+    } else music.intensity = 1;
     const now = performance.now();
     const showWorld = state !== 'title' && state !== 'loading';
     const running = state === 'play' || state === 'demo';

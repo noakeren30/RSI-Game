@@ -57,6 +57,82 @@ export const SONGS = {
     arp: true,
     drums: 'x.h.S.h.x.h.S.hh',
   },
+  /** Wave 15: a theme per sector. Social Engine: syncopated and funky. */
+  social: {
+    bpm: 116,
+    chords: [
+      ['A3', 'C4', 'E4'],
+      ['D3', 'F3', 'A3'],
+      ['G3', 'B3', 'D4'],
+      ['C3', 'E3', 'G3'],
+    ],
+    lead:
+      'A4 . C5 A4 . E5 . D5 C5 . A4 . G4 . A4 . ' +
+      'F4 . A4 F4 . D5 . C5 A4 . F4 . E4 . F4 . ' +
+      'G4 . B4 G4 . D5 . E5 D5 . B4 . A4 . G4 . ' +
+      'C5 . . E5 . G5 . E5 C5 . . . G4 . . .',
+    leadWave: 'square',
+    bass: 'walk',
+    arp: true,
+    drums: 'k.hsk.h.k.hsk.hh',
+  },
+  /** Agent Mode: driving eighth notes. */
+  agent: {
+    bpm: 132,
+    chords: [
+      ['C3', 'E3', 'G3'],
+      ['A#2', 'D3', 'F3'],
+      ['F3', 'A3', 'C4'],
+      ['G3', 'B3', 'D4'],
+    ],
+    lead:
+      'C5 . G4 . C5 . E5 . G5 . E5 . C5 . G4 . ' +
+      'A#4 . F4 . A#4 . D5 . F5 . D5 . A#4 . F4 . ' +
+      'A4 . C5 . F5 . A5 . G5 . F5 . C5 . A4 . ' +
+      'B4 . D5 . G5 . . . D5 . B4 . G4 . . .',
+    leadWave: 'square',
+    bass: 'octave',
+    arp: true,
+    drums: 'x.h.S.h.x.x.S.hh',
+  },
+  /** Strategist: minor and tense, it's thinking ten moves ahead. */
+  strategist: {
+    bpm: 128,
+    chords: [
+      ['F#3', 'A3', 'C#4'],
+      ['D3', 'F#3', 'A3'],
+      ['B2', 'D3', 'F#3'],
+      ['C#3', 'F3', 'G#3'],
+    ],
+    lead:
+      'F#5 . . F#5 C#5 . . A4 F#4 . A4 . C#5 . . . ' +
+      'D5 . . D5 A4 . . F#4 D4 . F#4 . A4 . . . ' +
+      'B4 . . B4 F#4 . . D5 F#5 . D5 . B4 . . . ' +
+      'C#5 . F5 . G#5 . F5 . C#5 . . . G#4 . . .',
+    leadWave: 'sawtooth',
+    bass: 'gallop',
+    arp: true,
+    drums: 'x..hS.h.x.xhS.hh',
+  },
+  /** Singularity: big and epic for the last sector. */
+  singularity: {
+    bpm: 140,
+    chords: [
+      ['D3', 'F#3', 'A3'],
+      ['B2', 'D3', 'F#3'],
+      ['G3', 'B3', 'D4'],
+      ['A3', 'C#4', 'E4'],
+    ],
+    lead:
+      'D5 . . . A5 . . . F#5 . E5 . D5 . A4 . ' +
+      'B4 . . . F#5 . . . D5 . C#5 . B4 . F#4 . ' +
+      'G4 . B4 . D5 . G5 . F#5 . G5 . A5 . B5 . ' +
+      'A5 . . . . . E5 . C#5 . E5 . A5 . . .',
+    leadWave: 'square',
+    bass: 'octave',
+    arp: true,
+    drums: 'xhhhShhhxhxhShSS',
+  },
   boss: {
     bpm: 148,
     chords: [
@@ -75,9 +151,57 @@ export const SONGS = {
     arp: false,
     drums: 'xhhxShhhxhhxShSh',
   },
+  /** NEUROTRON Ω's own boss theme. */
+  omega: {
+    bpm: 156,
+    chords: [
+      ['E3', 'G3', 'B3'],
+      ['C3', 'E3', 'G3'],
+      ['D3', 'F#3', 'A3'],
+      ['B2', 'D#3', 'F#3'],
+    ],
+    lead:
+      'E5 E5 G5 E5 B5 . E5 . D6 . B5 A5 G5 . E5 . ' +
+      'C5 C5 E5 C5 G5 . C5 . B5 . G5 F#5 E5 . C5 . ' +
+      'D5 D5 F#5 D5 A5 . D5 . C6 . A5 G5 F#5 . D5 . ' +
+      'B4 B4 D#5 B4 F#5 . B4 . A5 . F#5 . D#5 . B4 .',
+    leadWave: 'sawtooth',
+    bass: 'gallop',
+    arp: true,
+    drums: 'xhSxShxSxhSxSSSS',
+  },
+  /** High-score entry: a bright little loop. */
+  hiscore: {
+    bpm: 112,
+    chords: [
+      ['C4', 'E4', 'G4'],
+      ['A3', 'C4', 'E4'],
+      ['F3', 'A3', 'C4'],
+      ['G3', 'B3', 'D4'],
+    ],
+    lead:
+      'C5 . E5 . G5 . C6 . . . G5 . E5 . . . ' +
+      'A4 . C5 . E5 . A5 . . . E5 . C5 . . . ' +
+      'F4 . A4 . C5 . F5 . . . A5 . G5 . F5 . ' +
+      'G5 . . . B4 . D5 . G5 . . . . . . .',
+    leadWave: 'triangle',
+    bass: 'walk',
+    arp: true,
+    drums: 'k...s...k.k.s...',
+  },
 } satisfies Record<string, Song>;
 
 export type SongName = keyof typeof SONGS;
+
+/** Wave 15: each sector has its own theme. */
+const SECTOR_SONGS: SongName[] = ['sector', 'social', 'agent', 'strategist', 'singularity'];
+/** NEUROTRON Ω has its own boss theme. */
+export function bossSong(id: string): SongName {
+  return id === 'neurotron-omega' ? 'omega' : 'boss';
+}
+export function sectorSong(wave: number): SongName {
+  return SECTOR_SONGS[Math.min(Math.max(wave, 1), SECTOR_SONGS.length) - 1];
+}
 
 const SEMITONE: Record<string, number> = {
   C: 0,
@@ -110,6 +234,11 @@ export class Music {
   private step = 0;
   private next = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
+  /**
+   * Wave 15: 0–1. Layers come in as the action builds: arpeggio from 0.3, full drums from
+   * 0.55, and a low lead double from 0.85. Menus play at 1.
+   */
+  intensity = 1;
 
   constructor(private readonly a: AudioEngine) {}
 
@@ -168,12 +297,17 @@ export class Music {
       this.a.tone(out, s % 8 === 0 ? root : root * 2, d * 0.9, 'square', 0.08, at);
     }
 
-    if (song.arp) this.a.tone(out, chord[s % 3] * 2 * tr, d * 0.9, 'square', 0.022, at);
+    if (tok && tok !== '.' && this.intensity >= 0.85)
+      this.a.tone(out, (noteFreq(tok) / 2) * tr, d * 1.5, 'triangle', 0.06, at);
 
+    if (song.arp && this.intensity >= 0.3)
+      this.a.tone(out, chord[s % 3] * 2 * tr, d * 0.9, 'square', 0.022, at);
+
+    const full = this.intensity >= 0.55;
     const hit = song.drums[s];
     if (hit === 'k' || hit === 'x') this.a.tone(out, 150, 0.16, 'sine', 0.55, at, -110);
-    if (hit === 's' || hit === 'S') this.a.hiss(out, 0.12, 0.22, 1800, at, 'highpass');
-    if (hit === 'h' || hit === 'x' || hit === 'S')
+    if (full && (hit === 's' || hit === 'S')) this.a.hiss(out, 0.12, 0.22, 1800, at, 'highpass');
+    if (full && (hit === 'h' || hit === 'x' || hit === 'S'))
       this.a.hiss(out, 0.03, 0.07, 7000, at, 'highpass');
   }
 }

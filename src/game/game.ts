@@ -161,6 +161,8 @@ export class Game {
 
   /** Adaptive difficulty for new runs (a setting; the daily challenge turns it off). */
   adaptive = false;
+  /** Wave 15: card speed multiplier (read-aloud on Cadet slows cards to 0.8). */
+  cardPace = 1;
   /** Wave 11: spaced-repetition deck order from saved mastery (null = no preference). */
   priority: ((m: Message) => number) | null = null;
 
@@ -518,7 +520,7 @@ export class Game {
   spawnEnemy(kind: EnemyKind): void {
     const w = this.world;
     const rng = w.rng;
-    const pace = (70 + w.wave * 8) * w.diff.speed;
+    const pace = (70 + w.wave * 8) * w.diff.speed * this.cardPace;
     if (!w.met.includes(kind)) {
       w.met.push(kind);
       this.events.emit('enemyMet', { kind });

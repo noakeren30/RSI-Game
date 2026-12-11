@@ -52,6 +52,9 @@ export interface SaveData {
   badges: string[];
   counters: Record<string, number>;
   daily: { date: string; best: number } | null;
+  /** Wave 15: the announcer voice and read-aloud. */
+  announcer: boolean;
+  readAloud: boolean;
   /** Wave 14: resume point at the start of the last wave reached. */
   checkpoint: Checkpoint | null;
 }
@@ -91,6 +94,8 @@ export const defaultSave = (): SaveData => ({
   counters: {},
   daily: null,
   checkpoint: null,
+  announcer: true,
+  readAloud: false,
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -145,6 +150,8 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         'trainingDone',
         'adaptive',
         'endingSeen',
+        'announcer',
+        'readAloud',
       ] as const) {
         if (typeof parsed[k] === 'boolean') data[k] = parsed[k];
       }

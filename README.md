@@ -122,6 +122,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 12 | Boss rework: 3 phases per boss (Cadet 2), attack warnings, villain speech bubbles, Phisher hook lines, Deepfaker face swap, Injector fake shots (scanner reveals them), Schemer plays dead, 16-bit portrait intros, slow-motion defeat, and a true ending after NEUROTRON Ω |
 | 13 | Combo multiplier (x2/x4/x8), PERFECT SECTOR bonus, daily seeded challenge on Pilot, 12 badges in a badge cabinet |
 | 14 | UI overhaul: animated title sequence, CRT wipes between screens, a vector star-chart sector map in each debrief, full-screen landscape phone layout, gamepad support, vibration on hits, and a wave checkpoint so you can resume after closing the tab |
+| 15 | Soundtrack and voice: a chiptune theme per sector, NEUROTRON Ω's own boss theme, a high-score loop, music layers that build with the action, ducking under lessons, a campy announcer ("WAVE THREE!"), and read-aloud for cards and lessons (cards move slower on Cadet) |
 
 ### Difficulty
 
@@ -295,7 +296,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
 | M3: Learning layer | ✅ Built | Waves 5–11. Waves 5–11 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads, learning layer) |
-| M4: Web app quality | 🚧 In progress | Waves 12–15. Waves 12 (boss rework), 13 (combos, daily challenge, badges) and 14 (UI overhaul, gamepad, resume) are built |
+| M4: Web app quality | 🚧 In progress | Waves 12–15. Waves 12 (boss rework), 13 (combos, daily challenge, badges), 14 (UI overhaul, gamepad, resume) and 15 (soundtrack, announcer, read-aloud) are built. ✅ |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |
 | M7: Verified | Planned | Wave 21: Lean proofs of the game rules |
