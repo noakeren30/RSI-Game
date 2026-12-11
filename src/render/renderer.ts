@@ -186,6 +186,10 @@ export class Renderer {
       fx.float(e.x, e.y, `AD CLOSED +${e.points}`, PAL.yellow);
     });
     events.on('popupBlocked', (e) => fx.burst(e.x, e.y, 0xc0c0c0, 4, 60));
+    events.on('turnSpotted', (e) => {
+      fx.float(e.x, e.y - 24, `TURN SPOTTED! +${e.points}`, PAL.yellow);
+      fx.burst(e.x, e.y, PAL.yellow, 30, 240);
+    });
     events.on('agentHit', (e) => {
       const c = ENEMIES[e.kind].colour;
       fx.burst(e.x, e.y, c, e.destroyed ? 24 : 8, e.destroyed ? 220 : 120);

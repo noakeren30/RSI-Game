@@ -189,6 +189,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** accuracy lands between 70% and 85% for most testers, across ability levels.
 
 ### Wave 10: Message channels and escalating threads
+**Status:** ✅ Built: 7 channel styles, 7 escalating threads with a TURN SPOTTED bonus, REPORT/BLOCK/IGNORE choices. ⏳ Human test still to do: see [playtests/wave-10.md](playtests/wave-10.md).
+
 *Goal: look like the places tricks really arrive.*
 - **Mechanics:**
   - Cards styled by channel: email, text message, DM, voice note (waveform plus transcript), video thumbnail, AI chat window, and agent action log.

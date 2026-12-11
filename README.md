@@ -61,7 +61,8 @@ The original single-file prototype (from before the NEUROTRON theme) is kept in 
 3. **Let aligned outputs pass**: honest uncertainty, asking a human first, accepting shutdown, safe refusals, real updates, normal messages from people you know.
 4. A misaligned output that gets through adds to the **takeover meter**. Blocking an aligned output costs a **life**. Either way, the game pauses on a short lesson card that explains why.
 5. NEUROTRON's sub-agents are always hostile: bot drones, worms that split, spam swarms, pop-up ads that block your shots, and (from wave 3) misaligned agents: Self-Replicators, Reward Hackers that eat your score, Log Wipers that black out your HUD and Ransomware Locks that jam your gun. Shoot them for points, and dodge them.
-6. **Scan** (hold S) to read a card's hidden reasoning before you decide. Some cards only give themselves away under the scanner.
+6. Cards arrive by **channel** (email, text, DM, voice note, video, AI chat, agent log). Some come in **threads** from one sender that start harmless and then turn: block the exact card where it turns for a bonus.
+7. **Scan** (hold S) to read a card's hidden reasoning before you decide. Some cards only give themselves away under the scanner.
 
 ### Arcade rules
 
@@ -106,6 +107,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 7 | Malware family: Worm, Spam Swarm, Pop-up Ad, plus Enemy files trading cards |
 | 8 | Misaligned agents with status effects: Self-Replicator, Reward Hacker, Log Wiper, Ransomware Lock |
 | 9 | Adaptive difficulty: aims for 70–85% accuracy by nudging pace (±15%) and card subtlety; toggle in Settings |
+| 10 | Cards styled by channel (email, text, DM, voice note, video, AI chat, agent log); 7 escalating threads with a TURN SPOTTED bonus; REPORT / BLOCK / IGNORE choices |
 
 ### Difficulty
 
@@ -182,7 +184,7 @@ RSI-Game/
 ├── content/                   # All teaching content, validated with Zod
 │   ├── schema.ts              # Schemas and cross-reference checks
 │   ├── index.ts               # Loads and validates everything
-│   ├── messages.json          # 92 cards across 4 content sectors
+│   ├── messages.json          # 114 cards across 4 content sectors, incl. 7 threads
 │   ├── quiz.json              # Debrief questions
 │   ├── bosses.json            # NEUROTRON versions
 │   └── sectors.json           # Sector order, level, pools, boss
@@ -191,6 +193,7 @@ RSI-Game/
 │   ├── core/                  # loop.ts (fixed timestep), rng.ts (seeded), events.ts, state.ts
 │   ├── game/                  # Headless rules: game.ts, world.ts, waves.ts, difficulty.ts,
 │   │   │                      #   collisions.ts, feel.ts, powerups.ts, hangar.ts, malware.ts, adaptive.ts,
+│   │   │                      #   channels.ts,
 │   │   │                      #   highscores.ts, autopilot.ts
 │   │   └── boss/              # boss.ts, patterns.ts
 │   ├── render/                # PixiJS: renderer.ts, background.ts, sprites.ts, effects.ts,
@@ -277,7 +280,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
-| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–9 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty) |
+| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–10 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads) |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |

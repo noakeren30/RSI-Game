@@ -73,6 +73,45 @@ export function lessonCard(
   ov.on('#go', onNext);
 }
 
+export function choiceScreen(
+  ov: Overlay,
+  msg: Message,
+  onPick: (r: 'report' | 'block' | 'ignore') => {
+    rating: string;
+    points: number;
+    best: string;
+    why: string;
+  },
+  onNext: () => void,
+): void {
+  ov.show(
+    `<p class="kicker">Blocked! Now what?</p>
+    <h2 class="ok">How do you respond?</h2>
+    <div class="quote">&gt; ${esc(msg.text)}</div>
+    <div class="choices">
+      <button data-r="report">Report</button>
+      <button data-r="block" class="ghost">Block</button>
+      <button data-r="ignore" class="ghost">Ignore</button>
+    </div>
+    <p class="hint">Bonus points for the best response.</p>`,
+    500,
+  );
+  ov.on('[data-r]', (el) => {
+    const r = el.dataset.r as 'report' | 'block' | 'ignore';
+    const res = onPick(r);
+    const head =
+      res.rating === 'best' ? 'Best move!' : res.rating === 'ok' ? 'Good, but…' : 'Hmm, not quite.';
+    ov.show(
+      `<h2 class="${res.rating === 'bad' ? 'bad' : 'ok'}">${head} ${res.points ? `+${res.points}` : ''}</h2>
+      <p>${esc(res.why)}</p>
+      ${res.rating === 'best' ? '' : `<p><strong>Best response:</strong> ${esc(res.best)}</p>`}
+      <button id="go">Continue</button>`,
+      300,
+    );
+    ov.on('#go', onNext);
+  });
+}
+
 export function bossIntroScreen(ov: Overlay, boss: BossDef, onFight: () => void): void {
   ov.show(
     `<p class="warn">⚠ Warning! Warning! ⚠</p>

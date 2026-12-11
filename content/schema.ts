@@ -28,6 +28,14 @@ export const MessageSchema = z.object({
   scanOnly: z.boolean().optional(),
   /** 1 obvious … 3 subtle. Worked out from the card when missing. */
   subtlety: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  /** Where it arrives (Wave 10); worked out from the text when missing. */
+  channel: z.enum(['email', 'sms', 'dm', 'voice', 'video', 'chat', 'agent']).optional(),
+  /** Escalating threads: cards from one source, played in order. */
+  thread: id.optional(),
+  step: z.number().int().positive().optional(),
+  from: z.string().min(2).max(24).optional(),
+  /** The best response for a threat (default: report). */
+  respond: z.enum(['report', 'block', 'ignore']).optional(),
 });
 
 export const QuizSchema = z
@@ -99,6 +107,20 @@ export function parseContent(raw: {
   const bossIds = new Set(content.bosses.map((b) => b.id));
   for (const s of content.sectors) {
     if (!bossIds.has(s.boss)) throw new Error(`Sector ${s.id} names unknown boss ${s.boss}`);
+  }
+  // Escalating threads: one sector and sender, steps 1..n, safe before the turn, then a threat.
+  const threads = new Map<string, Message[]>();
+  for (const m of content.messages) {
+    if (!m.thread) continue;
+    if (!m.step || !m.from) throw new Error(`Thread card ${m.id} needs step and from`);
+    threads.set(m.thread, [...(threads.get(m.thread) ?? []), m]);
+  }
+  for (const [t, cards] of threads) {
+    cards.sort((a, b) => a.step! - b.step!);
+    if (cards.some((c, i) => c.step !== i + 1)) throw new Error(`Thread ${t} steps must be 1..n`);
+    if (new Set(cards.map((c) => c.sector)).size > 1) throw new Error(`Thread ${t} spans sectors`);
+    if (cards[0].threat) throw new Error(`Thread ${t} must start harmless`);
+    if (!cards.some((c) => c.threat)) throw new Error(`Thread ${t} never turns`);
   }
   return content;
 }

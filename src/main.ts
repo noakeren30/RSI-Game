@@ -13,6 +13,7 @@ import type { PowerKind } from './game/powerups';
 import { buyUpgrade, COSMETICS, creditsForRun, loadoutFor, nextGoal } from './game/hangar';
 import { hangarScreen } from './ui/hangar';
 import { adaptSummary } from './game/adaptive';
+import { bestResponse, RESPONSE_WHY } from './game/channels';
 import { renderEnemyFiles } from './ui/enemyFiles';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
@@ -40,6 +41,7 @@ import {
   gameOverScreen,
   lessonCard,
   titleScreen,
+  choiceScreen,
 } from './ui/screens';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -468,6 +470,26 @@ async function boot(): Promise<void> {
         commander.afterLesson();
       }
     });
+  });
+  game.events.on('choice', (e) => {
+    if (state === 'demo') return;
+    setState('lesson');
+    choiceScreen(
+      overlay,
+      e.msg,
+      (r) => {
+        const res = game.answerChoice(e.msg, r);
+        const best = bestResponse(e.msg);
+        if (res.rating === 'best') sfx.right();
+        else sfx.wrong();
+        return {
+          ...res,
+          best: `${best.toUpperCase()}. ${RESPONSE_WHY[best]}`,
+          why: RESPONSE_WHY[r],
+        };
+      },
+      () => resume(),
+    );
   });
   game.events.on('bossIntro', (e) => {
     if (state === 'demo') return;

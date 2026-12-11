@@ -160,6 +160,7 @@ export class Sfx {
     on('scanStart', this.scanStart);
     on('wormHit', (e) => this.wormHit(e.split));
     on('agentHit', (e) => this.agentHit(e.destroyed));
+    on('turnSpotted', () => this.notes([784, 988, 1175, 1568, 1976], 0.05, 'square', 0.07));
     on('replicated', this.replicate);
     on('pointsEaten', this.chomp);
     on('hudWiped', (e) => this.wipe(e.on));

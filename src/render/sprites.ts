@@ -3,6 +3,7 @@ import type { BossDef } from '../../content/schema';
 import type { Boss, MessageShip, ShotKind } from '../game/world';
 import { FONT_PIXEL, FONT_TERMINAL, hex, PAL } from './palette';
 import { pixelArt, PIXEL_SCALE } from './pixelart';
+import { CHANNELS, channelOf } from '../game/channels';
 
 /** Points along the top half of an ellipse, for domes and hull tops. */
 function topHalf(cx: number, cy: number, rx: number, ry: number, steps = 18): number[] {
@@ -63,6 +64,8 @@ export const CARD_TEXT_STYLE = {
 export function makeCard(ship: MessageShip): Container {
   const { w, h } = ship;
   const root = new Container();
+  const kind = channelOf(ship.msg);
+  const ch = CHANNELS[kind];
   const l = -w / 2;
 
   const saucer = new Sprite(pixelArt().saucer);
@@ -79,23 +82,61 @@ export function makeCard(ship: MessageShip): Container {
     .roundRect(l, 0, w, h, 6)
     .fill({ color: PAL.panel, alpha: 0.95 })
     .roundRect(l, 0, w, h, 6)
-    .stroke({ width: 2, color: PAL.cyan })
+    .stroke({ width: 2, color: ch.colour })
     .rect(l + 2, 2, w - 4, 14)
-    .fill({ color: PAL.cyan, alpha: 0.2 });
+    .fill({ color: ch.colour, alpha: 0.2 });
 
+  // Wave 10: the channel, and for threads who it's from and which message this is.
+  const m = ship.msg;
+  const tag = m.thread ? `${ch.label} · ${m.from} · ${m.step}` : ch.label;
   const header = new Text({
-    text: '> INCOMING',
-    style: { fontFamily: FONT_PIXEL, fontSize: 7, fill: PAL.cyan },
+    text: `> ${tag}`,
+    style: { fontFamily: FONT_PIXEL, fontSize: 7, fill: ch.colour },
   });
   header.position.set(l + 8, 6);
+  // A little icon at the right of the header.
+  const icon = new Graphics();
+  const ix = l + w - 14;
+  if (kind === 'voice') {
+    for (let i = 0; i < 7; i++) {
+      const bh = 2 + ((i * 37) % 9);
+      icon.rect(ix - 24 + i * 4, 9 - bh / 2, 2, bh).fill(ch.colour);
+    }
+  } else if (kind === 'video') {
+    icon.poly([ix - 4, 4, ix - 4, 14, ix + 4, 9]).fill(ch.colour);
+  } else if (kind === 'email') {
+    icon
+      .rect(ix - 6, 5, 12, 8)
+      .stroke({ width: 1, color: ch.colour })
+      .moveTo(ix - 6, 5)
+      .lineTo(ix, 10)
+      .lineTo(ix + 6, 5)
+      .stroke({ width: 1, color: ch.colour });
+  } else if (kind === 'agent') {
+    icon
+      .rect(ix - 5, 5, 10, 8)
+      .stroke({ width: 1, color: ch.colour })
+      .rect(ix - 3, 8, 3, 1)
+      .fill(ch.colour);
+  } else {
+    icon
+      .roundRect(ix - 6, 4, 12, 8, 3)
+      .fill(ch.colour)
+      .poly([ix - 3, 12, ix - 5, 15, ix, 12])
+      .fill(ch.colour);
+  }
 
   const body = new Text({
     text: ship.msg.text,
-    style: { ...CARD_TEXT_STYLE, wordWrapWidth: w - 24 },
+    style: {
+      ...CARD_TEXT_STYLE,
+      wordWrapWidth: w - 24,
+      ...(kind === 'agent' ? { fill: 0xb8ffb0 } : {}),
+    },
   });
   body.position.set(l + 12, 20);
 
-  root.addChild(saucer, frame, header, body);
+  root.addChild(saucer, frame, header, icon, body);
   return root;
 }
 

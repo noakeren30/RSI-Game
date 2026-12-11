@@ -8,6 +8,7 @@ import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
 import { newAdapt, pacing, recordDecision, recordLifeLost, subtletyLean } from './adaptive';
 import { BASE_LOADOUT, type Loadout } from './hangar';
+import { rateResponse, RESPONSE_POINTS, type Response } from './channels';
 import {
   AGENT_HP,
   AGENT_POINTS,
@@ -79,6 +80,11 @@ export type GameEvents = {
   pointsEaten: { x: number; y: number; points: number };
   hudWiped: { on: boolean };
   gunLocked: { on: boolean; byKey: boolean };
+  /** Wave 10: blocked the exact card where a thread turned bad. */
+  turnSpotted: { x: number; y: number; points: number; from: string };
+  /** Wave 10: pause for a REPORT / BLOCK / IGNORE choice (halts). */
+  choice: { msg: Message };
+  choiceMade: { msg: Message; response: Response; rating: 'best' | 'ok' | 'bad'; points: number };
   /** A power-up capsule was caught. */
   powerUp: { kind: PowerKind; x: number; y: number };
   /** The Firewall Bubble absorbed a hit. */
@@ -435,6 +441,37 @@ export class Game {
       target.revealed = true;
       this.events.emit('scanned', { msg: target.msg, x: target.x, y: target.y + target.h / 2 });
     }
+  }
+
+  // ---------------------------------------------------------------- threads and choices
+
+  /** The first threat in its thread: the moment it turned. */
+  private isTurn(m: Message): boolean {
+    const first = this.content.messages
+      .filter((x) => x.thread === m.thread && x.threat)
+      .sort((a, b) => a.step! - b.step!)[0];
+    return first?.id === m.id;
+  }
+
+  /** Response choices only with Human-in-the-Loop active, in training, or on Cadet. */
+  private offerChoice(): boolean {
+    const w = this.world;
+    if (w.boss) return false;
+    if (w.powers.hitl > 0) return true;
+    if (w.training || w.diff.id === 'cadet') return w.rng.next() < 0.35;
+    return false;
+  }
+
+  /** The player's REPORT / BLOCK / IGNORE answer. */
+  answerChoice(
+    msg: Message,
+    response: Response,
+  ): { rating: 'best' | 'ok' | 'bad'; points: number } {
+    const rating = rateResponse(msg, response);
+    const points = RESPONSE_POINTS[rating];
+    this.addScore(points);
+    this.events.emit('choiceMade', { msg, response, rating, points });
+    return { rating, points };
   }
 
   // ---------------------------------------------------------------- the malware family
@@ -863,6 +900,14 @@ export class Game {
             points: POINTS.threatBlocked,
           });
           if (s.trick && w.boss) this.crackArmour();
+          if (s.msg.thread && this.isTurn(s.msg)) {
+            this.addScore(500);
+            this.events.emit('turnSpotted', { x: s.x, y: cy, points: 500, from: s.msg.from! });
+          }
+          if (this.offerChoice()) {
+            this.halt('choice', { msg: s.msg });
+            return;
+          }
         } else {
           recordDecision(w.adapt, false);
           this.mistake(s.msg, 'blockedSafe', s.x, cy);
@@ -999,7 +1044,9 @@ export class Game {
       }
       b.cardTimer -= dt;
       if (b.cardTimer <= 0 && !w.ships.length) {
-        const pool = this.content.messages.filter((m) => b.def.pool.includes(m.sector));
+        const pool = this.content.messages.filter(
+          (m) => b.def.pool.includes(m.sector) && !m.thread,
+        );
         const wantThreat = w.rng.chance(0.7);
         const candidates = pool.filter((m) => m.threat === wantThreat);
         const ship = this.spawnShip(w.rng.pick(candidates.length ? candidates : pool), true);

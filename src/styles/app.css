@@ -998,3 +998,8 @@ button.buy {
   border-left: 3px solid #7dff6a;
   padding-left: 8px;
 }
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
