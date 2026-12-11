@@ -12,4 +12,5 @@ export type AppState =
   | 'bossIntro'
   | 'bossWin'
   | 'briefing'
+  | 'hangar'
   | 'gameOver';

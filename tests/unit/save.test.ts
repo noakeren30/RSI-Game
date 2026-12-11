@@ -71,3 +71,42 @@ describe('Save data', () => {
     expect(s.scores.pilot).toEqual([{ initials: 'YOU', score: 5000, wave: 0 }]);
   });
 });
+
+describe('Hangar save data', () => {
+  it('round-trips credits, upgrades and cosmetics', () => {
+    const store = memory();
+    const s = defaultSave();
+    s.credits = 120;
+    s.upgrades.hull = 1;
+    s.owned = ['paint-pink'];
+    s.equipped.paint = 'paint-pink';
+    writeSave(s, store);
+    const back = loadSave(store);
+    expect(back.credits).toBe(120);
+    expect(back.upgrades.hull).toBe(1);
+    expect(back.equipped.paint).toBe('paint-pink');
+  });
+
+  it('rejects tampered values', () => {
+    const store = memory();
+    store.setItem(
+      'firewall-run/v1',
+      JSON.stringify({
+        credits: -5,
+        upgrades: { hull: 99, scanner: 'lots' },
+        owned: ['made-up', 'trail-cyan'],
+        equipped: { paint: 'paint-gold', trail: 'trail-cyan', bezel: 'nope' },
+      }),
+    );
+    const s = loadSave(store);
+    expect(s.credits).toBe(0);
+    expect(s.upgrades.hull).toBe(2);
+    expect(s.upgrades.scanner).toBe(0);
+    expect(s.owned).toEqual(['trail-cyan']);
+    expect(s.equipped).toEqual({
+      paint: 'paint-cyan',
+      trail: 'trail-cyan',
+      bezel: 'bezel-classic',
+    });
+  });
+});

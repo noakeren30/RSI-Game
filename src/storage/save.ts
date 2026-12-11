@@ -1,4 +1,13 @@
 import { DIFFICULTY_ORDER, isDifficultyId, type DifficultyId } from '../game/difficulty';
+import {
+  COSMETICS,
+  DEFAULT_EQUIPPED,
+  NO_UPGRADES,
+  UPGRADE_ORDER,
+  UPGRADES,
+  type CosmeticSlot,
+  type Levels,
+} from '../game/hangar';
 
 /** Everything kept between visits. Stays on this device only. */
 export interface SaveData {
@@ -21,6 +30,11 @@ export interface SaveData {
   initials: string;
   /** Top scores per difficulty, best first. */
   scores: Record<DifficultyId, ScoreEntry[]>;
+  /** Hangar: Compute Credits, upgrade levels, cosmetics bought and worn. */
+  credits: number;
+  upgrades: Levels;
+  owned: string[];
+  equipped: Record<CosmeticSlot, string>;
 }
 
 export interface ScoreEntry {
@@ -45,6 +59,10 @@ export const defaultSave = (): SaveData => ({
   trainingDone: false,
   initials: 'AAA',
   scores: { cadet: [], pilot: [], ace: [] },
+  credits: 0,
+  upgrades: { ...NO_UPGRADES },
+  owned: [],
+  equipped: { ...DEFAULT_EQUIPPED },
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -96,6 +114,20 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         if (typeof parsed[k] === 'boolean') data[k] = parsed[k];
       }
       if (isInitials(parsed.initials)) data.initials = parsed.initials;
+      if (Number.isInteger(parsed.credits) && parsed.credits! >= 0) data.credits = parsed.credits!;
+      for (const id of UPGRADE_ORDER) {
+        const v = parsed.upgrades?.[id];
+        if (Number.isInteger(v) && v! >= 0)
+          data.upgrades[id] = Math.min(v!, UPGRADES[id].costs.length);
+      }
+      const known = new Set(COSMETICS.map((c) => c.id));
+      if (Array.isArray(parsed.owned))
+        data.owned = [...new Set(parsed.owned.filter((id): id is string => known.has(id)))];
+      for (const slot of Object.keys(DEFAULT_EQUIPPED) as CosmeticSlot[]) {
+        const id = parsed.equipped?.[slot];
+        const c = COSMETICS.find((x) => x.id === id && x.slot === slot);
+        if (c && (c.cost === 0 || data.owned.includes(c.id))) data.equipped[slot] = c.id;
+      }
       for (const d of DIFFICULTY_ORDER) {
         const v = parsed.best?.[d];
         if (typeof v === 'number' && v >= 0) data.best[d] = v;

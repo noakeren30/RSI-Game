@@ -28,20 +28,24 @@ export function glowContext(color: number, radius: number, strength = 0.5): Grap
 export interface PlayerView {
   root: Container;
   flame: Graphics;
+  glow: Graphics;
+  body: Sprite;
 }
 
 export function makePlayer(): PlayerView {
   const root = new Container();
-  const glow = new Graphics(glowContext(PAL.cyan, 48, 0.35));
+  const glow = new Graphics(glowContext(0xffffff, 48, 0.35));
+  glow.tint = PAL.cyan;
   glow.blendMode = 'add';
-  const flame = new Graphics().poly([-7, 0, 0, 16, 7, 0]).fill(PAL.magenta);
+  const flame = new Graphics().poly([-7, 0, 0, 16, 7, 0]).fill(0xffffff);
+  flame.tint = PAL.magenta;
   flame.position.set(0, 15);
   flame.blendMode = 'add';
   const body = new Sprite(pixelArt().ship);
   body.anchor.set(0.5, 0.55);
   body.scale.set(PIXEL_SCALE);
   root.addChild(glow, flame, body);
-  return { root, flame };
+  return { root, flame, glow, body };
 }
 
 // ------------------------------------------------------------------ message cards

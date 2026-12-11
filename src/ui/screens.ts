@@ -31,6 +31,7 @@ export function titleScreen(
   onPick: (id: DifficultyId) => void,
   onSettings: () => void,
   onTraining: () => void,
+  onHangar: () => void,
 ): void {
   ov.show(
     `<p class="kicker">The year is 199X…</p>
@@ -40,7 +41,7 @@ export function titleScreen(
     <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>P</kbd> pause · <kbd>M</kbd> mute · or drag</p>
     ${picker(diff)}
     <button id="go" class="start">Press start</button>
-    <div class="row2"><button id="train" class="ghost small">Training</button><button id="set" class="ghost small">Settings</button></div>
+    <div class="row3"><button id="train" class="ghost small">Training</button><button id="hangar" class="ghost small">Hangar</button><button id="set" class="ghost small">Settings</button></div>
     <div id="scoresl">${table}</div>`,
     0,
   );
@@ -48,6 +49,7 @@ export function titleScreen(
   ov.on('#go', onStart);
   ov.on('#set', onSettings);
   ov.on('#train', onTraining);
+  ov.on('#hangar', onHangar);
 }
 
 export function lessonCard(
@@ -146,10 +148,14 @@ export function gameOverScreen(
     diff: DifficultyId;
     flags: number;
     table: string;
+    earned: number;
+    credits: number;
+    goal: { name: string; cost: number } | null;
   },
   onAgain: () => void,
   onPick: (id: DifficultyId) => void,
   onCopy: () => Promise<boolean>,
+  onHangar: () => void,
 ): void {
   const takeover = opts.reason === 'takeover';
   const ending = TAKEOVER_ENDINGS[Math.floor(Math.random() * TAKEOVER_ENDINGS.length)];
@@ -159,13 +165,16 @@ export function gameOverScreen(
     <p>${takeover ? esc(ending) : 'With no pilot left to supervise it, NEUROTRON is running wild.'}</p>
     <p>On <strong>${DIFFICULTIES[opts.diff].name}</strong> you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? '<strong class="hot">New hi-score!</strong>' : `Hi-score: ${fmt(opts.best)}`}</p>
     <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
+    <p class="credits">+${opts.earned} Compute Credits · you have <strong>${opts.credits} ¢</strong>${opts.goal ? `<br><small>Next up: ${esc(opts.goal.name)} (${opts.goal.cost} ¢)${opts.credits >= opts.goal.cost ? ' <strong class="cool">You can afford it!</strong>' : ''}</small>` : ''}</p>
     <div id="scoresl">${opts.table}</div>
     ${picker(opts.diff)}
     <button id="go" class="start">Insert coin · play again</button>
+    <button id="hangar" class="ghost small">Hangar</button>
     <p class="tester"><button id="copy" class="linkbtn" type="button">Playtester? Copy session data</button><br><span>It stays on this device until you paste it somewhere.</span></p>`,
   );
   bindPicker(ov, onPick);
   ov.on('#go', onAgain);
+  ov.on('#hangar', onHangar);
   ov.on('#copy', async (b) => {
     b.textContent = (await onCopy()) ? 'Copied!' : 'Could not copy';
   });

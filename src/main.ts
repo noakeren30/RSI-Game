@@ -10,6 +10,8 @@ import { autopilot } from './game/autopilot';
 import { FEEL } from './game/feel';
 import { insertScore, qualifies } from './game/highscores';
 import type { PowerKind } from './game/powerups';
+import { buyUpgrade, COSMETICS, creditsForRun, loadoutFor, nextGoal } from './game/hangar';
+import { hangarScreen } from './ui/hangar';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
 import { SessionRecorder } from './playtest/recorder';
@@ -97,10 +99,16 @@ async function boot(): Promise<void> {
   let [W, H] = renderer.size;
   renderer.resize(W, H);
   const game = new Game(content, renderer.measureLines, W, H);
+  const applyCosmetics = () => {
+    const colour = (id: string) => COSMETICS.find((c) => c.id === id)?.colour;
+    renderer.setCosmetics(colour(save.equipped.paint), colour(save.equipped.trail));
+    document.body.dataset.bezel = save.equipped.bezel;
+  };
   const applySettings = () => {
     audio.setVolumes(save.musicVol, save.sfxVol);
     renderer.setClean(save.clean);
     renderer.setShake(save.shake);
+    applyCosmetics();
     game.cardLine = renderer.setLargeText(save.largeText);
     document.body.classList.toggle('large-text', save.largeText);
   };
@@ -149,7 +157,7 @@ async function boot(): Promise<void> {
     if (state === 'demo') stopDemo();
     if (!save.trainingDone) return startTraining();
     renderer.reset();
-    game.newRun(DIFFICULTIES[diffId]);
+    game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades));
     commander.newRun();
     recorder.startRun(diffId);
     renderer.hiScore = save.best[diffId];
@@ -168,7 +176,44 @@ async function boot(): Promise<void> {
       pickDifficulty,
       () => openSettings(showTitle),
       startTraining,
+      () => openHangar(showTitle),
     );
+  };
+
+  const openHangar = (back: () => void) => {
+    audio.unlock();
+    if (state === 'demo') stopDemo();
+    setState('hangar');
+    hangarScreen(overlay, save, {
+      buyUpgrade: (id) => {
+        const r = buyUpgrade(id, save.credits, save.upgrades);
+        if (!r) return (sfx.wrong(), false);
+        save.credits = r.credits;
+        save.upgrades = r.levels;
+        writeSave(save);
+        sfx.coin();
+        return true;
+      },
+      buyCosmetic: (id) => {
+        const c = COSMETICS.find((x) => x.id === id);
+        if (!c || save.owned.includes(id) || save.credits < c.cost) return (sfx.wrong(), false);
+        save.credits -= c.cost;
+        save.owned.push(id);
+        save.equipped[c.slot] = id;
+        writeSave(save);
+        applyCosmetics();
+        sfx.coin();
+        return true;
+      },
+      equip: (id) => {
+        const c = COSMETICS.find((x) => x.id === id);
+        if (!c || (c.cost > 0 && !save.owned.includes(id))) return;
+        save.equipped[c.slot] = id;
+        writeSave(save);
+        applyCosmetics();
+      },
+      back,
+    });
   };
 
   // ------------------------------------------------------------ training simulation
@@ -308,8 +353,15 @@ async function boot(): Promise<void> {
   };
 
   /** The run is really over: record it, offer initials if it placed, then show results. */
+  let lastEarned = 0;
   const finishRun = (reason: GameOverReason, playOverSound = true) => {
     recorder.progress(game.world.time, game.world.wave, game.world.score);
+    lastEarned = creditsForRun(
+      game.finalScore,
+      recorder.current?.bossesBeaten ?? 0,
+      game.world.wave,
+    );
+    save.credits += lastEarned;
     recorder.endRun(reason);
     if (playOverSound) sfx.over();
     music.play('title');
@@ -350,10 +402,14 @@ async function boot(): Promise<void> {
         diff: diffId,
         flags: guide.size,
         table: tableFor(diffId, rank),
+        earned: lastEarned,
+        credits: save.credits,
+        goal: nextGoal(save.upgrades, save.owned),
       },
       startRun,
       pickDifficulty,
       copyJson,
+      () => openHangar(showTitle),
     );
   };
 
@@ -505,7 +561,7 @@ async function boot(): Promise<void> {
 
   const inRun = () =>
     !!game.world &&
-    !['title', 'loading', 'gameOver', 'demo', 'settings', 'initials'].includes(state);
+    !['title', 'loading', 'gameOver', 'demo', 'settings', 'initials', 'hangar'].includes(state);
   const devPanel = devPanelEnabled()
     ? new DevPanel({
         goToWave: (n) => {

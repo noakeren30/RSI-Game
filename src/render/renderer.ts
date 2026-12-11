@@ -405,6 +405,16 @@ export class Renderer {
   prefersReducedMotion = false;
 
   /** Removes every game object view, for a fresh run. */
+  /** Hangar cosmetics: paint (ship glow and a light body tint) and flame colour. */
+  setCosmetics(paint: number = PAL.cyan, trail: number = PAL.magenta): void {
+    this.player.glow.tint = paint;
+    this.player.flame.tint = trail;
+    // Mix the paint halfway to white so the pixel art keeps its detail.
+    const mix = (c: number, s: number) => Math.round(((c >> s) & 255) / 2 + 128) << s;
+    this.player.body.tint =
+      paint === PAL.cyan ? 0xffffff : mix(paint, 16) | mix(paint, 8) | mix(paint, 0);
+  }
+
   reset(): void {
     for (const v of this.cardViews.values()) v.destroy({ children: true, context: true });
     for (const map of [this.droneViews, this.shotViews, this.bulletViews]) {
