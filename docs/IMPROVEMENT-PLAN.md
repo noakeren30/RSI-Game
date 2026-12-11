@@ -163,6 +163,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** testers recognise and describe every enemy correctly.
 
 ### Wave 8: New sub-agents II, the misaligned ones
+**Status:** ✅ Built: Self-Replicator, Reward Hacker, Log Wiper, Ransomware Lock, with status effects. ⏳ Human test still to do: see [playtests/wave-08.md](playtests/wave-08.md).
+
 *Goal: enemies that act out alignment failures.*
 - **Enemies:**
   - **Self-Replicator:** copies itself every few seconds unless destroyed quickly. *Lesson: an AI must not copy itself to escape control.*

@@ -15,7 +15,14 @@ import { Background } from './background';
 import { Effects } from './effects';
 import { FEEL } from '../game/feel';
 import { POWERS } from '../game/powerups';
-import { ENEMIES, POPUP_ADS, popupClose, wormSegments, type Popup } from '../game/malware';
+import {
+  ENEMIES,
+  POPUP_ADS,
+  popupClose,
+  wormSegments,
+  type Agent,
+  type Popup,
+} from '../game/malware';
 import { Hud } from './hud';
 import { pixelArt } from './pixelart';
 import { ScreenFx } from './screenfx';
@@ -74,6 +81,8 @@ export class Renderer {
   private readonly worms = new Graphics();
   private readonly popupViews = new Map<Popup, Container>();
   private readonly popupLayer = new Container();
+  private readonly agentViews = new Map<Agent, Graphics>();
+  private readonly lockFx = new Graphics();
   private readonly shield = new Graphics();
   private readonly hitlTint = new Graphics();
   /** Thought bubbles on scanned cards, and when each appeared (for the glitch-in). */
@@ -177,6 +186,33 @@ export class Renderer {
       fx.float(e.x, e.y, `AD CLOSED +${e.points}`, PAL.yellow);
     });
     events.on('popupBlocked', (e) => fx.burst(e.x, e.y, 0xc0c0c0, 4, 60));
+    events.on('agentHit', (e) => {
+      const c = ENEMIES[e.kind].colour;
+      fx.burst(e.x, e.y, c, e.destroyed ? 24 : 8, e.destroyed ? 220 : 120);
+      if (e.destroyed) fx.float(e.x, e.y - 14, `+${e.points}`, c);
+    });
+    events.on('replicated', (e) => fx.float(e.x, e.y - 12, 'COPIED!', ENEMIES.replicator.colour));
+    events.on('pointsEaten', (e) =>
+      fx.float(e.x + 30, e.y + 10, `-${e.points}`, ENEMIES.hacker.colour),
+    );
+    events.on('hudWiped', (e) => {
+      const [W, H] = this.size;
+      if (e.on) fx.float(W / 2, H * 0.5, 'MONITORING OFFLINE!', 0x9a9a9a);
+      else fx.float(W / 2, H * 0.5, 'LOGS RESTORED', PAL.cyan);
+    });
+    events.on('gunLocked', (e) => {
+      const [W, H] = this.size;
+      if (e.on) {
+        fx.shake(6, 0.2);
+        fx.float(W / 2, H * 0.55, 'GUN LOCKED! PAY 9999 COINS?', ENEMIES.ransom.colour);
+      } else
+        fx.float(
+          W / 2,
+          H * 0.55,
+          e.byKey ? 'UNLOCKED! NO RANSOM PAID' : 'RESTORED FROM BACKUP',
+          PAL.cyan,
+        );
+    });
     events.on('powerUp', (e) => {
       const info = POWERS[e.kind];
       fx.burst(e.x, e.y, info.colour, 24, 200);
@@ -324,6 +360,97 @@ export class Renderer {
       (v) => v.destroy({ children: true }),
     );
 
+    // Wave 8 agents: simple vector shapes, redrawn each frame.
+    sync(
+      world.agents,
+      this.agentViews,
+      L.drones,
+      () => new Graphics(),
+      (a, g) => {
+        g.clear();
+        g.position.set(a.x, a.y);
+        const c = ENEMIES[a.kind].colour;
+        if (a.kind === 'replicator') {
+          // A dividing cell: it bulges and flashes just before it copies.
+          const soon = a.timer < 0.6;
+          const r = 13 * (1 + (soon ? Math.sin(t * 40) * 0.15 : 0));
+          const hexPts = Array.from({ length: 6 }, (_, i) => [
+            Math.cos((Math.PI / 3) * i) * r,
+            Math.sin((Math.PI / 3) * i) * r,
+          ]).flat();
+          g.poly(hexPts)
+            .fill({ color: c, alpha: soon ? 0.9 : 0.5 })
+            .stroke({ width: 2, color: 0xffffff })
+            .circle(-4, 0, 3)
+            .fill(0x0d0221)
+            .circle(4, 0, 3)
+            .fill(0x0d0221);
+        } else if (a.kind === 'hacker') {
+          // A gold medal with a chomping zigzag mouth.
+          const open = Math.abs(Math.sin(t * 12)) * 5;
+          g.circle(0, 0, 14)
+            .fill(c)
+            .stroke({ width: 2, color: 0xffffff })
+            .poly([-9, 2, -6, 2 + open, -3, 2, 0, 2 + open, 3, 2, 6, 2 + open, 9, 2], false)
+            .stroke({ width: 2, color: 0x0d0221 })
+            .circle(-5, -5, 2)
+            .fill(0x0d0221)
+            .circle(5, -5, 2)
+            .fill(0x0d0221);
+        } else if (a.kind === 'wiper') {
+          // A big eraser.
+          g.roundRect(-18, -9, 36, 18, 4)
+            .fill(0xd0d0d0)
+            .roundRect(6, -9, 12, 18, 4)
+            .fill(0xff7aa8)
+            .roundRect(-18, -9, 36, 18, 4)
+            .stroke({ width: 2, color: 0xffffff });
+        } else {
+          // A padlock.
+          g.arc(0, -6, 7, Math.PI, 0)
+            .stroke({ width: 3, color: 0xdddddd })
+            .roundRect(-10, -6, 20, 16, 3)
+            .fill(c)
+            .stroke({ width: 2, color: 0xffffff })
+            .circle(0, 1, 2.5)
+            .fill(0x0d0221);
+        }
+      },
+      (g) => g.destroy(),
+    );
+
+    // The ransomware key orb, and chains on a locked gun.
+    if (!this.lockFx.parent) L.player.addChild(this.lockFx);
+    this.lockFx.clear();
+    const k = world.keyOrb;
+    if (k) {
+      const pulse = 14 + Math.sin(t * 8) * 2;
+      this.lockFx
+        .circle(k.x, k.y, pulse + 6)
+        .fill({ color: PAL.yellow, alpha: 0.18 })
+        .circle(k.x, k.y, pulse)
+        .stroke({ width: 2, color: PAL.yellow })
+        .circle(k.x - 4, k.y, 4)
+        .stroke({ width: 2, color: PAL.yellow })
+        .moveTo(k.x, k.y)
+        .lineTo(k.x + 8, k.y)
+        .lineTo(k.x + 8, k.y + 4)
+        .stroke({ width: 2, color: PAL.yellow });
+    }
+    if (world.gunLock > 0) {
+      const p = world.player;
+      this.lockFx
+        .moveTo(p.x - 16, p.y - 14)
+        .lineTo(p.x + 16, p.y + 6)
+        .moveTo(p.x + 16, p.y - 14)
+        .lineTo(p.x - 16, p.y + 6)
+        .stroke({ width: 2, color: 0xaaaaaa })
+        .arc(p.x, p.y - 30, 6, Math.PI, 0)
+        .stroke({ width: 3, color: 0xdddddd })
+        .roundRect(p.x - 8, p.y - 30, 16, 12, 2)
+        .fill(ENEMIES.ransom.colour);
+    }
+
     // Boss
     const b = world.boss;
     if (this.bossView && this.bossView.boss !== b) {
@@ -459,6 +586,7 @@ export class Renderer {
     }
 
     this.hud.update(world, this.hiScore, t);
+    this.hud.status(world, t);
   }
 
   hiScore = 0;
@@ -529,6 +657,9 @@ export class Renderer {
     for (const v of this.popupViews.values()) v.destroy({ children: true });
     this.popupViews.clear();
     this.worms.clear();
+    for (const g of this.agentViews.values()) g.destroy();
+    this.agentViews.clear();
+    this.lockFx.clear();
     for (const v of this.capsuleViews.values()) v.destroy({ children: true });
     this.capsuleViews.clear();
     this.shield.clear();

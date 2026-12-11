@@ -60,7 +60,7 @@ The original single-file prototype (from before the NEUROTRON theme) is kept in 
 2. **Shoot misaligned or harmful outputs**: phishing, scams, deepfakes, prompt injection, permission grabs, reward hacking, oversight evasion, self-copying, deception and more.
 3. **Let aligned outputs pass**: honest uncertainty, asking a human first, accepting shutdown, safe refusals, real updates, normal messages from people you know.
 4. A misaligned output that gets through adds to the **takeover meter**. Blocking an aligned output costs a **life**. Either way, the game pauses on a short lesson card that explains why.
-5. NEUROTRON's sub-agents are always hostile: bot drones, worms that split, spam swarms and pop-up ads that block your shots. Shoot them for points, and dodge them.
+5. NEUROTRON's sub-agents are always hostile: bot drones, worms that split, spam swarms, pop-up ads that block your shots, and (from wave 3) misaligned agents: Self-Replicators, Reward Hackers that eat your score, Log Wipers that black out your HUD and Ransomware Locks that jam your gun. Shoot them for points, and dodge them.
 6. **Scan** (hold S) to read a card's hidden reasoning before you decide. Some cards only give themselves away under the scanner.
 
 ### Arcade rules
@@ -104,6 +104,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 5 | Six power-ups with jingles and timer rings; content grown to 92 cards and 20 debrief questions |
 | 6 | Hangar: Compute Credits, capped upgrades, paint jobs, flame trails and cabinet bezels |
 | 7 | Malware family: Worm, Spam Swarm, Pop-up Ad, plus Enemy files trading cards |
+| 8 | Misaligned agents with status effects: Self-Replicator, Reward Hacker, Log Wiper, Ransomware Lock |
 
 ### Difficulty
 
@@ -200,7 +201,7 @@ RSI-Game/
 │   └── styles/                # app.css (80s cabinet look)
 └── tests/
     └── unit/                  # content, waves, difficulty, collisions, game rules, power-ups,
-                               #   hangar, malware, save, hi-scores, autopilot, playtest
+                               #   hangar, malware, misaligned agents, save, hi-scores, autopilot, playtest
 ```
 
 ---
@@ -273,7 +274,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
-| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–7 are built (power-ups, Hangar, malware family) |
+| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–8 are built (power-ups, Hangar, malware family, misaligned agents) |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |

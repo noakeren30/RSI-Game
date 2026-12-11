@@ -29,6 +29,12 @@ export class Hud {
   private readonly bannerSmall = new Text({ text: '', style: pixel(10, PAL.magenta) });
   private readonly bossBar = new Graphics();
   private readonly bossName = new Text({ text: '', style: pixel(8, PAL.ink) });
+  /** Log Wiper: black boxes over the monitoring. */
+  private readonly wipe = new Graphics();
+  private readonly wipeText = new Text({ text: 'LOGS DELETED', style: pixel(8, 0x9a9a9a) });
+  private readonly wipeText2 = new Text({ text: 'LOGS DELETED', style: pixel(8, 0x9a9a9a) });
+  /** Ransomware: a warning while the gun is locked. */
+  private readonly lockText = new Text({ text: '', style: pixel(9, 0xff6c11) });
   private lastLives = -1;
   private lastW = -1;
   private lastBackingW = -1;
@@ -40,6 +46,7 @@ export class Hud {
     this.bannerSmall.anchor.set(0.5);
     this.bossName.anchor.set(0.5, 0);
     this.livesCount.anchor.set(1, 0);
+    this.lockText.anchor.set(0.5, 0);
     for (const t of [this.bannerBig, this.bannerSmall]) {
       t.style.stroke = { color: PAL.night, width: 4 };
       t.style.align = 'center';
@@ -60,6 +67,10 @@ export class Hud {
       this.powerRow,
       this.bossBar,
       this.bossName,
+      this.wipe,
+      this.wipeText,
+      this.wipeText2,
+      this.lockText,
       this.bannerBig,
       this.bannerSmall,
     );
@@ -191,6 +202,34 @@ export class Hud {
       this.bossName.position.set(W / 2, 76);
       // Keep the name clear of the boss body.
       this.bossName.visible = b.y - bossRadii(W)[1] > 90 || b.y < 0;
+    }
+  }
+
+  /** Status effects drawn over the HUD: the Log Wiper blackout and the ransomware warning. */
+  status(w: World, t: number): void {
+    const wiped = w.agents.some((a) => a.kind === 'wiper' && a.arrived);
+    this.wipe.clear();
+    this.wipeText.visible = this.wipeText2.visible = wiped;
+    if (wiped) {
+      const glitch = Math.floor(t * 10) % 7 === 0 ? 3 : 0;
+      // Score, top-left; scanner and takeover meter, bottom-left.
+      this.wipe
+        .rect(4 + glitch, 4, 150, 46)
+        .fill(0x000000)
+        .rect(4, w.H - 66, 150, 60)
+        .fill(0x000000);
+      for (let i = 0; i < 6; i++) {
+        const y = (t * 80 + i * 17) % 46;
+        this.wipe.rect(4, 4 + y, 150, 1).fill({ color: 0x333333 });
+      }
+      this.wipeText.position.set(14, 20);
+      this.wipeText2.position.set(14, w.H - 42);
+    }
+    this.lockText.visible = w.gunLock > 0;
+    if (w.gunLock > 0) {
+      this.lockText.text = `GUN LOCKED! SHOOT THE KEY  ${Math.ceil(w.gunLock)}`;
+      this.lockText.position.set(w.W / 2, 74);
+      this.lockText.alpha = Math.floor(t * 4) % 2 ? 1 : 0.55;
     }
   }
 }

@@ -143,6 +143,14 @@ export function bindCommander(
     worm: 'WORM INCOMING! Shoot it in the middle and it SPLITS, just like real worms spread themselves. Hit the ends!',
     spam: "SPAM SWARM! Tons of tiny ships, like spam flooding an inbox. Don't let the noise hide the real threat!",
     popup: 'POP-UP AD! It blocks your shots. Find the real ✕ in the corner and blast it!',
+    replicator:
+      'SELF-REPLICATOR! It copies itself to escape control. Take it out before it multiplies!',
+    hacker:
+      "REWARD HACKER! It's eating your score. Gaming the number isn't doing the job. Shoot it!",
+    wiper:
+      'LOG WIPER! It switched off your monitoring. Turning off oversight is a red flag. Blast it!',
+    ransom:
+      "RANSOMWARE! Don't let it touch you. If your gun gets locked, shoot the key. Backups beat paying!",
   };
   let seenEnemies = new Set<string>();
   events.on('enemyMet', (e) => {

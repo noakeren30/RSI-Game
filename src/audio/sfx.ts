@@ -118,6 +118,22 @@ export class Sfx {
     if (points) this.notes([880, 1319, 1760], 0.04, 'square', 0.06);
   };
   popupThud = () => this.notes([110], 0.03, 'square', 0.03);
+  agentHit = (destroyed: boolean) =>
+    destroyed
+      ? this.notes([660, 440, 220], 0.05, 'square', 0.07)
+      : this.notes([300], 0.03, 'square', 0.05);
+  /** Bloop-bloop: a cell dividing. */
+  replicate = () => this.notes([392, 784], 0.06, 'sine', 0.06);
+  chomp = () => this.notes([180, 120], 0.03, 'square', 0.04);
+  /** A powering-down whine, or a boot-up chirp. */
+  wipe = (on: boolean) =>
+    on
+      ? this.notes([880, 660, 440, 220, 110], 0.06, 'sawtooth', 0.05)
+      : this.notes([440, 880, 1320], 0.05, 'square', 0.05);
+  lock = (on: boolean) =>
+    on
+      ? this.notes([196, 147, 98], 0.09, 'square', 0.08)
+      : this.notes([523, 784, 1047, 1568], 0.05, 'triangle', 0.07);
   coin = () => this.notes([988, 1319], 0.06, 'square', 0.07);
 
   bind(events: Emitter<GameEvents>): void {
@@ -143,6 +159,11 @@ export class Sfx {
     on('powerUp', (e) => this.powerUp(e.kind));
     on('scanStart', this.scanStart);
     on('wormHit', (e) => this.wormHit(e.split));
+    on('agentHit', (e) => this.agentHit(e.destroyed));
+    on('replicated', this.replicate);
+    on('pointsEaten', this.chomp);
+    on('hudWiped', (e) => this.wipe(e.on));
+    on('gunLocked', (e) => this.lock(e.on));
     on('popupOpened', this.popupOpen);
     on('popupClosed', (e) => this.popupClose(e.points));
     on('popupBlocked', this.popupThud);
