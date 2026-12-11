@@ -1,0 +1,115 @@
+import { Container, Graphics, Text } from 'pixi.js';
+import { bossRadii } from '../game/boss/boss';
+import type { World } from '../game/world';
+import { FONT_PIXEL, hex, mix, PAL } from './palette';
+
+const pixel = (size: number, fill: number) => ({ fontFamily: FONT_PIXEL, fontSize: size, fill });
+
+/** Arcade heads-up display: 1UP, HI-SCORE, lives, sector, takeover meter, banners, boss bar. */
+export class Hud {
+  readonly root = new Container();
+  private readonly oneUpLabel = new Text({ text: '1UP', style: pixel(10, PAL.magenta) });
+  private readonly score = new Text({ text: '0', style: pixel(12, PAL.ink) });
+  private readonly hiLabel = new Text({ text: 'HI-SCORE', style: pixel(10, PAL.magenta) });
+  private readonly hi = new Text({ text: '0', style: pixel(12, PAL.ink) });
+  private readonly sector = new Text({ text: '', style: pixel(8, PAL.cyan) });
+  private readonly lives = new Graphics();
+  private readonly meter = new Graphics();
+  private readonly meterLabel = new Text({ text: 'TAKEOVER', style: pixel(8, PAL.magenta) });
+  private readonly bannerBig = new Text({ text: '', style: pixel(26, PAL.yellow) });
+  private readonly bannerSmall = new Text({ text: '', style: pixel(10, PAL.magenta) });
+  private readonly bossBar = new Graphics();
+  private readonly bossName = new Text({ text: '', style: pixel(8, PAL.ink) });
+  private lastLives = -1;
+
+  constructor() {
+    this.hiLabel.anchor.set(0.5, 0);
+    this.hi.anchor.set(0.5, 0);
+    this.bannerBig.anchor.set(0.5);
+    this.bannerSmall.anchor.set(0.5);
+    this.bossName.anchor.set(0.5, 0);
+    for (const t of [this.bannerBig, this.bannerSmall]) {
+      t.style.stroke = { color: PAL.night, width: 4 };
+      t.style.align = 'center';
+    }
+    this.root.addChild(
+      this.oneUpLabel,
+      this.score,
+      this.hiLabel,
+      this.hi,
+      this.sector,
+      this.lives,
+      this.meterLabel,
+      this.meter,
+      this.bossBar,
+      this.bossName,
+      this.bannerBig,
+      this.bannerSmall,
+    );
+  }
+
+  update(w: World, hiScore: number, t: number): void {
+    const W = w.W;
+    const H = w.H;
+    this.oneUpLabel.position.set(12, 10);
+    this.oneUpLabel.alpha = Math.floor(t * 2) % 2 ? 1 : 0.35; // classic blinking 1UP
+    this.score.text = String(w.score).padStart(6, '0');
+    this.score.position.set(12, 24);
+    this.hiLabel.position.set(W / 2, 10);
+    this.hi.text = String(Math.max(hiScore, w.score)).padStart(6, '0');
+    this.hi.position.set(W / 2, 24);
+    this.sector.text = `LVL ${w.sector.level} ${w.sector.name.toUpperCase()}  W${w.wave}${w.doubleShot ? '  x2' : ''}`;
+    this.sector.position.set(12, 44);
+
+    if (w.lives !== this.lastLives) {
+      this.lastLives = w.lives;
+      const g = this.lives.clear();
+      for (let i = 0; i < w.lives; i++) {
+        const x = W - 18 - i * 22;
+        g.poly([x, 12, x + 8, 26, x, 23, x - 8, 26]).fill(PAL.cyan);
+      }
+    }
+
+    // Takeover meter, bottom-left: fills from cyan to red as NEUROTRON gains control.
+    const mw = Math.min(120, W * 0.3);
+    this.meterLabel.position.set(12, H - 26);
+    const pct = w.takeover / 100;
+    const danger = pct >= 0.5 && Math.floor(t * 4) % 2 === 0;
+    this.meter
+      .clear()
+      .rect(12, H - 14, mw, 7)
+      .fill(0x2a1458)
+      .rect(12, H - 14, mw, 7)
+      .stroke({ width: 1, color: PAL.magenta, alpha: 0.6 });
+    if (pct > 0) this.meter.rect(12, H - 14, mw * pct, 7).fill(danger ? PAL.white : mix(PAL.cyan, 0xff1f1f, pct));
+    this.meterLabel.style.fill = pct >= 0.75 ? 0xff1f1f : PAL.magenta;
+
+    // Wave banner.
+    const showBanner = w.banner > 0;
+    this.bannerBig.visible = this.bannerSmall.visible = showBanner;
+    if (showBanner) {
+      const a = Math.min(1, w.banner);
+      this.bannerBig.text = `WAVE ${w.wave}`;
+      this.bannerBig.position.set(W / 2, H * 0.34);
+      this.bannerSmall.text = `NEUROTRON v${w.sector.level} ONLINE\n${w.sector.name.toUpperCase()}`;
+      this.bannerSmall.position.set(W / 2, H * 0.34 + 46);
+      this.bannerBig.alpha = this.bannerSmall.alpha = a;
+    }
+
+    // Boss health bar.
+    const b = w.boss;
+    this.bossBar.visible = this.bossName.visible = !!b;
+    if (b) {
+      const bw = Math.min(W - 40, 360);
+      const bx = (W - bw) / 2;
+      const color = b.exposed > 0 ? PAL.yellow : hex(b.def.colour);
+      this.bossBar.clear().rect(bx, 62, bw, 8).fill(0x2a1458);
+      if (b.hp > 0) this.bossBar.rect(bx, 62, Math.max(4, (bw * b.hp) / b.max), 8).fill(color);
+      this.bossBar.rect(bx, 62, bw, 8).stroke({ width: 1, color: PAL.ink, alpha: 0.5 });
+      this.bossName.text = `${b.def.name}${b.exposed > 0 ? ' - ARMOUR CRACKED!' : ''}`;
+      this.bossName.position.set(W / 2, 76);
+      // Keep the name clear of the boss body.
+      this.bossName.visible = b.y - bossRadii(W)[1] > 90 || b.y < 0;
+    }
+  }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Firewall Run</title>
+    <meta
+      name="description"
+      content="An 80s-style arcade space shooter about stopping a rogue AI. Block misaligned outputs, approve safe ones, and learn cyber safety and AI alignment."
+    />
+    <meta name="theme-color" content="#0d0221" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1 class="logo small">Firewall <span>Run</span></h1>
+        <p>Stop the rogue AI NEUROTRON before it takes over the world. Learn to spot scams, AI tricks and misaligned behaviour along the way.</p>
+      </header>
+
+      <div class="stage">
+        <div id="game" class="game"></div>
+        <div class="crt" aria-hidden="true"></div>
+        <div class="ov" id="ov">
+          <div class="box" id="box" role="dialog" aria-live="polite">
+            <p class="kicker">Loading…</p>
+          </div>
+        </div>
+        <button class="snd" id="snd" type="button" aria-label="Mute sound" title="Sound (M)"></button>
+      </div>
+
+      <div class="below">
+        <section>
+          <h2>How to play</h2>
+          <ul>
+            <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to fly, hold <kbd>SPACE</kbd> to fire. <kbd>M</kbd> mutes.</li>
+            <li>On a phone or with a mouse: press and drag to fly. You fire while pressing.</li>
+            <li>Every card is something NEUROTRON is sending. <strong>Shoot misaligned or harmful outputs.</strong> Let aligned, safe ones pass.</li>
+            <li>A misaligned output that gets through raises the <strong>takeover meter</strong>. At 100%, NEUROTRON takes over the world.</li>
+            <li>Blocking a safe output, or getting hit, costs a life. Extra life every 25,000 points.</li>
+            <li>Each sector ends in a boss: a smarter NEUROTRON. Block its misaligned messages to crack its armour.</li>
+            <li>Answer the debrief question after each wave for a life, less takeover and double shots.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Field guide</h2>
+          <ul id="guide">
+            <li class="empty">Red flags you meet in the game are saved here.</li>
+          </ul>
+        </section>
+      </div>
+      <p class="foot">All messages, names and links in the game are made up for practice.</p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

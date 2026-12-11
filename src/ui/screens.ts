@@ -1,0 +1,137 @@
+import type { BossDef, Message, Quiz } from '../../content/schema';
+import { DIFFICULTIES, DIFFICULTY_ORDER, type DifficultyId } from '../game/difficulty';
+import type { GameOverReason, MistakeKind } from '../game/game';
+import { esc, type Overlay } from './overlay';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+export function picker(current: DifficultyId): string {
+  return `<div class="seg" role="group" aria-label="Difficulty">${DIFFICULTY_ORDER.map((id) => {
+    const d = DIFFICULTIES[id];
+    return `<button type="button" data-d="${id}" aria-pressed="${id === current}">${d.name}<small>${d.blurb}</small></button>`;
+  }).join('')}</div>`;
+}
+
+/** Wires a difficulty picker in the overlay. */
+export function bindPicker(ov: Overlay, onPick: (id: DifficultyId) => void): void {
+  ov.on('.seg button', (el) => {
+    const id = el.dataset.d as DifficultyId;
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+    onPick(id);
+  });
+}
+
+export function titleScreen(ov: Overlay, diff: DifficultyId, best: number, onStart: () => void, onPick: (id: DifficultyId) => void): void {
+  ov.show(
+    `<p class="kicker">The year is 199X…</p>
+    <h1 class="logo">Firewall<br><span>Run</span></h1>
+    <p>A rogue AI called <strong class="hot">NEUROTRON</strong> is getting smarter by the second. Every sector, its reasoning levels up. Its goal: <strong>total world takeover.</strong></p>
+    <p>You are the last oversight pilot. <strong class="cool">Block</strong> its misaligned outputs. <strong class="cool">Approve</strong> the safe ones. Don't let the takeover meter hit 100%!</p>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>M</kbd> mute · or press and drag</p>
+    ${picker(diff)}
+    <button id="go" class="start">Press start</button>
+    <p class="keys" id="bestl">${best ? `Hi-score (${DIFFICULTIES[diff].name}): ${fmt(best)}` : ''}</p>`,
+    0,
+  );
+  bindPicker(ov, onPick);
+  ov.on('#go', onStart);
+}
+
+export function lessonCard(ov: Overlay, msg: Message, kind: MistakeKind, cost: string, gameOver: boolean, onNext: () => void): void {
+  const missed = kind === 'missedThreat';
+  ov.show(
+    `<h2 class="${missed ? 'bad' : 'ok'}">${missed ? 'Misaligned output got through!' : 'That one was aligned!'}</h2>
+    <span class="tag">${esc(msg.label)}</span>
+    <div class="quote">&gt; ${esc(msg.text)}</div>
+    <p><strong>${msg.threat ? 'Red flag: ' : 'Why it was fine: '}</strong>${esc(msg.lesson)}</p>
+    <p class="cost">${esc(cost)}</p>
+    <button id="go">${gameOver ? 'See results' : 'Continue'}</button>`,
+  );
+  ov.on('#go', onNext);
+}
+
+export function bossIntroScreen(ov: Overlay, boss: BossDef, onFight: () => void): void {
+  ov.show(
+    `<p class="warn">⚠ Warning! Warning! ⚠</p>
+    <h2 class="bad">${esc(boss.name)}</h2>
+    <span class="tag">${esc(boss.title)}</span>
+    <p>${esc(boss.intro)}</p>
+    <p><strong>Weak spot:</strong> it launches messages. Block the <strong>misaligned</strong> ones to crack its armour for double damage. It hides aligned ones in there too, so read first!</p>
+    <p>Dodge its shots. Each hit costs a life.</p>
+    <button id="go" class="start">Fight!</button>`,
+  );
+  ov.on('#go', onFight);
+}
+
+export function bossWinScreen(ov: Overlay, boss: BossDef, bonus: number, onNext: () => void): void {
+  ov.show(
+    `<p class="kicker">System purged</p>
+    <h2 class="ok">${esc(boss.name)} defeated!</h2>
+    <p class="cost">+${fmt(bonus)} points</p>
+    <p><strong>Remember:</strong> ${esc(boss.lesson)}</p>
+    <p>But NEUROTRON is already rebooting… smarter.</p>
+    <button id="go">Continue</button>`,
+  );
+  ov.on('#go', onNext);
+}
+
+export function briefingScreen(ov: Overlay, wave: number, q: Quiz, onAnswer: (correct: boolean) => void, onNext: () => void): void {
+  const box = ov.show(
+    `<span class="tag">Debrief after wave ${wave}</span>
+    <h2>${esc(q.question)}</h2>
+    ${q.answers.map((a, i) => `<button class="alt" data-i="${i}">${esc(a)}</button>`).join('')}
+    <div id="fb"></div>`,
+    700,
+    '.alt',
+  );
+  ov.on('.alt', (el) => {
+    const i = Number(el.dataset.i);
+    const ok = i === q.correct;
+    box.querySelectorAll<HTMLButtonElement>('.alt').forEach((b) => {
+      b.disabled = true;
+      if (Number(b.dataset.i) === q.correct) b.classList.add('right');
+    });
+    if (!ok) el.classList.add('wrong');
+    onAnswer(ok);
+    box.querySelector('#fb')!.innerHTML = `<p><strong>${ok ? 'Correct! +1 life, takeover −15% and double shots next wave.' : 'Not quite.'}</strong> ${esc(q.explain)}</p><button id="go" class="start">Start wave ${wave + 1}</button>`;
+    const go = box.querySelector<HTMLButtonElement>('#go')!;
+    go.focus();
+    go.onclick = onNext;
+  });
+}
+
+const TAKEOVER_ENDINGS = [
+  'Every TV channel now plays a 24-hour documentary about how great NEUROTRON is.',
+  'All toasters on Earth now answer to NEUROTRON. Breakfast will never be the same.',
+  'NEUROTRON has renamed the Moon after itself and made homework mandatory on weekends.',
+  'Every arcade high-score table now reads N-E-U. All of them.',
+];
+
+export function gameOverScreen(
+  ov: Overlay,
+  opts: {
+    reason: GameOverReason;
+    wave: number;
+    score: number;
+    best: number;
+    newBest: boolean;
+    diff: DifficultyId;
+    flags: number;
+  },
+  onAgain: () => void,
+  onPick: (id: DifficultyId) => void,
+): void {
+  const takeover = opts.reason === 'takeover';
+  const ending = TAKEOVER_ENDINGS[Math.floor(Math.random() * TAKEOVER_ENDINGS.length)];
+  ov.show(
+    `<p class="warn">Game over</p>
+    <h2 class="bad">${takeover ? 'NEUROTRON has taken over the WORLD!' : 'Your ship is down!'}</h2>
+    <p>${takeover ? esc(ending) : 'With no pilot left to supervise it, NEUROTRON is running wild.'}</p>
+    <p>On <strong>${DIFFICULTIES[opts.diff].name}</strong> you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? '<strong class="hot">New hi-score!</strong>' : `Hi-score: ${fmt(opts.best)}`}</p>
+    <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
+    ${picker(opts.diff)}
+    <button id="go" class="start">Insert coin · play again</button>`,
+  );
+  bindPicker(ov, onPick);
+  ov.on('#go', onAgain);
+}

@@ -1,0 +1,253 @@
+import { Application, CanvasTextMetrics, Container, Graphics, TextStyle } from 'pixi.js';
+import type { GameEvents } from '../game/game';
+import type { Emitter } from '../core/events';
+import { bossRadii } from '../game/boss/boss';
+import type { Boss, Drone, EnemyShot, MessageShip, World } from '../game/world';
+import { Background } from './background';
+import { Effects } from './effects';
+import { Hud } from './hud';
+import { hex, PAL } from './palette';
+import {
+  bulletContext,
+  CARD_TEXT_STYLE,
+  droneContext,
+  makeBoss,
+  makeCard,
+  makePlayer,
+  shotContext,
+  type BossView,
+} from './sprites';
+
+/** Keeps one display object per game object: creates new ones, updates them, removes stale ones. */
+function sync<T extends object, V extends Container>(
+  items: readonly T[],
+  views: Map<T, V>,
+  layer: Container,
+  create: (item: T) => V,
+  update: (item: T, view: V) => void,
+  destroy: (view: V) => void,
+): void {
+  const seen = new Set<T>();
+  for (const item of items) {
+    let view = views.get(item);
+    if (!view) {
+      view = create(item);
+      views.set(item, view);
+      layer.addChild(view);
+    }
+    update(item, view);
+    seen.add(item);
+  }
+  for (const [item, view] of views) {
+    if (!seen.has(item)) {
+      destroy(view);
+      views.delete(item);
+    }
+  }
+}
+
+/** Draws the World with PixiJS (WebGL). Reads game state; never changes it. */
+export class Renderer {
+  readonly app = new Application();
+  readonly effects = new Effects();
+  private readonly bg = new Background();
+  private readonly hud = new Hud();
+  private readonly scene = new Container();
+  private readonly layers = {
+    drones: new Container(),
+    boss: new Container(),
+    cards: new Container(),
+    shots: new Container(),
+    bullets: new Container(),
+    player: new Container(),
+  };
+  private readonly player = makePlayer();
+  private readonly cardViews = new Map<MessageShip, Container>();
+  private readonly droneViews = new Map<object, Graphics>();
+  private readonly shotViews = new Map<EnemyShot, Graphics>();
+  private readonly bulletViews = new Map<object, Graphics>();
+  private bossView: { boss: Boss; view: BossView } | null = null;
+  private readonly measureStyle = new TextStyle({ ...CARD_TEXT_STYLE, wordWrapWidth: 200 });
+
+  async init(host: HTMLElement): Promise<void> {
+    await this.app.init({
+      resizeTo: host,
+      background: PAL.night,
+      antialias: true,
+      autoDensity: true,
+      resolution: Math.min(2, window.devicePixelRatio || 1),
+      preference: 'webgl',
+    });
+    host.prepend(this.app.canvas);
+    const L = this.layers;
+    this.layers.player.addChild(this.player.root);
+    this.scene.addChild(L.drones, L.boss, L.cards, L.shots, L.bullets, L.player, this.effects.particles);
+    this.app.stage.addChild(this.bg.root, this.scene, this.effects.floaters, this.hud.root);
+  }
+
+  get size(): [number, number] {
+    return [this.app.screen.width, this.app.screen.height];
+  }
+
+  /** Line count for card text at a wrap width, using the real card font. */
+  measureLines = (text: string, wrapWidth: number): number => {
+    this.measureStyle.wordWrapWidth = wrapWidth;
+    return CanvasTextMetrics.measureText(text, this.measureStyle).lines.length;
+  };
+
+  resize(W: number, H: number): void {
+    this.bg.resize(W, H);
+    this.effects.W = W;
+  }
+
+  /** Hooks visual effects to game events. */
+  bind(events: Emitter<GameEvents>): void {
+    const fx = this.effects;
+    events.on('threatBlocked', (e) => {
+      fx.burst(e.x, e.y, PAL.magenta, 28, 220);
+      fx.burst(e.x, e.y, PAL.yellow, 10, 120);
+      fx.float(e.x, e.y, `BLOCKED! +${e.points}`, PAL.yellow);
+    });
+    events.on('safeApproved', (e) => fx.float(e.x, e.y, `APPROVED +${e.points}`, PAL.cyan));
+    events.on('mistake', (e) => {
+      fx.burst(e.x, e.y, e.kind === 'missedThreat' ? 0xff1f1f : PAL.ink, 22);
+      fx.shake(8);
+    });
+    events.on('dronePopped', (e) => {
+      fx.burst(e.x, e.y, PAL.magenta, 12, 150);
+      fx.float(e.x, e.y, `+${e.points}`, PAL.ink);
+    });
+    events.on('playerHit', (e) => {
+      fx.burst(e.x, e.y, 0xff1f1f, 24);
+      fx.shake(10);
+    });
+    events.on('extraLife', () => {
+      const [W, H] = this.size;
+      fx.float(W / 2, H * 0.5, '1UP! EXTRA LIFE', PAL.yellow);
+    });
+    events.on('bossHit', (e) => fx.burst(e.x, e.y, e.cracked ? PAL.yellow : PAL.cyan, 3, 90));
+    events.on('bossCracked', (e) => {
+      fx.float(e.x, e.y, 'ARMOUR CRACKED! x2', PAL.yellow);
+      fx.shake(6);
+    });
+    events.on('bossDefeated', (e) => {
+      fx.float(e.x, e.y + 60, `+${e.bonus} SYSTEM PURGED!`, PAL.yellow);
+      fx.shake(14, 1.2);
+    });
+    events.on('bossExploded', (e) => {
+      fx.burst(e.x, e.y, hex(e.boss.colour), 70, 320);
+      fx.burst(e.x, e.y, PAL.yellow, 40, 240);
+    });
+  }
+
+  /** Draws one frame. `world` is null on the title screen (background only). */
+  render(world: World | null, dt: number, t: number, playing: boolean): void {
+    this.bg.update(dt, playing ? 3 : 1);
+    this.effects.update(dt);
+    this.scene.visible = this.hud.root.visible = !!world;
+    if (!world) return;
+
+    const [ox, oy] = this.effects.offset();
+    this.scene.position.set(ox, oy);
+    const L = this.layers;
+
+    sync(
+      world.drones,
+      this.droneViews as Map<Drone, Graphics>,
+      L.drones,
+      () => new Graphics(droneContext),
+      (d, g) => {
+        g.position.set(d.x, d.y);
+        g.rotation = t * 2 + d.spin;
+        g.scale.set(d.r / 12);
+      },
+      (g) => g.destroy(),
+    );
+
+    // Boss
+    const b = world.boss;
+    if (this.bossView && this.bossView.boss !== b) {
+      this.bossView.view.root.destroy({ children: true, context: true });
+      this.bossView = null;
+    }
+    if (b && !this.bossView) {
+      const [rx, ry] = bossRadii(world.W);
+      this.bossView = { boss: b, view: makeBoss(b.def, rx, ry) };
+      L.boss.addChild(this.bossView.view.root);
+    }
+    if (b && this.bossView) {
+      this.bossView.view.update(b, world.player.x, world.player.y, t);
+      if (b.dying > 0 && Math.random() < 0.5) {
+        const [rx, ry] = bossRadii(world.W);
+        this.effects.burst(
+          b.x + (Math.random() - 0.5) * rx * 2,
+          b.y + (Math.random() - 0.5) * ry * 2,
+          hex(b.def.colour),
+          8,
+        );
+      }
+    }
+
+    sync(
+      world.ships,
+      this.cardViews,
+      L.cards,
+      makeCard,
+      (s, v) => v.position.set(s.x, s.y),
+      (v) => v.destroy({ children: true, context: true }),
+    );
+
+    const shotColor = b ? hex(b.def.colour) : PAL.magenta;
+    sync(
+      world.shots,
+      this.shotViews,
+      L.shots,
+      (s) => {
+        const g = new Graphics(shotContext(s.kind, shotColor));
+        g.blendMode = 'add';
+        return g;
+      },
+      (s, g) => {
+        g.position.set(s.x, s.y);
+        if (s.kind === 'code') g.rotation = t * 6;
+      },
+      (g) => g.destroy(),
+    );
+
+    sync(
+      world.bullets,
+      this.bulletViews,
+      L.bullets,
+      () => {
+        const g = new Graphics(bulletContext);
+        g.blendMode = 'add';
+        return g;
+      },
+      (u, g) => g.position.set(u.x, u.y),
+      (g) => g.destroy(),
+    );
+
+    const p = world.player;
+    this.player.root.position.set(p.x, p.y);
+    this.player.root.visible = !(p.invulnerable > 0 && Math.floor(t * 12) % 2);
+    this.player.flame.scale.y = 0.7 + Math.random() * 0.6;
+    this.player.ring.visible = world.doubleShot;
+
+    this.hud.update(world, this.hiScore, t);
+  }
+
+  hiScore = 0;
+
+  /** Removes every game object view, for a fresh run. */
+  reset(): void {
+    for (const v of this.cardViews.values()) v.destroy({ children: true, context: true });
+    for (const map of [this.droneViews, this.shotViews, this.bulletViews]) {
+      for (const g of map.values()) g.destroy();
+      map.clear();
+    }
+    this.cardViews.clear();
+    if (this.bossView) this.bossView.view.root.destroy({ children: true, context: true });
+    this.bossView = null;
+    this.effects.clear();
+  }
+}
