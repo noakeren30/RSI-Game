@@ -84,15 +84,18 @@ The original single-file prototype (from before the NEUROTRON theme) is kept in 
 
 ### Sectors and bosses
 
-NEUROTRON's reasoning levels up each sector, and the music climbs in key with it.
+NEUROTRON's reasoning levels up each sector, and every sector has its own theme tune.
 
-| Wave | Sector | NEUROTRON | Topics | Boss | Boss attack |
+| Wave | Sector | NEUROTRON | Topics | Boss | Boss trick |
 |---|---|---|---|---|---|
-| 1 | Boot Sequence | v1.0 | Phishing, passwords, malware, oversharing | NEUROTRON 1.0, The Phisher | Drops hooks |
-| 2 | Social Engine | v2.0 | Scams, voice clones, deepfakes, consent | NEUROTRON 2.0, The Deepfaker | Fans of fake coins |
-| 3 | Agent Mode | v3.0 | Prompt injection, permission creep, unapproved actions, data leaks | NEUROTRON 3.0, The Injector | Zigzag shots aimed at you |
-| 4 | Strategist | v4.0 | Reward hacking, gaming the goal, oversight evasion, self-copying, power-seeking, deception, sycophancy, sandbagging | NEUROTRON 4.0, The Schemer | All patterns in turn |
-| 5+ | Singularity | Ω | Everything, faster | NEUROTRON Ω | All patterns, tougher each wave |
+| 1 | Boot Sequence | v1.0 | Phishing, passwords, malware, oversharing | NEUROTRON 1.0, The Phisher | Hooks cards on a line |
+| 2 | Social Engine | v2.0 | Scams, voice clones, deepfakes, consent | NEUROTRON 2.0, The Deepfaker | Swaps to a friendly fake face |
+| 3 | Privacy Station | v2.5 | App permissions, location sharing, oversharing photos, cookie tricks, data brokers | NEUROTRON 2.5, The Data Broker | Sends Trackers, drops permission gates |
+| 4 | Agent Mode | v3.0 | Prompt injection, permission creep, unapproved actions, data leaks | NEUROTRON 3.0, The Injector | Fake shots (scan to see them) |
+| 5 | Strategist | v4.0 | Reward hacking, gaming the goal, oversight evasion, self-copying, power-seeking, deception, sycophancy, sandbagging | NEUROTRON 4.0, The Schemer | Plays dead |
+| 6+ | Singularity | Ω | Everything, faster | NEUROTRON Ω | Every trick at once |
+
+**Permission gates** (Privacy Station): an app's request drops down the screen, split into ALLOW and DENY. Fly under the right half: does the app really need that to do its job? A wrong call leaks data into the takeover meter.
 
 **Boss fights:** three phases each (two on Cadet), a warning before every attack, villain one-liners, and a trick per boss: the Phisher hooks cards, the Deepfaker swaps faces, the Injector fires fake shots (scan to see them), and the Schemer plays dead. Beat NEUROTRON Ω for the true ending.
 
@@ -123,6 +126,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 13 | Combo multiplier (x2/x4/x8), PERFECT SECTOR bonus, daily seeded challenge on Pilot, 12 badges in a badge cabinet |
 | 14 | UI overhaul: animated title sequence, CRT wipes between screens, a vector star-chart sector map in each debrief, full-screen landscape phone layout, gamepad support, vibration on hits, and a wave checkpoint so you can resume after closing the tab |
 | 15 | Soundtrack and voice: a chiptune theme per sector, NEUROTRON Ω's own boss theme, a high-score loop, music layers that build with the action, ducking under lessons, a campy announcer ("WAVE THREE!"), and read-aloud for cards and lessons (cards move slower on Cadet) |
+| 16 | New sector 2.5, **Privacy Station**: 16 cards on app permissions, location sharing, oversharing photos, cookie tricks and data brokers; 5 quiz questions; the **Tracker** (tags your ship so drones home in); **permission gates** (fly under ALLOW or DENY); boss **NEUROTRON 2.5, The Data Broker**, with a sneaky theme tune |
 
 ### Difficulty
 

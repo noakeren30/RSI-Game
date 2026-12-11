@@ -277,6 +277,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** are gates fun, or quizzes in disguise? Iterate until they feel like play.
 - **Done when:** the sector passes content review, and testers rate gates as fun.
 
+**Status:** ✅ Built: Privacy Station is sector 3 (level 2.5) with 16 cards, 5 quiz questions, 16 permission gates, the Tracker, the Data Broker boss (Trackers in phase 2, gates in phase 3) and its own music. Misaligned agents now arrive in Agent Mode (wave 4). ⏳ Content review and fun test: see [playtests/wave-16.md](playtests/wave-16.md).
+
 ### Wave 17: New sectors, Social Signal and Truth Engine
 *Goal: social media and AI reliability.*
 - **Social Signal:** fake accounts, cyberbullying (block, report, tell someone), viral hoaxes. New boss: **Hoax Hive**, which multiplies fake posts unless you hit the source.

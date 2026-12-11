@@ -17,10 +17,18 @@ export function autopilot(w: World): Input {
 
   let targetX: number | null = null;
 
+  // Wave 16: a permission gate is coming: get under the right half.
+  const g = w.gate;
+  if (g && g.y > p.y - 260) {
+    const allowLeft = g.allowLeft;
+    const left = g.prompt.allow === allowLeft;
+    targetX = left ? w.W * 0.25 : w.W * 0.75;
+  }
+
   // 0. A pop-up ad blocks our shots: close it first.
   const popup = w.popups[0];
   const closeX = popup ? popupClose(popup).x : null;
-  if (closeX !== null && !safeInColumn(closeX)) targetX = closeX;
+  if (targetX === null && closeX !== null && !safeInColumn(closeX)) targetX = closeX;
   // A locked gun: go for the key orb.
   const key = w.keyOrb;
   if (targetX === null && key && !safeInColumn(key.x)) targetX = key.x;

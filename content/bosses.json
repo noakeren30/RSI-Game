@@ -22,6 +22,17 @@
     "lesson": "Urgency, secrecy and too-good offers mean stop. Check with a trusted person on a number you know."
   },
   {
+    "id": "neurotron-2-5",
+    "name": "NEUROTRON 2.5",
+    "title": "The Data Broker",
+    "colour": "#39ff14",
+    "pattern": "aimed",
+    "health": 70,
+    "pool": ["privacy-station"],
+    "intro": "It collects everything you leak: your location, your photos, your clicks. Then it sells you to the highest bidder.",
+    "lesson": "Share less: deny permissions an app doesn't need, reject tracking cookies, and keep location for trusted family."
+  },
+  {
     "id": "neurotron-3",
     "name": "NEUROTRON 3.0",
     "title": "The Injector",

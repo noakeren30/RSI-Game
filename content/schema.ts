@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const ContentSectorSchema = z.enum([
   'boot-sequence',
   'social-engine',
+  'privacy-station',
   'agent-mode',
   'strategist',
 ]);

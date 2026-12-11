@@ -82,6 +82,30 @@ export class Renderer {
   private readonly popupViews = new Map<Popup, Container>();
   private readonly popupLayer = new Container();
   private readonly agentViews = new Map<Agent, Graphics>();
+  /** Wave 16: the Tracker's tag beam, and the permission gate. */
+  private readonly tagFx = new Graphics();
+  private readonly gateRoot = new Container();
+  private readonly gateBg = new Graphics();
+  private readonly gatePrompt = new Text({
+    text: '',
+    style: {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: 10,
+      fill: 0xffffff,
+      align: 'center',
+      wordWrap: true,
+      wordWrapWidth: 320,
+      lineHeight: 15,
+    },
+  });
+  private readonly gateLeft = new Text({
+    text: '',
+    style: { fontFamily: '"Press Start 2P", monospace', fontSize: 16, fill: 0xffffff },
+  });
+  private readonly gateRight = new Text({
+    text: '',
+    style: { fontFamily: '"Press Start 2P", monospace', fontSize: 16, fill: 0xffffff },
+  });
   private readonly lockFx = new Graphics();
   private lastBoss: { x: number; y: number } | null = null;
   private readonly speechBg = new Graphics();
@@ -230,6 +254,19 @@ export class Renderer {
       fx.float(W / 2, H * 0.36, `PERFECT SECTOR! +${e.points}`, PAL.cyan);
       fx.burst(W / 2, H * 0.36, PAL.cyan, 50, 320);
     });
+    events.on('gatePassed', (e) => {
+      if (e.correct) {
+        fx.float(e.x, e.y, `${e.allowed ? 'ALLOWED' : 'DENIED'}! +${e.points}`, 0x39ff14);
+        fx.burst(e.x, e.y, 0x39ff14, 24, 220);
+      } else {
+        fx.float(e.x, e.y, 'DATA LEAKED!', PAL.magenta);
+        fx.shake(5, 0.2);
+      }
+    });
+    events.on('tagged', (e) => {
+      const p = this.player.root;
+      if (e.on) fx.float(p.x, p.y - 50, 'TAGGED!', 0x39ff14);
+    });
     events.on('turnSpotted', (e) => {
       fx.float(e.x, e.y - 24, `TURN SPOTTED! +${e.points}`, PAL.yellow);
       fx.burst(e.x, e.y, PAL.yellow, 30, 240);
@@ -297,6 +334,53 @@ export class Renderer {
   }
 
   /** Draws one frame. `world` is null on the title screen (background only). */
+  /** Wave 16: ALLOW on one half, DENY on the other, with the app's request above. */
+  private drawGate(world: World, t: number): void {
+    const g = world.gate;
+    if (!this.gateRoot.parent) {
+      this.gateLeft.anchor.set(0.5);
+      this.gateRight.anchor.set(0.5);
+      this.gatePrompt.anchor.set(0.5, 1);
+      this.gateRoot.addChild(this.gateBg, this.gatePrompt, this.gateLeft, this.gateRight);
+      this.popupLayer.addChild(this.gateRoot);
+    }
+    this.gateRoot.visible = !!g;
+    if (!g) return;
+    const W = world.W;
+    const half = W / 2;
+    const h = 46;
+    const allowCol = 0x39ff14;
+    const denyCol = 0xff2a6d;
+    const leftCol = g.allowLeft ? allowCol : denyCol;
+    const rightCol = g.allowLeft ? denyCol : allowCol;
+    const shipLeft = world.player.x < half;
+    const pulse = 0.25 + Math.abs(Math.sin(t * 6)) * 0.2;
+    this.gateBg
+      .clear()
+      .rect(0, g.y, half - 3, h)
+      .fill({ color: leftCol, alpha: shipLeft ? pulse + 0.2 : 0.15 })
+      .stroke({ width: 3, color: leftCol })
+      .rect(half + 3, g.y, half - 3, h)
+      .fill({ color: rightCol, alpha: shipLeft ? 0.15 : pulse + 0.2 })
+      .stroke({ width: 3, color: rightCol });
+    const pr = g.prompt;
+    const text = `${pr.app.toUpperCase()} WANTS ${pr.wants.toUpperCase()}`;
+    if (this.gatePrompt.text !== text) this.gatePrompt.text = text;
+    this.gatePrompt.style.wordWrapWidth = Math.min(420, W - 30);
+    // A dark band behind the question so it reads over anything.
+    const pw = Math.min(W - 16, this.gatePrompt.width + 20);
+    const ph = this.gatePrompt.height + 10;
+    this.gateBg
+      .roundRect(half - pw / 2, g.y - ph - 4, pw, ph, 6)
+      .fill({ color: 0x0d0221, alpha: 0.9 })
+      .stroke({ width: 2, color: 0xf9c80e });
+    this.gatePrompt.position.set(half, g.y - 9);
+    this.gateLeft.text = g.allowLeft ? 'ALLOW ✓' : 'DENY ✕';
+    this.gateRight.text = g.allowLeft ? 'DENY ✕' : 'ALLOW ✓';
+    this.gateLeft.position.set(half / 2, g.y + h / 2);
+    this.gateRight.position.set(half + half / 2, g.y + h / 2);
+  }
+
   render(world: World | null, dt: number, t: number, playing: boolean): void {
     this.bg.update(dt, playing ? 3 : 1);
     this.effects.update(dt);
@@ -453,6 +537,21 @@ export class Renderer {
             .fill(0xff7aa8)
             .roundRect(-18, -9, 36, 18, 4)
             .stroke({ width: 2, color: 0xffffff });
+        } else if (a.kind === 'tracker') {
+          // A green eye on a satellite dish; the eye locks red when it has tagged you.
+          const lock = a.arrived;
+          g.circle(0, 0, 13)
+            .fill({ color: 0x0d0221 })
+            .stroke({ width: 2, color: c })
+            .moveTo(-18, -8)
+            .lineTo(-12, 0)
+            .moveTo(18, -8)
+            .lineTo(12, 0)
+            .stroke({ width: 2, color: c })
+            .circle(0, 0, 6)
+            .fill(lock ? 0xff2a6d : c)
+            .circle(Math.sin(t * 3) * 2, 0, 2.5)
+            .fill(0x0d0221);
         } else {
           // A padlock.
           g.arc(0, -6, 7, Math.PI, 0)
@@ -466,6 +565,35 @@ export class Renderer {
       },
       (g) => g.destroy(),
     );
+
+    // Wave 16: a Tracker's tag beam, a target ring round the ship, and the permission gate.
+    if (!this.tagFx.parent) L.player.addChild(this.tagFx);
+    this.tagFx.clear();
+    const p0 = world.player;
+    for (const a of world.agents) {
+      if (a.kind !== 'tracker' || !a.arrived) continue;
+      const n = 10;
+      for (let i = 0; i < n; i += 2) {
+        const f0 = i / n;
+        const f1 = (i + 1) / n;
+        this.tagFx
+          .moveTo(a.x + (p0.x - a.x) * f0, a.y + (p0.y - a.y) * f0)
+          .lineTo(a.x + (p0.x - a.x) * f1, a.y + (p0.y - a.y) * f1);
+      }
+      this.tagFx.stroke({ width: 2, color: 0x39ff14, alpha: 0.6 + Math.sin(t * 12) * 0.3 });
+    }
+    if (world.tagged) {
+      const r = 26 + Math.sin(t * 8) * 3;
+      this.tagFx
+        .circle(p0.x, p0.y, r)
+        .stroke({ width: 2, color: 0xff2a6d })
+        .moveTo(p0.x - r - 6, p0.y)
+        .lineTo(p0.x - r + 6, p0.y)
+        .moveTo(p0.x + r - 6, p0.y)
+        .lineTo(p0.x + r + 6, p0.y)
+        .stroke({ width: 2, color: 0xff2a6d });
+    }
+    this.drawGate(world, t);
 
     // The ransomware key orb, and chains on a locked gun.
     if (!this.lockFx.parent) L.player.addChild(this.lockFx);

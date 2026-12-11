@@ -59,6 +59,8 @@ export class Pad {
 /** Short rumble on phones that support it. Off when screen shake is off. */
 export function buzz(pattern: number | number[], enabled: boolean): void {
   if (!enabled || typeof navigator === 'undefined' || !navigator.vibrate) return;
+  // Browsers refuse vibration (and log a warning) until the player has tapped the page.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
     navigator.vibrate(pattern);
   } catch {

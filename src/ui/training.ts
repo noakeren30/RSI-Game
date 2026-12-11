@@ -118,7 +118,7 @@ export function bindCommander(
         `New gear, pilot: the reasoning scanner! ${how} to read NEUROTRON's hidden thoughts.`,
         8000,
       );
-    if (e.sector.id === 'strategist' && e.wave === 4)
+    if (e.sector.id === 'strategist' && e.wave === 5)
       comms.say(
         `Level 4.0: it hides its plans behind nice words now. SCAN before you shoot! (${how})`,
         9000,
@@ -140,6 +140,8 @@ export function bindCommander(
     comms.say(tips[e.kind], 6000);
   });
   const enemyTips: Record<string, string> = {
+    tracker:
+      'TRACKER! Once it tags you, every drone homes in on your ship. Shoot it down (2 hits) to go dark again!',
     worm: 'WORM INCOMING! Shoot it in the middle and it SPLITS, just like real worms spread themselves. Hit the ends!',
     spam: "SPAM SWARM! Tons of tiny ships, like spam flooding an inbox. Don't let the noise hide the real threat!",
     popup: 'POP-UP AD! It blocks your shots. Find the real ✕ in the corner and blast it!',
@@ -158,6 +160,23 @@ export function bindCommander(
     if (!w || w.training || seenEnemies.has(e.kind) || !enemyTips[e.kind]) return;
     seenEnemies.add(e.kind);
     comms.say(enemyTips[e.kind], 6000);
+  });
+  let firstGate = true;
+  events.on('gateOpened', () => {
+    const w = world();
+    if (!w || !firstGate) return;
+    firstGate = false;
+    comms.say(
+      'PERMISSION GATE! Fly under ALLOW or DENY. Ask yourself: does this app really need that to do its job?',
+      8000,
+    );
+  });
+  events.on('gatePassed', (e) => {
+    if (!world()) return;
+    comms.say(
+      `${e.correct ? 'Good call!' : 'Oops, data leaked!'} ${e.prompt.why}`,
+      e.correct ? 4500 : 7000,
+    );
   });
   let firstScan = true;
   events.on('scanned', () => {

@@ -14,6 +14,13 @@
     "boss": "neurotron-2"
   },
   {
+    "id": "privacy-station",
+    "name": "Privacy Station",
+    "level": "2.5",
+    "pool": ["privacy-station", "social-engine"],
+    "boss": "neurotron-2-5"
+  },
+  {
     "id": "agent-mode",
     "name": "Agent Mode",
     "level": "3.0",
@@ -31,7 +38,7 @@
     "id": "singularity",
     "name": "Singularity",
     "level": "Ω",
-    "pool": ["boot-sequence", "social-engine", "agent-mode", "strategist"],
+    "pool": ["boot-sequence", "social-engine", "privacy-station", "agent-mode", "strategist"],
     "boss": "neurotron-omega"
   }
 ]

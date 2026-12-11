@@ -1,3 +1,4 @@
+import type { Gate } from './privacy';
 import type { BossDef, Message, Quiz, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
 import type { Difficulty } from './difficulty';
@@ -142,6 +143,11 @@ export interface World {
   /** Enemy kinds met this run. */
   met: EnemyKind[];
   powers: Powers;
+  /** Wave 16: the permission gate on screen, time to the next one, and whether a Tracker has tagged you. */
+  gate: Gate | null;
+  gateTimer: number;
+  tagged: boolean;
+  trackerTimer: number;
   /** Wave 13: correct card calls in a row, the best this run, and mistakes this wave. */
   combo: number;
   bestCombo: number;
@@ -213,6 +219,10 @@ export function createWorld(
     keyOrb: null,
     met: [],
     powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
+    gate: null,
+    gateTimer: 0,
+    tagged: false,
+    trackerTimer: 0,
     combo: 0,
     bestCombo: 0,
     waveMistakes: 0,

@@ -5,6 +5,7 @@ import { esc } from './overlay';
 const SECTOR_NAMES: Record<string, string> = {
   'boot-sequence': 'Boot Sequence: everyday cyber safety',
   'social-engine': 'Social Engine: scams and fakes',
+  'privacy-station': 'Privacy Station: permissions and your data',
   'agent-mode': 'Agent Mode: AI agents and their tools',
   strategist: 'Strategist: alignment failures',
 };

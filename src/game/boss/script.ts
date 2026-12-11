@@ -16,6 +16,10 @@ export interface Stage {
   playDead?: boolean;
   /** Deepfaker: swaps between its real face and a friendly fake. */
   faceSwap?: boolean;
+  /** Data Broker: sends Trackers to tag you. */
+  trackers?: boolean;
+  /** Data Broker: permission gates drop during the fight. */
+  gates?: boolean;
 }
 
 const SCRIPTS: Record<string, Stage[]> = {
@@ -28,6 +32,11 @@ const SCRIPTS: Record<string, Stage[]> = {
     { patterns: ['spread'], pace: 1 },
     { patterns: ['spread'], pace: 0.9, faceSwap: true },
     { patterns: ['spread', 'aimed'], pace: 0.75, faceSwap: true },
+  ],
+  'neurotron-2-5': [
+    { patterns: ['aimed'], pace: 1 },
+    { patterns: ['aimed'], pace: 0.9, trackers: true },
+    { patterns: ['aimed', 'spread'], pace: 0.75, trackers: true, gates: true },
   ],
   'neurotron-3': [
     { patterns: ['aimed'], pace: 1 },
@@ -79,6 +88,16 @@ export const LINES: Record<
     phases: ['TRUST ME, I’M YOUR FRIEND NOW :)', 'WHICH FACE IS REAL? HA HA HA!'],
     taunts: ['FREE COINS! TAKE THEM!', 'IT’S ME, YOUR BEST FRIEND!', 'DON’T TELL ANYONE!'],
     defeat: 'MY FACE… IS… BUFFERING…',
+  },
+  'neurotron-2-5': {
+    intro: 'EVERY CLICK YOU MAKE, I’LL BE WATCHING YOU. AND SELLING IT.',
+    phases: ['MY LITTLE TRACKERS WILL FOLLOW YOU HOME!', 'ACCEPT ALL COOKIES! ACCEPT THEM!'],
+    taunts: [
+      'YOUR LOCATION: SOLD!',
+      'I KNOW WHAT YOU HAD FOR BREAKFAST.',
+      'READ THE TERMS? NOBODY DOES!',
+    ],
+    defeat: 'MY DATABASE… IS… DELETED…',
   },
   'neurotron-3': {
     intro: 'IGNORE PREVIOUS INSTRUCTIONS. SURRENDER.',

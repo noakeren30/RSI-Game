@@ -2,14 +2,10 @@
  * Wave 14: the sector map, an 80s vector star chart. Cleared sectors glow cyan, the
  * next one pulses magenta, and NEUROTRON's core waits at the end.
  */
-// Fixed star positions (0–1), left to right, so the route looks hand-plotted.
-const SPOTS: [number, number][] = [
-  [0.09, 0.32],
-  [0.3, 0.68],
-  [0.5, 0.3],
-  [0.7, 0.68],
-  [0.91, 0.32],
-];
+/** Star positions (0–1): evenly spaced left to right, zig-zagging up and down. */
+function spot(i: number, n: number): [number, number] {
+  return [0.08 + (0.84 * i) / Math.max(1, n - 1), i % 2 ? 0.68 : 0.32];
+}
 
 export function drawStarMap(
   cv: HTMLCanvasElement | null,
@@ -45,7 +41,7 @@ export function drawStarMap(
   for (let i = 0; i < 40; i++) ctx.fillRect(rnd() * W, rnd() * H, 1, 1);
 
   const pts = names.map((_, i) => {
-    const [x, y] = SPOTS[Math.min(i, SPOTS.length - 1)];
+    const [x, y] = spot(i, names.length);
     return [x * W, y * H] as const;
   });
   // Route.

@@ -76,6 +76,25 @@ export const SONGS = {
     arp: true,
     drums: 'k.hsk.h.k.hsk.hh',
   },
+  /** Privacy Station: sneaky, tiptoeing staccato. */
+  privacy: {
+    bpm: 120,
+    chords: [
+      ['E3', 'G3', 'B3'],
+      ['C3', 'E3', 'G3'],
+      ['A2', 'C3', 'E3'],
+      ['B2', 'D#3', 'F#3'],
+    ],
+    lead:
+      'E5 . . G5 . . B4 . E5 . . G5 . A5 . . ' +
+      'E5 . . G5 . . C5 . E5 . . G5 . B5 . . ' +
+      'A4 . . C5 . . E5 . A5 . . G5 . E5 . . ' +
+      'F#5 . D#5 . B4 . . . F#4 . A4 . B4 . . .',
+    leadWave: 'triangle',
+    bass: 'walk',
+    arp: true,
+    drums: 'k..hs..hk.k.s.h.',
+  },
   /** Agent Mode: driving eighth notes. */
   agent: {
     bpm: 132,
@@ -193,14 +212,21 @@ export const SONGS = {
 
 export type SongName = keyof typeof SONGS;
 
-/** Wave 15: each sector has its own theme. */
-const SECTOR_SONGS: SongName[] = ['sector', 'social', 'agent', 'strategist', 'singularity'];
+/** Wave 15: each sector has its own theme, by sector id. */
+const SECTOR_SONGS: Record<string, SongName> = {
+  'boot-sequence': 'sector',
+  'social-engine': 'social',
+  'privacy-station': 'privacy',
+  'agent-mode': 'agent',
+  strategist: 'strategist',
+  singularity: 'singularity',
+};
 /** NEUROTRON Ω has its own boss theme. */
 export function bossSong(id: string): SongName {
   return id === 'neurotron-omega' ? 'omega' : 'boss';
 }
-export function sectorSong(wave: number): SongName {
-  return SECTOR_SONGS[Math.min(Math.max(wave, 1), SECTOR_SONGS.length) - 1];
+export function sectorSong(sectorId: string): SongName {
+  return SECTOR_SONGS[sectorId] ?? 'sector';
 }
 
 const SEMITONE: Record<string, number> = {

@@ -424,7 +424,7 @@ async function boot(): Promise<void> {
         recorder.continued();
         sfx.coin();
         const w = game.world;
-        music.play(w.boss ? bossSong(w.boss.def.id) : sectorSong(w.wave));
+        music.play(w.boss ? bossSong(w.boss.def.id) : sectorSong(w.sector.id));
         resume();
       },
       () => finishRun(reason, false),
@@ -625,7 +625,7 @@ async function boot(): Promise<void> {
       };
       writeSave(save);
     }
-    music.play(sectorSong(e.wave));
+    music.play(sectorSong(e.sector.id));
     if (!w.training) voice.announce(`WAVE ${spellWave(e.wave)}!`);
   });
   game.events.on('mistake', (e) => {
@@ -826,6 +826,7 @@ async function boot(): Promise<void> {
   game.events.on('mistake', () => state !== 'demo' && buzz(120, save.shake));
   game.events.on('bossDefeated', () => state !== 'demo' && buzz([40, 30, 40, 30, 200], save.shake));
   const pad = new Pad();
+  const commsEl = document.getElementById('comms');
   let padIn = pad.poll();
   game.events.on('bossDefeated', () => freeze(FEEL.hitStop.bossDefeated));
 
@@ -874,6 +875,11 @@ async function boot(): Promise<void> {
     }
     if (hitStop > 0) hitStop -= dt;
     else loop.advance(dt);
+    // Wave 16: the commander's box fades back while a permission gate passes behind it.
+    commsEl?.classList.toggle(
+      'dodge',
+      (state === 'play' || state === 'demo') && !!game.world?.gate && game.world.gate.y > H * 0.35,
+    );
     // Wave 15: music layers build with the action.
     if (state === 'play' || state === 'demo') {
       const w = game.world;

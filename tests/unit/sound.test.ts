@@ -19,9 +19,9 @@ describe('Soundtrack and voice (Wave 15)', () => {
   });
 
   it('each sector and NEUROTRON Ω get their own theme', () => {
-    const themes = [1, 2, 3, 4, 5].map(sectorSong);
-    expect(new Set(themes).size).toBe(5);
-    expect(sectorSong(9)).toBe(themes[4]);
+    const themes = content.sectors.map((s) => sectorSong(s.id));
+    expect(new Set(themes).size).toBe(content.sectors.length);
+    expect(sectorSong('nowhere')).toBe('sector');
     expect(bossSong('neurotron-omega')).toBe('omega');
     expect(bossSong('neurotron-1')).toBe('boss');
   });

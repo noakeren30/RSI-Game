@@ -1273,3 +1273,11 @@ button.buy {
     padding: 12px 18px;
   }
 }
+
+/* Wave 16: the commander's box fades back so a permission gate can pass behind it. */
+.comms {
+  transition: opacity 0.2s;
+}
+.comms.dodge {
+  opacity: 0.12;
+}

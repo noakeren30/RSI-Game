@@ -9,6 +9,17 @@ import { FEEL } from './feel';
 import { newAdapt, pacing, recordDecision, recordLifeLost, subtletyLean } from './adaptive';
 import { BASE_LOADOUT, type Loadout } from './hangar';
 import { multiplier } from './combo';
+import {
+  GATE_EVERY,
+  GATE_FIRST,
+  GATE_POINTS,
+  GATE_SPEED,
+  GATES,
+  judgeGate,
+  TRACKER_HOVER_Y,
+  TRACKER_TAG_AFTER,
+  type GatePrompt,
+} from './privacy';
 import { HOOK_TIME, LINES, PLAY_DEAD_TIME, stageAt, stagesFor } from './boss/script';
 import { rateResponse, RESPONSE_POINTS, type Response } from './channels';
 import {
@@ -87,6 +98,17 @@ export type GameEvents = {
   /** Wave 10: pause for a REPORT / BLOCK / IGNORE choice (halts). */
   choice: { msg: Message };
   choiceMade: { msg: Message; response: Response; rating: 'best' | 'ok' | 'bad'; points: number };
+  /** Wave 16: permission gates and Trackers. */
+  gateOpened: { prompt: GatePrompt; allowLeft: boolean };
+  gatePassed: {
+    prompt: GatePrompt;
+    allowed: boolean;
+    correct: boolean;
+    points: number;
+    x: number;
+    y: number;
+  };
+  tagged: { on: boolean };
   /** Wave 13: the combo multiplier went up, or was lost. */
   combo: { combo: number; mult: number };
   comboLost: { combo: number };
@@ -239,6 +261,8 @@ export class Game {
     w.bossDone = false;
     w.waveMistakes = 0;
     w.waveCards = 0;
+    w.gate = null;
+    w.gateTimer = GATE_FIRST;
     this.events.emit('waveStart', { wave: w.wave, sector: w.sector });
   }
 
@@ -285,13 +309,14 @@ export class Game {
     this.updateWorms(edt);
     if (this.halted) return;
     this.updatePopups(edt);
+    this.updateGates(edt);
     this.updateAgents(edt, dt);
     if (this.halted) return;
     this.updateShots(edt);
     if (this.halted) return;
     this.updateCapsules(dt);
 
-    if (!w.queue.length && !w.ships.length && w.banner <= 0 && !w.boss && !w.bossDone) {
+    if (!w.queue.length && !w.ships.length && !w.gate && w.banner <= 0 && !w.boss && !w.bossDone) {
       if (w.training) {
         w.bossDone = true;
         this.halt('trainingDone', {});
@@ -330,6 +355,8 @@ export class Game {
     w.worms = [];
     w.popups = [];
     w.agents = [];
+    w.gate = null;
+    w.tagged = false;
     w.gunLock = 0;
     w.keyOrb = null;
     w.shots = [];
@@ -352,6 +379,8 @@ export class Game {
     w.worms = [];
     w.popups = [];
     w.agents = [];
+    w.gate = null;
+    w.tagged = false;
     w.gunLock = 0;
     w.keyOrb = null;
     w.shots = [];
@@ -654,7 +683,7 @@ export class Game {
       vy: kind === 'replicator' ? 35 : 90,
       hp: AGENT_HP[kind],
       t: 0,
-      timer: kind === 'replicator' ? REPLICATE_EVERY : 0,
+      timer: kind === 'replicator' ? REPLICATE_EVERY : kind === 'tracker' ? TRACKER_TAG_AFTER : 0,
     };
     w.agents.push(a);
     return a;
@@ -717,6 +746,13 @@ export class Game {
             w.H + WIPER_SPOT.y,
             120 * w.diff.speed,
           ) || a.arrived;
+      } else if (a.kind === 'tracker') {
+        // Hover above the ship, follow it, then tag it.
+        toward(a, p.x + Math.sin(a.t * 2) * 30, TRACKER_HOVER_Y, 110 * w.diff.speed);
+        if (a.y >= TRACKER_HOVER_Y - 10) {
+          a.timer -= dt;
+          a.arrived = a.timer <= 0;
+        }
       } else if (a.kind === 'ransom') {
         toward(a, p.x, p.y - 4, 150 * w.diff.speed);
         if (circlesOverlap(p.x, p.y, 20, a.x, a.y, 12)) {
@@ -753,6 +789,11 @@ export class Game {
       }
     }
     w.agents = w.agents.filter((a) => a.y < w.H + 30);
+    const tagged = w.agents.some((a) => a.kind === 'tracker' && a.arrived);
+    if (tagged !== w.tagged) {
+      w.tagged = tagged;
+      this.events.emit('tagged', { on: tagged });
+    }
     if (this.hudWiped !== wipedBefore) this.events.emit('hudWiped', { on: this.hudWiped });
 
     // The ransomware lock and its key orb (real time: slow-mo doesn't stretch the lock).
@@ -843,6 +884,8 @@ export class Game {
       const wiped = this.hudWiped;
       for (const a of w.agents) this.addScore(AGENT_POINTS[a.kind]);
       w.agents = [];
+      w.gate = null;
+      w.tagged = false;
       if (wiped) this.events.emit('hudWiped', { on: false });
       if (w.gunLock > 0) this.unlockGun(false);
       w.shots = [];
@@ -896,8 +939,65 @@ export class Game {
       for (const k of ['hacker', 'wiper', 'ransom'] as const)
         if (w.agents.some((a) => a.kind === k) || (k === 'ransom' && w.gunLock > 0)) busy.push(k);
       if (w.agents.filter((a) => a.kind === 'replicator').length >= 3) busy.push('replicator');
-      this.spawnEnemy(pickEnemy(w.wave, w.diff.id, w.rng, busy));
+      if (w.tagged || w.agents.some((a) => a.kind === 'tracker')) busy.push('tracker');
+      // Privacy Station sends Trackers more often.
+      const kind =
+        w.sector.id === 'privacy-station' && !busy.includes('tracker') && w.rng.next() < 0.3
+          ? 'tracker'
+          : pickEnemy(w.wave, w.diff.id, w.rng, busy);
+      this.spawnEnemy(kind);
     }
+  }
+
+  /** Wave 16: permission gates, in Privacy Station waves and the Data Broker's later phases. */
+  private gatesActive(): boolean {
+    const w = this.world;
+    if (w.training) return false;
+    if (w.boss)
+      return !!stagesFor(w.boss.def.id, w.diff.id)[w.boss.stage]?.gates && w.boss.dying <= 0;
+    return (
+      w.sector.id === 'privacy-station' &&
+      w.banner <= 0 &&
+      (w.queue.length > 0 || w.ships.length > 0)
+    );
+  }
+
+  private updateGates(dt: number): void {
+    const w = this.world;
+    if (!w.gate) {
+      if (!this.gatesActive()) return;
+      w.gateTimer -= dt;
+      if (w.gateTimer > 0) return;
+      w.gateTimer = GATE_EVERY;
+      const prompt = w.rng.pick(GATES);
+      w.gate = { prompt, y: -60, allowLeft: w.rng.next() < 0.5 };
+      this.events.emit('gateOpened', { prompt, allowLeft: w.gate.allowLeft });
+      return;
+    }
+    const g = w.gate;
+    g.y += GATE_SPEED * dt;
+    if (g.y < w.player.y - 20) return;
+    w.gate = null;
+    const { allowed, correct } = judgeGate(g, w.player.x, w.W);
+    let points = 0;
+    if (correct) points = this.comboPoints(GATE_POINTS);
+    else {
+      // A wrong gate doesn't cost a life: it leaks data, which feeds the takeover.
+      w.waveMistakes++;
+      w.waveCards++;
+      if (w.combo >= 3) this.events.emit('comboLost', { combo: w.combo });
+      w.combo = 0;
+      w.takeover = Math.min(99, w.takeover + w.diff.takeoverPerMiss / 2);
+    }
+    recordDecision(w.adapt, correct);
+    this.events.emit('gatePassed', {
+      prompt: g.prompt,
+      allowed,
+      correct,
+      points,
+      x: w.player.x,
+      y: w.player.y - 40,
+    });
   }
 
   private mistake(msg: Message, kind: MistakeKind, x: number, y: number): void {
@@ -993,6 +1093,9 @@ export class Game {
   private updateDrones(dt: number): void {
     const w = this.world;
     for (const d of w.drones) {
+      // Tagged by a Tracker: drones steer at the ship.
+      if (w.tagged && d.y < w.player.y) d.vx += Math.sign(w.player.x - d.x) * 220 * dt;
+      d.vx = Math.max(-160, Math.min(160, d.vx));
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       if (d.x < 10 || d.x > w.W - 10) d.vx *= -1;
@@ -1045,6 +1148,8 @@ export class Game {
     w.worms = [];
     w.popups = [];
     w.agents = [];
+    w.gate = null;
+    w.tagged = false;
     w.gunLock = 0;
     w.keyOrb = null;
     w.shots = [];
@@ -1141,6 +1246,18 @@ export class Game {
     if (b.exposed > 0) b.exposed -= dt;
     if (b.flash > 0) b.flash -= dt;
     b.face = stage.faceSwap && Math.floor(b.t / 2.5) % 2 ? 1 : 0;
+    // The Data Broker launches a Tracker whenever none is out.
+    if (stage.trackers && b.dying <= 0 && !w.agents.some((x) => x.kind === 'tracker')) {
+      w.trackerTimer -= dt;
+      if (w.trackerTimer <= 0) {
+        w.trackerTimer = 6;
+        this.spawnAgent('tracker', b.x, b.y + 30);
+        if (!w.met.includes('tracker')) {
+          w.met.push('tracker');
+          this.events.emit('enemyMet', { kind: 'tracker' });
+        }
+      }
+    }
 
     // The Schemer plays dead: it sags and goes quiet. Keep hitting it, or it reboots.
     if (b.fakeDead > 0) {

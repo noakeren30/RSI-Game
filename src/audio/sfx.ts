@@ -183,6 +183,13 @@ export class Sfx {
     on('gunLocked', (e) => this.lock(e.on));
     on('popupOpened', this.popupOpen);
     on('popupClosed', (e) => this.popupClose(e.points));
+    on('gateOpened', () => this.notes([880, 660, 880, 660], 0.07, 'square', 0.05));
+    on('gatePassed', (e) =>
+      e.correct
+        ? this.notes([523, 784, 1047, 1568], 0.05, 'square', 0.07)
+        : this.notes([330, 247, 196, 147], 0.08, 'sawtooth', 0.06),
+    );
+    on('tagged', (e) => e.on && this.notes([1568, 1175, 1568, 1175, 1568], 0.04, 'square', 0.05));
     on('popupBlocked', this.popupThud);
     on('scanning', (e) => this.scanHum(e.dt, e.locked));
     on('scanned', this.reveal);

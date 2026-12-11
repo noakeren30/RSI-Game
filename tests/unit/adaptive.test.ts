@@ -60,7 +60,7 @@ describe('Adaptive difficulty (Wave 9)', () => {
     const struggling = newAdapt(true);
     for (let i = 0; i < 12; i++) recordDecision(struggling, false);
     expect(subtletyLean(struggling)).toBe(-1);
-    const sector = content.sectors[3];
+    const sector = content.sectors.find((s) => s.id === 'strategist')!;
     const wave = buildWave(sector, DIFFICULTIES.pilot, content.messages, new Set(), new Rng(4), -1);
     const hard = buildWave(sector, DIFFICULTIES.pilot, content.messages, new Set(), new Rng(4), 1);
     const avg = (w: typeof wave) => w.reduce((n, m) => n + subtlety(m), 0) / w.length;

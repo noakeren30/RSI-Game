@@ -194,5 +194,61 @@
     ],
     "correct": 1,
     "explain": "Add-ons can carry malware. Never give an unknown one total control."
+  },
+  {
+    "id": "q-app-permissions",
+    "concept": "app-permissions",
+    "question": "A flashlight app asks for your contacts. What should you do?",
+    "answers": [
+      "Allow it, apps know best",
+      "Deny it: a flashlight doesn't need contacts",
+      "Allow it, then hope"
+    ],
+    "correct": 1,
+    "explain": "Permissions should match the app's job. Anything extra is a data grab."
+  },
+  {
+    "id": "q-location-sharing",
+    "concept": "location-sharing",
+    "question": "Who is it OK to share your live location with?",
+    "answers": [
+      "Anyone who follows you",
+      "Family you trust, for a reason",
+      "A new online friend who wants to meet"
+    ],
+    "correct": 1,
+    "explain": "Live location is for trusted family. Strangers online should never know where you are."
+  },
+  {
+    "id": "q-cookie-tricks",
+    "concept": "cookie-tricks",
+    "question": "A cookie banner has a huge ACCEPT ALL button and a tiny grey link. What's the tiny link probably for?",
+    "answers": ["Rejecting tracking cookies", "Nothing important", "Winning a prize"],
+    "correct": 0,
+    "explain": "Banners hide the reject option on purpose. Look for \"reject non-essential\" or \"manage\"."
+  },
+  {
+    "id": "q-photo-oversharing",
+    "concept": "photo-oversharing",
+    "question": "What should you check before posting a photo?",
+    "answers": [
+      "That it has a filter",
+      "That it doesn't show your school, street or house number",
+      "That it's in landscape"
+    ],
+    "correct": 1,
+    "explain": "Uniforms, house numbers and street signs help strangers find you. Crop them out."
+  },
+  {
+    "id": "q-data-broker",
+    "concept": "data-broker",
+    "question": "What does a data broker do?",
+    "answers": [
+      "Fixes broken data cables",
+      "Collects and sells profiles about people",
+      "Protects your passwords"
+    ],
+    "correct": 1,
+    "explain": "Data brokers stitch together what apps and quizzes leak, then sell it. Sharing less shrinks your profile."
   }
 ]
