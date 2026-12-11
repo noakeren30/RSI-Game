@@ -237,6 +237,8 @@ export class Renderer {
 
     const p = world.player;
     this.player.root.position.set(p.x, p.y);
+    // Bank into turns.
+    this.player.root.rotation = (p.vx / 430) * 0.22;
     this.player.root.visible = !(p.invulnerable > 0 && Math.floor(t * 12) % 2);
     this.player.flame.scale.y = 0.7 + Math.random() * 0.6;
     this.player.ring.visible = world.doubleShot;

@@ -147,3 +147,36 @@ describe('Game rules', () => {
     }
   });
 });
+
+describe('Ship feel', () => {
+  const right: Input = { left: false, right: true, fire: false, pointerX: null };
+
+  it('accelerates to top speed, then brakes to a stop when released', async () => {
+    const { FEEL } = await import('../../src/game/feel');
+    const { game, w } = setup();
+    w.player.x = 100;
+    game.update(STEP, right);
+    expect(w.player.vx).toBeGreaterThan(0);
+    expect(w.player.vx).toBeLessThan(FEEL.maxSpeed);
+    for (let i = 0; i < 60; i++) game.update(STEP, right);
+    expect(w.player.vx).toBe(FEEL.maxSpeed);
+    for (let i = 0; i < 30; i++) game.update(STEP, idle);
+    expect(w.player.vx).toBe(0);
+  });
+
+  it('stops dead at the screen edge', () => {
+    const { game, w } = setup();
+    w.player.x = 590;
+    w.player.vx = 400;
+    game.update(STEP, right);
+    expect(w.player.x).toBe(600 - 24);
+    expect(w.player.vx).toBe(0);
+  });
+
+  it('chases a pointer and settles on it', () => {
+    const { game, w } = setup();
+    w.player.x = 100;
+    for (let i = 0; i < 240; i++) game.update(STEP, { ...idle, pointerX: 400 });
+    expect(Math.abs(w.player.x - 400)).toBeLessThan(2);
+  });
+});

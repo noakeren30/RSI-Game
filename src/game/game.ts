@@ -5,6 +5,7 @@ import { BOSS_REST_Y, bossRadii, createBoss } from './boss/boss';
 import { fireAttack } from './boss/patterns';
 import { circlesOverlap, pointInEllipse, pointInRect } from './collisions';
 import type { Difficulty } from './difficulty';
+import { FEEL } from './feel';
 import {
   bossHealth,
   buildWave,
@@ -138,7 +139,7 @@ export class Game {
 
     this.movePlayer(dt, input);
     this.fire(dt, input);
-    for (const b of w.bullets) b.y -= 640 * dt;
+    for (const b of w.bullets) b.y -= FEEL.bulletSpeed * dt;
     w.bullets = w.bullets.filter((b) => b.y > -10);
 
     if (w.boss) this.updateBoss(dt);
@@ -184,13 +185,28 @@ export class Game {
 
   private movePlayer(dt: number, input: Input): void {
     const p = this.world.player;
+    const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
     if (input.pointerX !== null) {
-      const d = input.pointerX - p.x;
-      p.x += Math.sign(d) * Math.min(Math.abs(d), 520 * dt);
+      // Chase the finger: target velocity grows with distance, eased by acceleration.
+      const target = clamp((input.pointerX - p.x) * FEEL.pointerGain, FEEL.pointerMaxSpeed);
+      const step = (FEEL.accel + FEEL.brake) * dt;
+      p.vx += clamp(target - p.vx, step);
     } else {
-      p.x += ((input.right ? 1 : 0) - (input.left ? 1 : 0)) * 380 * dt;
+      const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      if (dir !== 0) {
+        const reversing = p.vx !== 0 && Math.sign(p.vx) !== dir;
+        p.vx = clamp(p.vx + dir * (FEEL.accel + (reversing ? FEEL.brake : 0)) * dt, FEEL.maxSpeed);
+      } else {
+        p.vx = Math.sign(p.vx) * Math.max(0, Math.abs(p.vx) - FEEL.brake * dt);
+      }
     }
-    p.x = Math.max(24, Math.min(this.world.W - 24, p.x));
+    p.x += p.vx * dt;
+    const min = 24;
+    const max = this.world.W - 24;
+    if (p.x < min || p.x > max) {
+      p.x = Math.max(min, Math.min(max, p.x));
+      p.vx = 0;
+    }
   }
 
   private fire(dt: number, input: Input): void {
@@ -198,7 +214,7 @@ export class Game {
     const p = w.player;
     p.cooldown -= dt;
     if (!(input.fire || input.pointerX !== null) || p.cooldown > 0) return;
-    p.cooldown = w.doubleShot ? 0.15 : 0.24;
+    p.cooldown = w.doubleShot ? FEEL.doubleShotCooldown : FEEL.fireCooldown;
     if (w.doubleShot) w.bullets.push({ x: p.x - 10, y: p.y - 14 }, { x: p.x + 10, y: p.y - 14 });
     else w.bullets.push({ x: p.x, y: p.y - 22 });
     this.events.emit('shoot', { x: p.x, y: p.y });

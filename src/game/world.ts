@@ -61,6 +61,8 @@ export interface Boss {
 export interface Player {
   x: number;
   y: number;
+  /** Horizontal velocity, for eased movement and banking. */
+  vx: number;
   cooldown: number;
   /** Seconds of invulnerability after a hit. */
   invulnerable: number;
@@ -117,7 +119,7 @@ export function createWorld(
     takeover: 0,
     wave: 0,
     sector: firstSector,
-    player: { x: W / 2, y: H - 60, cooldown: 0, invulnerable: 0 },
+    player: { x: W / 2, y: H - 60, vx: 0, cooldown: 0, invulnerable: 0 },
     bullets: [],
     ships: [],
     drones: [],

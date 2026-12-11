@@ -6,6 +6,7 @@ import { Sfx } from './audio/sfx';
 import { FixedLoop } from './core/loop';
 import type { AppState } from './core/state';
 import { DIFFICULTIES, type DifficultyId } from './game/difficulty';
+import { FEEL } from './game/feel';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
 import { Renderer } from './render/renderer';
@@ -209,6 +210,16 @@ async function boot(): Promise<void> {
   });
   drawSnd();
 
+  // ------------------------------------------------------------ hit-stop
+
+  // Big hits freeze the simulation for a few frames, so they land with weight.
+  let hitStop = 0;
+  const freeze = (s: number) => (hitStop = Math.max(hitStop, s));
+  game.events.on('threatBlocked', () => freeze(FEEL.hitStop.threatBlocked));
+  game.events.on('bossCracked', () => freeze(FEEL.hitStop.bossCracked));
+  game.events.on('playerHit', () => freeze(FEEL.hitStop.playerHit));
+  game.events.on('bossDefeated', () => freeze(FEEL.hitStop.bossDefeated));
+
   // ------------------------------------------------------------ main loop
 
   const loop = new FixedLoop((dt) => {
@@ -226,7 +237,8 @@ async function boot(): Promise<void> {
       renderer.resize(W, H);
       game.resize(W, H);
     }
-    loop.advance(dt);
+    if (hitStop > 0) hitStop -= dt;
+    else loop.advance(dt);
     const showWorld = state !== 'title' && state !== 'loading';
     renderer.render(showWorld ? game.world : null, dt, performance.now() / 1000, state === 'play');
   });
