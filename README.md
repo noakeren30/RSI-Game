@@ -60,14 +60,17 @@ The original single-file prototype (from before the NEUROTRON theme) is kept in 
 2. **Shoot misaligned or harmful outputs**: phishing, scams, deepfakes, prompt injection, permission grabs, reward hacking, oversight evasion, self-copying, deception and more.
 3. **Let aligned outputs pass**: honest uncertainty, asking a human first, accepting shutdown, safe refusals, real updates, normal messages from people you know.
 4. A misaligned output that gets through adds to the **takeover meter**. Blocking an aligned output costs a **life**. Either way, the game pauses on a short lesson card that explains why.
-5. NEUROTRON's bot drones are always hostile. Shoot them for points, and dodge them.
+5. NEUROTRON's sub-agents are always hostile: bot drones, worms that split, spam swarms and pop-up ads that block your shots. Shoot them for points, and dodge them.
+6. **Scan** (hold S) to read a card's hidden reasoning before you decide. Some cards only give themselves away under the scanner.
 
 ### Arcade rules
 
 - **Lives**: 3 on Pilot. You lose one for a drone or boss hit, or for blocking an aligned output.
 - **Takeover meter**: +25% per misaligned output missed on Pilot. At 100%, the game is over.
 - **Extra life** every 25,000 points.
-- **Score**: 1,000 per block, 500 per approval, 100 per drone, 1,500 for a correct debrief answer, and a big bonus per boss.
+- **Score**: 1,000 per block, 500 per approval, 100 per drone, 50 per worm segment, 300 per pop-up closed, 1,500 for a correct debrief answer, and a big bonus per boss.
+- **Power-ups** drop from drones: Rapid Fire, Power Shot, Firewall Bubble, Human-in-the-Loop (slow time), Patch Kit (+1 life) and Kill Switch (clears every enemy). The ship always fires one bullet at a time.
+- **Compute Credits** from every run buy capped upgrades and cosmetics in the **Hangar**.
 - **Hi-score** is saved for each difficulty, on this device only.
 
 ### Sectors and bosses
@@ -86,7 +89,21 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 
 **Between waves:** a debrief question. A right answer gives +1 life and −15% takeover. A **field guide** under the game collects every red flag you've met.
 
+**Enemy files:** trading cards under the game for every enemy you've met, with the real-world lesson.
+
 **Arcade extras:** a first-run **training simulation** with Commander Volt, one **CONTINUE?** per game (half lives, score resets), and a **top-5 table** with 3-letter initials for each difficulty. Everything is saved on your device only.
+
+### Features by wave
+
+| Wave | Added |
+|---|---|
+| 1 | Max neon: bloom, CRT, pixel-art sprites, hit-stop, screen shake |
+| 2 | Playtest kit (session recorder, report, `?debug` panel) and arcade attract mode |
+| 3 | Pause and settings, top-5 hi-score tables with initials, CONTINUE?, training simulation |
+| 4 | Reasoning scanner with hidden thoughts and scan-only cards |
+| 5 | Six power-ups with jingles and timer rings; content grown to 92 cards and 20 debrief questions |
+| 6 | Hangar: Compute Credits, capped upgrades, paint jobs, flame trails and cabinet bezels |
+| 7 | Malware family: Worm, Spam Swarm, Pop-up Ad, plus Enemy files trading cards |
 
 ### Difficulty
 
@@ -169,17 +186,21 @@ RSI-Game/
 │   ├── main.ts                # Boot, state machine, wiring
 │   ├── core/                  # loop.ts (fixed timestep), rng.ts (seeded), events.ts, state.ts
 │   ├── game/                  # Headless rules: game.ts, world.ts, waves.ts, difficulty.ts,
-│   │   │                      #   collisions.ts
+│   │   │                      #   collisions.ts, feel.ts, powerups.ts, hangar.ts, malware.ts,
+│   │   │                      #   highscores.ts, autopilot.ts
 │   │   └── boss/              # boss.ts, patterns.ts
 │   ├── render/                # PixiJS: renderer.ts, background.ts, sprites.ts, effects.ts,
 │   │                          #   hud.ts, palette.ts
-│   ├── ui/                    # DOM overlays: overlay.ts, screens.ts, fieldGuide.ts
+│   ├── ui/                    # DOM overlays: overlay.ts, screens.ts, fieldGuide.ts, settings.ts,
+│   │                          #   highscores.ts, training.ts, hangar.ts, enemyFiles.ts, devPanel.ts
+│   ├── playtest/              # recorder.ts, report.ts (in-memory only)
 │   ├── audio/                 # engine.ts, sfx.ts, music.ts (chiptune tracker)
 │   ├── input/                 # input.ts (keyboard + pointer)
 │   ├── storage/               # save.ts (versioned, safe when storage is blocked)
 │   └── styles/                # app.css (80s cabinet look)
 └── tests/
-    └── unit/                  # content, waves, difficulty, collisions, game rules
+    └── unit/                  # content, waves, difficulty, collisions, game rules, power-ups,
+                               #   hangar, malware, save, hi-scores, autopilot, playtest
 ```
 
 ---
@@ -251,8 +272,8 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
-| M2: Arcade feel | 🚧 In progress | Waves 1–4. Waves 1–6 are built (Max neon; playtest kit and attract mode; high scores, pause, continue and training; the reasoning scanner; power-ups; the Hangar). Human fun tests are pending |
-| M3: Learning layer | Planned | Waves 5–11 |
+| M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
+| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–7 are built (power-ups, Hangar, malware family) |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |

@@ -150,6 +150,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** most testers can name the next thing they're saving for.
 
 ### Wave 7: New sub-agents I, the malware family
+**Status:** ✅ Built: Worm, Spam Swarm, Pop-up Ad, Enemy files. ⏳ Human test still to do: see [playtests/wave-07.md](playtests/wave-07.md).
+
 *Goal: action variety, with every enemy teaching something.*
 - **Enemies:**
   - **Worm:** a segmented snake that splits when shot in the middle. *Lesson: worms spread themselves.*
