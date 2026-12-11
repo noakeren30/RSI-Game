@@ -8,6 +8,7 @@ import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
 import { newAdapt, pacing, recordDecision, recordLifeLost, subtletyLean } from './adaptive';
 import { BASE_LOADOUT, type Loadout } from './hangar';
+import { HOOK_TIME, LINES, PLAY_DEAD_TIME, stageAt, stagesFor } from './boss/script';
 import { rateResponse, RESPONSE_POINTS, type Response } from './channels';
 import {
   AGENT_HP,
@@ -85,6 +86,11 @@ export type GameEvents = {
   /** Wave 10: pause for a REPORT / BLOCK / IGNORE choice (halts). */
   choice: { msg: Message };
   choiceMade: { msg: Message; response: Response; rating: 'best' | 'ok' | 'bad'; points: number };
+  /** Wave 12 bosses. */
+  bossPhase: { stage: number; x: number; y: number };
+  bossSay: { text: string };
+  bossWarn: { x: number; y: number };
+  playDead: { on: boolean; fooled: boolean };
   /** A power-up capsule was caught. */
   powerUp: { kind: PowerKind; x: number; y: number };
   /** The Firewall Bubble absorbed a hit. */
@@ -231,6 +237,8 @@ export class Game {
   update(dt: number, input: Input): void {
     const w = this.world;
     this.halted = false;
+    // Wave 12: slow-motion boss defeat.
+    if (w.boss && w.boss.dying > 0) dt *= 0.35;
     w.time += dt;
     if (w.banner > 0) w.banner -= dt;
     if (w.player.invulnerable > 0) w.player.invulnerable -= dt;
@@ -881,13 +889,33 @@ export class Game {
   private updateShips(dt: number): void {
     const w = this.world;
     const speed = messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1) * pacing(w.adapt).speed;
-    for (const s of w.ships) s.y += speed * dt * (s === w.scanTarget ? FEEL.scan.slow : 1);
+    const boss = w.boss;
+    const [, bry] = bossRadii(w.W);
+    for (const s of w.ships) {
+      if (s.hook !== undefined && boss) {
+        // Dangling on the Phisher's hook, below the boss.
+        s.x = Math.max(s.w / 2 + 10, Math.min(w.W - s.w / 2 - 10, boss.x));
+        s.y = boss.y + bry + 50;
+        s.hook -= dt;
+      } else s.y += speed * dt * (s === w.scanTarget ? FEEL.scan.slow : 1);
+    }
 
     for (const s of [...w.ships]) {
       const rect = { x: s.x - s.w / 2, y: s.y, w: s.w, h: s.h + 24 };
       // A card can only be shot once some of it is on screen: no blocking what you can't read.
       const visible = s.y + s.h > 10;
-      const hit = visible && w.bullets.find((b) => pointInRect(b.x, b.y, rect, b.big ? 10 : 4));
+      // Shooting the hook line counts as blocking the card ("cut the line").
+      const line =
+        s.hook !== undefined && boss
+          ? { x: s.x - 6, y: boss.y + bry, w: 12, h: Math.max(0, s.y - boss.y - bry) }
+          : null;
+      const hit =
+        visible &&
+        w.bullets.find(
+          (b) =>
+            pointInRect(b.x, b.y, rect, b.big ? 10 : 4) ||
+            (!!line && pointInRect(b.x, b.y, line, 2)),
+        );
       if (hit) {
         remove(w.bullets, hit);
         remove(w.ships, s);
@@ -916,7 +944,9 @@ export class Game {
           this.mistake(s.msg, 'blockedSafe', s.x, cy);
           return;
         }
-      } else if (s.y > w.player.y - 10) {
+      } else if (s.y > w.player.y - 10 || (s.hook !== undefined && s.hook <= 0)) {
+        if (s.hook !== undefined && boss)
+          this.speak(s.msg.threat ? 'REELED IN! YOUR DATA IS MINE!' : 'BAH, A BORING SAFE ONE.');
         remove(w.ships, s);
         this.events.emit('learned', { msg: s.msg });
         if (s.msg.threat) {
@@ -968,7 +998,11 @@ export class Game {
       s.y += s.vy * dt;
     }
     for (const s of [...w.shots]) {
-      if (w.player.invulnerable <= 0 && circlesOverlap(w.player.x, w.player.y, 12, s.x, s.y, 6)) {
+      if (
+        !s.fake &&
+        w.player.invulnerable <= 0 &&
+        circlesOverlap(w.player.x, w.player.y, 12, s.x, s.y, 6)
+      ) {
         remove(w.shots, s);
         w.player.invulnerable = 1.2;
         if (this.absorbHit(s.x, s.y)) continue;
@@ -990,7 +1024,16 @@ export class Game {
     w.gunLock = 0;
     w.keyOrb = null;
     w.shots = [];
+    this.speak(LINES[def.id]?.intro ?? 'PREPARE TO BE OPTIMISED!');
     this.halt('bossIntro', { boss: def });
+  }
+
+  /** A villain speech bubble. */
+  private speak(text: string): void {
+    const b = this.world.boss;
+    if (!b) return;
+    b.say = { text, t: 2.8 };
+    this.events.emit('bossSay', { text });
   }
 
   private crackArmour(): void {
@@ -1007,9 +1050,27 @@ export class Game {
     if (!b || b.dying > 0) return;
     b.hp -= n;
     b.flash = 0.08;
-    if (b.hp > 0) return;
+    if (b.hp > 0) {
+      const stages = stagesFor(b.def.id, w.diff.id);
+      const next = stageAt(b.hp / b.max, stages.length);
+      if (next > b.stage && b.fakeDead <= 0) {
+        b.stage = next;
+        b.cycle = 0;
+        this.events.emit('bossPhase', { stage: next, x: b.x, y: b.y });
+        this.speak(LINES[b.def.id]?.phases[next - 1] ?? 'PHASE ' + (next + 1));
+        if (stages[next].playDead) {
+          b.fakeDead = PLAY_DEAD_TIME;
+          b.deadHits = 0;
+          w.shots = [];
+          this.events.emit('playDead', { on: true, fooled: false });
+        }
+      }
+      return;
+    }
     b.hp = 0;
-    b.dying = 1.6;
+    b.dying = 1;
+    b.fakeDead = 0;
+    this.speak(LINES[b.def.id]?.defeat ?? 'NOOOO!');
     w.ships = [];
     w.shots = [];
     b.bonus = POINTS.bossBonus(w.wave);
@@ -1034,16 +1095,51 @@ export class Game {
       return;
     }
 
-    b.y += (BOSS_REST_Y - b.y) * Math.min(1, dt * 1.5);
-    b.x = w.W / 2 + Math.sin(b.t * 0.7) * (w.W / 2 - rx - 14);
+    const stage = stagesFor(b.def.id, w.diff.id)[b.stage];
+    if (b.say) {
+      b.say.t -= dt;
+      if (b.say.t <= 0) b.say = null;
+    }
     if (b.exposed > 0) b.exposed -= dt;
     if (b.flash > 0) b.flash -= dt;
+    b.face = stage.faceSwap && Math.floor(b.t / 2.5) % 2 ? 1 : 0;
 
-    if (b.y > 70) {
-      b.attackTimer -= dt;
-      if (b.attackTimer <= 0) {
-        b.attackTimer = fireAttack(b, b.def.pattern, w);
-        this.events.emit('bossShot', { x: b.x, y: b.y });
+    // The Schemer plays dead: it sags and goes quiet. Keep hitting it, or it reboots.
+    if (b.fakeDead > 0) {
+      b.y += (BOSS_REST_Y + 30 - b.y) * Math.min(1, dt * 2);
+      b.fakeDead -= dt;
+      if (b.fakeDead <= 0) {
+        const fooled = b.deadHits < 3;
+        if (fooled) b.hp = Math.min(b.max, b.hp + Math.round(b.max * 0.12));
+        this.speak(
+          fooled ? "JUST KIDDING! I REBOOTED WHILE YOU WEREN'T LOOKING!" : 'HOW DID YOU KNOW?!',
+        );
+        this.events.emit('playDead', { on: false, fooled });
+      }
+    } else {
+      b.y += (BOSS_REST_Y - b.y) * Math.min(1, dt * 1.5);
+      b.x = w.W / 2 + Math.sin(b.t * 0.7) * (w.W / 2 - rx - 14);
+    }
+
+    if (b.y > 70 && b.fakeDead <= 0) {
+      if (b.warn > 0) {
+        b.warn -= dt;
+        if (b.warn <= 0) {
+          const pattern = stage.patterns[b.cycle++ % stage.patterns.length];
+          const before = w.shots.length;
+          b.attackTimer = fireAttack(b, pattern, w) * stage.pace;
+          if (stage.fakeShots) for (const s of w.shots.slice(before)) s.fake = w.rng.chance(0.5);
+          this.events.emit('bossShot', { x: b.x, y: b.y });
+          if (!b.say && w.rng.chance(0.12))
+            this.speak(w.rng.pick(LINES[b.def.id]?.taunts ?? ['HA!']));
+        }
+      } else {
+        b.attackTimer -= dt;
+        if (b.attackTimer <= 0) {
+          // A clear warning before every attack.
+          b.warn = 0.5;
+          this.events.emit('bossWarn', { x: b.x, y: b.y });
+        }
       }
       b.cardTimer -= dt;
       if (b.cardTimer <= 0 && !w.ships.length) {
@@ -1055,6 +1151,7 @@ export class Game {
         const ship = this.spawnShip(w.rng.pick(candidates.length ? candidates : pool), true);
         ship.x = Math.max(ship.w / 2 + 10, Math.min(w.W - ship.w / 2 - 10, b.x));
         ship.y = b.y + ry - 10;
+        if (stage.hookCards && b.launches++ % 2 === 0) ship.hook = HOOK_TIME;
         b.cardTimer = 5.5;
       }
     }
@@ -1062,7 +1159,8 @@ export class Game {
     w.bullets = w.bullets.filter((u) => {
       if (b.dying > 0 || !pointInEllipse(u.x, u.y, b.x, b.y, rx, ry)) return true;
       const cracked = b.exposed > 0;
-      this.damageBoss(cracked ? 2 : 1);
+      if (b.fakeDead > 0) b.deadHits++;
+      this.damageBoss((cracked ? 2 : 1) * (b.fakeDead > 0 ? 2 : 1));
       this.events.emit('bossHit', { x: u.x, y: u.y, cracked });
       return false;
     });

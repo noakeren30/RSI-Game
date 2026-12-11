@@ -118,7 +118,8 @@ describe('Game rules', () => {
     s.game.update(STEP, idle);
     expect(s.log.map((e) => e.type)).toContain('bossDefeated');
     expect(s.w.score).toBe(POINTS.bossBonus(1));
-    for (let i = 0; i < 240 && s.w.boss; i++) s.game.update(STEP, idle);
+    // The defeat plays in slow motion (Wave 12).
+    for (let i = 0; i < 600 && s.w.boss; i++) s.game.update(STEP, idle);
     expect(s.log.map((e) => e.type)).toContain('bossExploded');
     expect(s.w.boss).toBeNull();
     expect(s.w.bossDone).toBe(true);

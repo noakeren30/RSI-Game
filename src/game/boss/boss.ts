@@ -25,5 +25,13 @@ export function createBoss(def: BossDef, health: number, W: number): Boss {
     dying: 0,
     phase: 0,
     bonus: 0,
+    stage: 0,
+    warn: 0,
+    fakeDead: 0,
+    deadHits: 0,
+    face: 0,
+    cycle: 0,
+    launches: 0,
+    say: null,
   };
 }

@@ -41,6 +41,8 @@ export interface MessageShip {
   scanTime?: number;
   /** The scanner has revealed this card's hidden reasoning. */
   revealed?: boolean;
+  /** Wave 12: dangling on the Phisher's hook (seconds left before it's reeled in). */
+  hook?: number;
 }
 
 /** Small sub-agents NEUROTRON spawns. Always hostile. */
@@ -64,6 +66,8 @@ export interface EnemyShot {
   vy: number;
   kind: ShotKind;
   phase: number;
+  /** Wave 12: the Injector's fake shots are harmless; the scanner shows which. */
+  fake?: boolean;
 }
 
 export interface Boss {
@@ -83,6 +87,15 @@ export interface Boss {
   /** Cycles attack patterns for the hydra. */
   phase: number;
   bonus: number;
+  /** Wave 12: current stage (0-based), attack warning, playing dead, face, speech. */
+  stage: number;
+  warn: number;
+  fakeDead: number;
+  deadHits: number;
+  face: 0 | 1;
+  cycle: number;
+  launches: number;
+  say: { text: string; t: number } | null;
 }
 
 export interface Player {
