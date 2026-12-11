@@ -115,7 +115,7 @@ export function briefingScreen(
     if (!ok) el.classList.add('wrong');
     onAnswer(ok);
     box.querySelector('#fb')!.innerHTML =
-      `<p><strong>${ok ? 'Correct! +1 life, takeover −15% and double shots next wave.' : 'Not quite.'}</strong> ${esc(q.explain)}</p><button id="go" class="start">Start wave ${wave + 1}</button>`;
+      `<p><strong>${ok ? 'Correct! +1 life and takeover −15%.' : 'Not quite.'}</strong> ${esc(q.explain)}</p><button id="go" class="start">Start wave ${wave + 1}</button>`;
     const go = box.querySelector<HTMLButtonElement>('#go')!;
     go.focus({ preventScroll: true });
     go.onclick = onNext;

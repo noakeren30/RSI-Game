@@ -122,7 +122,6 @@ export class Game {
 
   answerQuiz(correct: boolean): void {
     const w = this.world;
-    w.doubleShot = correct;
     if (!correct) return;
     w.lives = Math.min(w.diff.maxLives, w.lives + 1);
     w.takeover = Math.max(0, w.takeover - 15);
@@ -214,9 +213,8 @@ export class Game {
     const p = w.player;
     p.cooldown -= dt;
     if (!(input.fire || input.pointerX !== null) || p.cooldown > 0) return;
-    p.cooldown = w.doubleShot ? FEEL.doubleShotCooldown : FEEL.fireCooldown;
-    if (w.doubleShot) w.bullets.push({ x: p.x - 10, y: p.y - 14 }, { x: p.x + 10, y: p.y - 14 });
-    else w.bullets.push({ x: p.x, y: p.y - 22 });
+    p.cooldown = FEEL.fireCooldown;
+    w.bullets.push({ x: p.x, y: p.y - 22 });
     this.events.emit('shoot', { x: p.x, y: p.y });
   }
 

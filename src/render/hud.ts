@@ -72,7 +72,7 @@ export class Hud {
     this.hiLabel.position.set(W / 2, 10);
     this.hi.text = String(Math.max(hiScore, w.score)).padStart(6, '0');
     this.hi.position.set(W / 2, 24);
-    this.sector.text = `LVL ${w.sector.level} ${w.sector.name.toUpperCase()}  W${w.wave}${w.doubleShot ? '  x2' : ''}`;
+    this.sector.text = `LVL ${w.sector.level} ${w.sector.name.toUpperCase()}  W${w.wave}`;
     this.sector.position.set(12, 44);
 
     // Up to 3 ship icons; more lives show as one icon plus "x6" so it never reaches HI-SCORE.

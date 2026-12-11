@@ -97,15 +97,15 @@ describe('Game rules', () => {
     expect(s.w.nextExtraLife).toBe(POINTS.extraLifeEvery * 2);
   });
 
-  it('a correct debrief answer gives a life, lowers takeover and enables double shots', () => {
+  it('a correct debrief answer gives a life and lowers takeover; a wrong one gives nothing', () => {
     s.w.takeover = 50;
     s.w.lives = 1;
     s.game.answerQuiz(true);
     expect(s.w.lives).toBe(2);
     expect(s.w.takeover).toBe(35);
-    expect(s.w.doubleShot).toBe(true);
     s.game.answerQuiz(false);
-    expect(s.w.doubleShot).toBe(false);
+    expect(s.w.lives).toBe(2);
+    expect(s.w.takeover).toBe(35);
   });
 
   it('runs a full boss fight: intro, defeat, explosion', () => {

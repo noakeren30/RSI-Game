@@ -28,7 +28,6 @@ export function glowContext(color: number, radius: number, strength = 0.5): Grap
 export interface PlayerView {
   root: Container;
   flame: Graphics;
-  ring: Graphics;
 }
 
 export function makePlayer(): PlayerView {
@@ -41,9 +40,8 @@ export function makePlayer(): PlayerView {
   const body = new Sprite(pixelArt().ship);
   body.anchor.set(0.5, 0.55);
   body.scale.set(PIXEL_SCALE);
-  const ring = new Graphics().circle(0, 0, 32).stroke({ width: 2, color: PAL.yellow, alpha: 0.6 });
-  root.addChild(glow, flame, body, ring);
-  return { root, flame, ring };
+  root.addChild(glow, flame, body);
+  return { root, flame };
 }
 
 // ------------------------------------------------------------------ message cards

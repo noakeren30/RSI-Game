@@ -91,7 +91,6 @@ export interface World {
   queue: Message[];
   spawnTimer: number;
   droneTimer: number;
-  doubleShot: boolean;
   /** Seconds left on the "WAVE n" banner. Nothing spawns while it shows. */
   banner: number;
   used: Set<string>;
@@ -129,7 +128,6 @@ export function createWorld(
     queue: [],
     spawnTimer: 1,
     droneTimer: 2,
-    doubleShot: false,
     banner: 0,
     used: new Set(),
     quizDeck: rng.shuffle([...quiz]),

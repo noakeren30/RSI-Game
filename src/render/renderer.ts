@@ -250,7 +250,6 @@ export class Renderer {
     this.player.root.rotation = (p.vx / 430) * 0.22;
     this.player.root.visible = !(p.invulnerable > 0 && Math.floor(t * 12) % 2);
     this.player.flame.scale.y = 0.7 + Math.random() * 0.6;
-    this.player.ring.visible = world.doubleShot;
 
     this.hud.update(world, this.hiScore, t);
   }

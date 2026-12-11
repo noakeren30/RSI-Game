@@ -14,7 +14,6 @@ export const FEEL = {
   pointerMaxSpeed: 620,
   bulletSpeed: 760,
   fireCooldown: 0.2,
-  doubleShotCooldown: 0.13,
   /** Seconds the whole simulation freezes on big hits (hit-stop). */
   hitStop: {
     threatBlocked: 0.05,

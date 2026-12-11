@@ -84,7 +84,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 
 **Boss weak spot:** each boss launches message cards. Blocking a **misaligned** card cracks its armour, which deals a chunk of damage and gives double damage for 4 seconds. Blocking an aligned card is still a mistake.
 
-**Between waves:** a debrief question. A right answer gives +1 life, −15% takeover and double shots for the next wave. A **field guide** under the game collects every red flag you've met.
+**Between waves:** a debrief question. A right answer gives +1 life and −15% takeover. A **field guide** under the game collects every red flag you've met.
 
 ### Difficulty
 
