@@ -45,6 +45,8 @@ export function sessionReport(s: Session): string {
     '',
     scannerLine(s),
     '',
+    powerLine(s),
+    '',
   ].join('\n');
 }
 
@@ -57,4 +59,16 @@ function scannerLine(s: Session): string {
   const scanned = all.filter((x) => x.scanned);
   const unscanned = all.filter((x) => !x.scanned);
   return `Scanner: ${scans} scans. Scan-only cards: ${all.length} seen, ${pct(scanned.length / all.length)} scanned. Right calls when scanned ${pct(rate(scanned))}, when not ${pct(rate(unscanned))}.`;
+}
+
+/** Wave 5 metric: which power-ups were caught, and how many capsules were missed. */
+function powerLine(s: Session): string {
+  const caught: Record<string, number> = {};
+  let missed = 0;
+  for (const r of s.runs) {
+    for (const [k, n] of Object.entries(r.powerUps ?? {})) caught[k] = (caught[k] ?? 0) + n;
+    missed += r.capsulesMissed ?? 0;
+  }
+  const list = Object.entries(caught).map(([k, n]) => `${k} ${n}`);
+  return `Power-ups caught: ${list.length ? list.join(', ') : 'none'}. Capsules missed: ${missed}.`;
 }

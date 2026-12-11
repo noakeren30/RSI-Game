@@ -9,6 +9,7 @@ import { DIFFICULTIES, type DifficultyId } from './game/difficulty';
 import { autopilot } from './game/autopilot';
 import { FEEL } from './game/feel';
 import { insertScore, qualifies } from './game/highscores';
+import type { PowerKind } from './game/powerups';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
 import { SessionRecorder } from './playtest/recorder';
@@ -521,6 +522,9 @@ async function boot(): Promise<void> {
         },
         set: (lives, takeover) => {
           if (inRun()) game.debugSet(lives, takeover);
+        },
+        givePower: (kind) => {
+          if (inRun()) game.collect(kind as PowerKind);
         },
         copyReport: () => copyText(sessionReport(recorder.session)),
         copyJson,

@@ -1,6 +1,8 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { bossRadii } from '../game/boss/boss';
+import { POWERS, type PowerKind } from '../game/powerups';
 import type { World } from '../game/world';
+import { pixelArt } from './pixelart';
 import { FONT_PIXEL, hex, mix, PAL } from './palette';
 
 const pixel = (size: number, fill: number) => ({ fontFamily: FONT_PIXEL, fontSize: size, fill });
@@ -18,6 +20,9 @@ export class Hud {
   private readonly livesCount = new Text({ text: '', style: pixel(10, PAL.cyan) });
   private readonly meter = new Graphics();
   private readonly scanBar = new Graphics();
+  /** Active power-ups: icon + timer ring, top-right under the lives. */
+  private readonly powerRow = new Container();
+  private readonly powerIcons = new Map<string, { root: Container; ring: Graphics }>();
   private readonly scanLabel = new Text({ text: 'SCAN', style: pixel(8, 0x7dff6a) });
   private readonly meterLabel = new Text({ text: 'TAKEOVER', style: pixel(8, PAL.magenta) });
   private readonly bannerBig = new Text({ text: '', style: pixel(26, PAL.yellow) });
@@ -52,6 +57,7 @@ export class Hud {
       this.meter,
       this.scanLabel,
       this.scanBar,
+      this.powerRow,
       this.bossBar,
       this.bossName,
       this.bannerBig,
@@ -98,6 +104,39 @@ export class Hud {
 
     // Takeover meter, bottom-left: fills from cyan to red as NEUROTRON gains control.
     const mw = Math.min(120, W * 0.3);
+
+    // Power-up timers.
+    const active: [PowerKind, number][] = [];
+    if (w.powers.rapid > 0) active.push(['rapid', w.powers.rapid / POWERS.rapid.seconds]);
+    if (w.powers.power > 0) active.push(['power', w.powers.power / POWERS.power.seconds]);
+    if (w.powers.hitl > 0) active.push(['hitl', w.powers.hitl / POWERS.hitl.seconds]);
+    if (w.powers.bubble) active.push(['bubble', 1]);
+    for (const [k, v] of this.powerIcons) v.root.visible = active.some(([a]) => a === k);
+    active.forEach(([kind, frac], i) => {
+      let v = this.powerIcons.get(kind);
+      if (!v) {
+        const root = new Container();
+        const icon = new Sprite(pixelArt().icons[kind]);
+        icon.anchor.set(0.5);
+        icon.scale.set(2);
+        const ring = new Graphics();
+        root.addChild(ring, icon);
+        this.powerRow.addChild(root);
+        v = { root, ring };
+        this.powerIcons.set(kind, v);
+      }
+      v.root.position.set(W - 22 - i * 32, 52);
+      const c = POWERS[kind].colour;
+      const blink = frac < 0.25 && Math.floor(t * 8) % 2 === 0;
+      v.ring
+        .clear()
+        .circle(0, 0, 13)
+        .fill({ color: 0x0d0221, alpha: 0.85 })
+        .circle(0, 0, 13)
+        .stroke({ width: 1, color: c, alpha: 0.3 })
+        .arc(0, 0, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac)
+        .stroke({ width: 3, color: blink ? 0xffffff : c });
+    });
 
     // Scanner energy, just above it.
     const e = w.player.energy;

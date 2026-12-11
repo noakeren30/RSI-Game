@@ -26,6 +26,9 @@ export interface RunRecord {
   scans: number;
   /** Scan-only cards: was each one scanned, and was the call right? */
   tricky: { id: string; scanned: boolean; correct: boolean }[];
+  /** Power-ups caught, by kind, and capsules that fell uncaught. */
+  powerUps: Record<string, number>;
+  capsulesMissed: number;
   /** Arcade continues used (0 or 1). */
   continues: number;
   quizRight: number;
@@ -92,6 +95,8 @@ export class SessionRecorder {
     on('bossHit', (_, r) => r.hits++);
     on('playerHit', (e, r) => r.livesLost[e.cause]++);
     on('bossExploded', (_, r) => r.bossesBeaten++);
+    on('powerUp', (e, r) => (r.powerUps[e.kind] = (r.powerUps[e.kind] ?? 0) + 1));
+    on('capsuleMissed', (_, r) => r.capsulesMissed++);
     on('scanned', (e, r) => {
       r.scans++;
       this.scannedIds.add(e.msg.id);
@@ -126,6 +131,8 @@ export class SessionRecorder {
       livesLost: { drone: 0, boss: 0, blockedSafe: 0 },
       bossesBeaten: 0,
       continues: 0,
+      powerUps: {},
+      capsulesMissed: 0,
       scans: 0,
       tricky: [],
       quizRight: 0,

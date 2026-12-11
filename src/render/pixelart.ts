@@ -14,6 +14,8 @@ const PIXEL_COLOURS: Record<string, number> = {
   Q: 0x3d1f73,
   Y: PAL.yellow,
   K: 0x2a0a2e,
+  G: 0x7dff6a,
+  O: 0xff6c11,
   R: 0xff1f4f,
 };
 
@@ -76,6 +78,17 @@ const DRONE_SQUINT = [
   '.....M.....',
 ];
 
+// Power-up icons, 7x7. Colours: W white, Y yellow, M magenta, C cyan, G green, O orange.
+// prettier-ignore
+const ICONS: Record<string, string[]> = {
+  rapid: ['.Y...Y.', 'YYY.YYY', '.Y...Y.', '.Y...Y.', '.Y...Y.', '.Y...Y.', '.Y...Y.'],
+  power: ['..OOO..', '.OOWOO.', 'OOWWWOO', 'OWWWWWO', 'OOWWWOO', '.OOWOO.', '..OOO..'],
+  bubble: ['..CCC..', '.C...C.', 'C..W..C', 'C.WWW.C', 'C..W..C', '.C...C.', '..CCC..'],
+  hitl: ['GGGGGGG', '.G...G.', '..G.G..', '...G...', '..GWG..', '.GWWWG.', 'GGGGGGG'],
+  patch: ['..MMM..', '..MWM..', 'MMMWMMM', 'MWWWWWM', 'MMMWMMM', '..MWM..', '..MMM..'],
+  killswitch: ['...W...', '.W.W.W.', 'W..W..W', 'W..W..W', 'W.....W', '.W...W.', '..WWW..'],
+};
+
 function toTexture(rows: string[]): Texture {
   const h = rows.length;
   const w = Math.max(...rows.map((r) => r.length));
@@ -94,7 +107,12 @@ function toTexture(rows: string[]): Texture {
   return new Texture({ source: new CanvasSource({ resource: canvas, scaleMode: 'nearest' }) });
 }
 
-let cache: { ship: Texture; saucer: Texture; drone: [Texture, Texture] } | null = null;
+let cache: {
+  ship: Texture;
+  saucer: Texture;
+  drone: [Texture, Texture];
+  icons: Record<string, Texture>;
+} | null = null;
 
 /** Builds the textures once, on first use (needs a DOM). */
 export function pixelArt() {
@@ -102,6 +120,7 @@ export function pixelArt() {
     ship: toTexture(SHIP),
     saucer: toTexture(SAUCER),
     drone: [toTexture(DRONE_OPEN), toTexture(DRONE_SQUINT)],
+    icons: Object.fromEntries(Object.entries(ICONS).map(([k, rows]) => [k, toTexture(rows)])),
   };
   return cache;
 }

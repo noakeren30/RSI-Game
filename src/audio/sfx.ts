@@ -62,6 +62,23 @@ export class Sfx {
     this.a.tone(this.a.sfx, 200, 1.4, 'sawtooth', 0.1, this.now(), -170);
     this.notes([523, 659, 784, 1047, 1319], 0.11, 'triangle', 0.08);
   };
+  /** A different chiptune jingle for each power-up. */
+  powerUp = (kind: string) => {
+    const tunes: Record<string, [number[], OscillatorType]> = {
+      rapid: [[784, 988, 1175, 1568], 'square'],
+      power: [[262, 392, 523, 784], 'sawtooth'],
+      bubble: [[1047, 1319, 1047, 1568], 'triangle'],
+      hitl: [[1568, 1175, 988, 784], 'sine'],
+      patch: [[523, 659, 784, 1047, 1319], 'square'],
+      killswitch: [[1568, 1047, 784, 523, 262], 'square'],
+    };
+    const [notes, wave] = tunes[kind] ?? tunes.rapid;
+    this.notes(notes, 0.06, wave, 0.07);
+  };
+  bubblePop = () => {
+    this.a.hiss(this.a.sfx, 0.3, 0.2, 5000, this.now());
+    this.notes([1319, 880], 0.07, 'triangle', 0.08);
+  };
   coin = () => this.notes([988, 1319], 0.06, 'square', 0.07);
 
   bind(events: Emitter<GameEvents>): void {
@@ -84,5 +101,8 @@ export class Sfx {
     });
     on('bossCracked', this.expose);
     on('bossDefeated', this.bossDie);
+    on('powerUp', (e) => this.powerUp(e.kind));
+    on('bubblePopped', this.bubblePop);
+    on('killSwitch', this.bossDie);
   }
 }

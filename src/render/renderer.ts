@@ -2,10 +2,11 @@ import { Application, CanvasTextMetrics, Container, Graphics, Sprite, TextStyle 
 import type { GameEvents } from '../game/game';
 import type { Emitter } from '../core/events';
 import { bossRadii } from '../game/boss/boss';
-import type { Boss, Bullet, Drone, EnemyShot, MessageShip, World } from '../game/world';
+import type { Boss, Bullet, Capsule, Drone, EnemyShot, MessageShip, World } from '../game/world';
 import { Background } from './background';
 import { Effects } from './effects';
 import { FEEL } from '../game/feel';
+import { POWERS } from '../game/powerups';
 import { Hud } from './hud';
 import { pixelArt } from './pixelart';
 import { ScreenFx } from './screenfx';
@@ -60,6 +61,9 @@ export class Renderer {
   private readonly glowBack = new Container();
   private readonly glowFront = new Container();
   private readonly beam = new Graphics();
+  private readonly capsuleViews = new Map<Capsule, Container>();
+  private readonly shield = new Graphics();
+  private readonly hitlTint = new Graphics();
   /** Thought bubbles on scanned cards, and when each appeared (for the glitch-in). */
   private readonly bubbles = new WeakMap<Container, { view: Container; born: number }>();
   private screenFx!: ScreenFx;
@@ -95,9 +99,22 @@ export class Renderer {
     // unbloomed, so their text stays crisp and readable.
     this.glowBack.addChild(L.drones, L.boss);
     this.beam.blendMode = 'add';
-    this.glowFront.addChild(this.beam, L.shots, L.bullets, L.player, this.effects.particles);
+    this.glowFront.addChild(
+      this.beam,
+      L.shots,
+      L.bullets,
+      L.player,
+      this.shield,
+      this.effects.particles,
+    );
     this.scene.addChild(this.glowBack, L.cards, this.glowFront);
-    this.app.stage.addChild(this.bg.root, this.scene, this.effects.floaters, this.hud.root);
+    this.app.stage.addChild(
+      this.bg.root,
+      this.hitlTint,
+      this.scene,
+      this.effects.floaters,
+      this.hud.root,
+    );
     this.screenFx = new ScreenFx(this.app, [this.glowBack, this.glowFront]);
   }
 
@@ -136,6 +153,21 @@ export class Renderer {
     events.on('playerHit', (e) => {
       fx.burst(e.x, e.y, 0xff1f1f, 24);
       fx.shake(10);
+    });
+    events.on('powerUp', (e) => {
+      const info = POWERS[e.kind];
+      fx.burst(e.x, e.y, info.colour, 24, 200);
+      fx.float(e.x, e.y - 20, info.name, info.colour);
+    });
+    events.on('bubblePopped', (e) => {
+      fx.burst(e.x, e.y, POWERS.bubble.colour, 30, 240);
+      fx.float(e.x, e.y - 30, 'BUBBLE BLOCKED IT!', POWERS.bubble.colour);
+    });
+    events.on('killSwitch', (e) => {
+      const [W, H] = this.size;
+      fx.shake(10, 0.4);
+      fx.float(W / 2, H * 0.45, `KILL SWITCH! ${e.count} DRONES DOWN`, PAL.white);
+      this.screenFx.shockwave(W / 2, H * 0.6);
     });
     events.on('extraLife', () => {
       const [W, H] = this.size;
@@ -262,8 +294,40 @@ export class Renderer {
         g.blendMode = 'add';
         return g;
       },
-      (u, g) => g.position.set(u.x, u.y),
+      (u, g) => {
+        g.position.set(u.x, u.y);
+        // Power Shot: one bigger, hotter bullet.
+        g.scale.set(u.big ? 1.9 : 1);
+        g.tint = u.big ? 0xffa060 : 0xffffff;
+      },
       (g) => g.destroy(),
+    );
+
+    sync(
+      world.capsules,
+      this.capsuleViews,
+      L.shots,
+      (c) => {
+        const root = new Container();
+        const colour = POWERS[c.kind].colour;
+        const ring = new Graphics()
+          .circle(0, 0, 18)
+          .fill({ color: colour, alpha: 0.18 })
+          .roundRect(-14, -14, 28, 28, 7)
+          .fill({ color: 0x0d0221, alpha: 0.9 })
+          .roundRect(-14, -14, 28, 28, 7)
+          .stroke({ width: 2, color: colour });
+        const icon = new Sprite(pixelArt().icons[c.kind]);
+        icon.anchor.set(0.5);
+        icon.scale.set(3);
+        root.addChild(ring, icon);
+        return root;
+      },
+      (c, v) => {
+        v.position.set(c.x, c.y);
+        v.scale.set(1 + Math.sin(t * 8) * 0.08);
+      },
+      (v) => v.destroy({ children: true }),
     );
 
     const p = world.player;
@@ -273,6 +337,22 @@ export class Renderer {
     this.player.root.rotation = (p.vx / 430) * 0.22;
     this.player.root.visible = !(p.invulnerable > 0 && Math.floor(t * 12) % 2);
     this.player.flame.scale.y = 0.7 + Math.random() * 0.6;
+    // Firewall Bubble around the ship.
+    this.shield.clear();
+    if (world.powers.bubble) {
+      const r = 30 + Math.sin(t * 6) * 2;
+      this.shield
+        .circle(p.x, p.y, r)
+        .fill({ color: POWERS.bubble.colour, alpha: 0.1 })
+        .circle(p.x, p.y, r)
+        .stroke({ width: 2, color: POWERS.bubble.colour, alpha: 0.8 });
+    }
+    // Human-in-the-Loop: a cool green wash while time runs slow.
+    this.hitlTint.clear();
+    if (world.powers.hitl > 0) {
+      const fade = Math.min(1, world.powers.hitl);
+      this.hitlTint.rect(0, 0, world.W, world.H).fill({ color: 0x0d4a2a, alpha: 0.28 * fade });
+    }
 
     this.hud.update(world, this.hiScore, t);
   }
@@ -332,6 +412,10 @@ export class Renderer {
       map.clear();
     }
     this.cardViews.clear();
+    for (const v of this.capsuleViews.values()) v.destroy({ children: true });
+    this.capsuleViews.clear();
+    this.shield.clear();
+    this.hitlTint.clear();
     if (this.bossView) this.bossView.view.root.destroy({ children: true, context: true });
     this.bossView = null;
     this.effects.clear();

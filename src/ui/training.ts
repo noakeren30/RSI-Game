@@ -124,6 +124,21 @@ export function bindCommander(
         9000,
       );
   });
+  const tips: Record<string, string> = {
+    rapid: 'RAPID FIRE! Twice the shots for 8 seconds. Still read before you shoot!',
+    power: 'POWER SHOT! Big shots smash straight through drones.',
+    bubble: 'FIREWALL BUBBLE! It blocks the next hit, like a firewall blocks an attack.',
+    hitl: 'HUMAN IN THE LOOP! Time slows so you can read. Real AI systems keep a human checking before big actions.',
+    patch: 'PATCH KIT! Patching bugs keeps systems alive. +1 life!',
+    killswitch: 'KILL SWITCH! Every drone shut down. Real AI needs an off switch that works, too!',
+  };
+  let seenPowers = new Set<string>();
+  events.on('powerUp', (e) => {
+    const w = world();
+    if (!w || w.training || seenPowers.has(e.kind)) return;
+    seenPowers.add(e.kind);
+    comms.say(tips[e.kind], 6000);
+  });
   let firstScan = true;
   events.on('scanned', () => {
     const w = world();
@@ -132,7 +147,10 @@ export function bindCommander(
     comms.say('Got its thoughts! The thought bubble shows what it really plans.', 5000);
   });
   return {
-    newRun: () => (firstScan = true),
+    newRun: () => {
+      firstScan = true;
+      seenPowers = new Set();
+    },
     afterLesson: () => {
       if (training()) comms.say("No harm done. That's what simulations are for!", 4000);
     },
