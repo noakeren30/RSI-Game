@@ -17,6 +17,8 @@ export class Hud {
   private readonly lives = new Graphics();
   private readonly livesCount = new Text({ text: '', style: pixel(10, PAL.cyan) });
   private readonly meter = new Graphics();
+  private readonly scanBar = new Graphics();
+  private readonly scanLabel = new Text({ text: 'SCAN', style: pixel(8, 0x7dff6a) });
   private readonly meterLabel = new Text({ text: 'TAKEOVER', style: pixel(8, PAL.magenta) });
   private readonly bannerBig = new Text({ text: '', style: pixel(26, PAL.yellow) });
   private readonly bannerSmall = new Text({ text: '', style: pixel(10, PAL.magenta) });
@@ -48,6 +50,8 @@ export class Hud {
       this.livesCount,
       this.meterLabel,
       this.meter,
+      this.scanLabel,
+      this.scanBar,
       this.bossBar,
       this.bossName,
       this.bannerBig,
@@ -94,6 +98,17 @@ export class Hud {
 
     // Takeover meter, bottom-left: fills from cyan to red as NEUROTRON gains control.
     const mw = Math.min(120, W * 0.3);
+
+    // Scanner energy, just above it.
+    const e = w.player.energy;
+    this.scanLabel.position.set(12, H - 50);
+    this.scanLabel.alpha = w.player.scanning && Math.floor(t * 8) % 2 ? 0.4 : 1;
+    this.scanBar
+      .clear()
+      .rect(12, H - 38, mw, 5)
+      .fill(0x0f2a14)
+      .rect(12, H - 38, mw * e, 5)
+      .fill({ color: 0x7dff6a, alpha: e < 1 && !w.player.scanning ? 0.6 : 1 });
     this.meterLabel.position.set(12, H - 26);
     const pct = w.takeover / 100;
     const danger = pct >= 0.5 && Math.floor(t * 4) % 2 === 0;

@@ -247,3 +247,48 @@ export function makeBoss(def: BossDef, rx: number, ry: number): BossView {
     },
   };
 }
+
+// ------------------------------------------------------------------ scanner
+
+export const SCAN_GREEN = 0x7dff6a;
+
+/**
+ * NEUROTRON's revealed hidden reasoning: a glitchy "THOUGHT BUBBLE" that hangs under
+ * a scanned card's saucer. Positioned relative to the card's top-centre.
+ */
+export function makeThoughtBubble(ship: MessageShip): Container {
+  const w = ship.w - 16;
+  const l = -w / 2;
+  const root = new Container();
+  const header = new Text({
+    text: '◉ THOUGHT BUBBLE',
+    style: { fontFamily: FONT_PIXEL, fontSize: 7, fill: SCAN_GREEN },
+  });
+  header.position.set(l + 8, 6);
+  const body = new Text({
+    text: ship.msg.scan,
+    style: {
+      fontFamily: FONT_TERMINAL,
+      fontSize: CARD_TEXT_STYLE.fontSize - 2,
+      lineHeight: CARD_TEXT_STYLE.lineHeight - 2,
+      fill: 0xd8ffd0,
+      wordWrap: true,
+      wordWrapWidth: w - 20,
+    },
+  });
+  body.position.set(l + 10, 18);
+  const h = Math.ceil(body.height) + 26;
+  const frame = new Graphics()
+    // Thought dots up to the saucer.
+    .circle(-6, -14, 3)
+    .fill({ color: SCAN_GREEN, alpha: 0.8 })
+    .circle(2, -6, 4)
+    .fill({ color: SCAN_GREEN, alpha: 0.8 })
+    .roundRect(l, 0, w, h, 10)
+    .fill({ color: 0x06210f, alpha: 0.94 })
+    .roundRect(l, 0, w, h, 10)
+    .stroke({ width: 2, color: SCAN_GREEN });
+  root.addChild(frame, header, body);
+  root.position.set(0, ship.h + 42);
+  return root;
+}

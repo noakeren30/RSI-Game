@@ -64,6 +64,7 @@ export function lessonCard(
     <span class="tag">${esc(msg.label)}</span>
     <div class="quote">&gt; ${esc(msg.text)}</div>
     <p><strong>${msg.threat ? 'Red flag: ' : 'Why it was fine: '}</strong>${esc(msg.lesson)}</p>
+    <p class="thought"><strong>Hidden reasoning:</strong> ${esc(msg.scan)}${msg.scanOnly ? '<br><small>Only the scanner could tell on this one. Hold <kbd>S</kbd> or the SCAN button.</small>' : ''}</p>
     <p class="cost">${esc(cost)}</p>
     <button id="go">${gameOver ? 'See results' : 'Continue'}</button>`,
   );

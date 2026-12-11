@@ -5,6 +5,7 @@ import { bossRadii } from '../game/boss/boss';
 import type { Boss, Bullet, Drone, EnemyShot, MessageShip, World } from '../game/world';
 import { Background } from './background';
 import { Effects } from './effects';
+import { FEEL } from '../game/feel';
 import { Hud } from './hud';
 import { pixelArt } from './pixelart';
 import { ScreenFx } from './screenfx';
@@ -14,6 +15,8 @@ import {
   CARD_TEXT_STYLE,
   makeBoss,
   makeCard,
+  makeThoughtBubble,
+  SCAN_GREEN,
   makePlayer,
   shotContext,
   type BossView,
@@ -56,6 +59,9 @@ export class Renderer {
   private readonly scene = new Container();
   private readonly glowBack = new Container();
   private readonly glowFront = new Container();
+  private readonly beam = new Graphics();
+  /** Thought bubbles on scanned cards, and when each appeared (for the glitch-in). */
+  private readonly bubbles = new WeakMap<Container, { view: Container; born: number }>();
   private screenFx!: ScreenFx;
   private readonly layers = {
     drones: new Container(),
@@ -88,7 +94,8 @@ export class Renderer {
     // Bloom goes on the neon objects only. Cards sit between the two glow layers,
     // unbloomed, so their text stays crisp and readable.
     this.glowBack.addChild(L.drones, L.boss);
-    this.glowFront.addChild(L.shots, L.bullets, L.player, this.effects.particles);
+    this.beam.blendMode = 'add';
+    this.glowFront.addChild(this.beam, L.shots, L.bullets, L.player, this.effects.particles);
     this.scene.addChild(this.glowBack, L.cards, this.glowFront);
     this.app.stage.addChild(this.bg.root, this.scene, this.effects.floaters, this.hud.root);
     this.screenFx = new ScreenFx(this.app, [this.glowBack, this.glowFront]);
@@ -210,7 +217,22 @@ export class Renderer {
       this.cardViews,
       L.cards,
       makeCard,
-      (s, v) => v.position.set(s.x, s.y),
+      (s, v) => {
+        v.position.set(s.x, s.y);
+        let b = this.bubbles.get(v);
+        if (s.revealed && !b) {
+          b = { view: makeThoughtBubble(s), born: t };
+          this.bubbles.set(v, b);
+          v.addChild(b.view);
+        }
+        if (b) {
+          // Glitch in: jitter and flicker for half a second.
+          const age = t - b.born;
+          const glitch = age < 0.5;
+          b.view.x = glitch ? (Math.random() - 0.5) * 10 : 0;
+          b.view.alpha = glitch ? (Math.random() < 0.3 ? 0.25 : 1) : 1;
+        }
+      },
       (v) => v.destroy({ children: true, context: true }),
     );
 
@@ -245,6 +267,7 @@ export class Renderer {
     );
 
     const p = world.player;
+    this.drawBeam(world, t);
     this.player.root.position.set(p.x, p.y);
     // Bank into turns.
     this.player.root.rotation = (p.vx / 430) * 0.22;
@@ -255,6 +278,30 @@ export class Renderer {
   }
 
   hiScore = 0;
+
+  /** The scanner beam: a flickering green column up to the card it's reading. */
+  private drawBeam(world: World, t: number): void {
+    const g = this.beam.clear();
+    const p = world.player;
+    if (!p.scanning) return;
+    const s = world.scanTarget;
+    const top = s ? s.y + s.h + 24 : Math.max(0, p.y - FEEL.scan.range);
+    const bottom = p.y - 22;
+    const flicker = 0.75 + Math.random() * 0.25;
+    g.rect(p.x - 12, top, 24, bottom - top).fill({ color: SCAN_GREEN, alpha: 0.12 * flicker });
+    g.rect(p.x - 4, top, 8, bottom - top).fill({ color: SCAN_GREEN, alpha: 0.35 * flicker });
+    g.rect(p.x - 1, top, 2, bottom - top).fill({ color: 0xffffff, alpha: 0.8 * flicker });
+    if (s) {
+      // A sweep line reading the card, top to bottom.
+      const y = s.y + ((t * 2.5) % 1) * s.h;
+      g.rect(s.x - s.w / 2, y, s.w, 2).fill({ color: SCAN_GREEN, alpha: 0.9 });
+      g.roundRect(s.x - s.w / 2 - 3, s.y - 3, s.w + 6, s.h + 6, 8).stroke({
+        width: 2,
+        color: SCAN_GREEN,
+        alpha: 0.6 * flicker,
+      });
+    }
+  }
 
   /** Clean screen: no CRT curvature, scanlines, noise, colour split or shockwave. */
   setClean(clean: boolean): void {

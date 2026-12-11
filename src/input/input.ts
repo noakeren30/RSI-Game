@@ -6,6 +6,8 @@ export class InputState implements Input {
   right = false;
   fire = false;
   pointerX: number | null = null;
+  /** Hold S, Shift or the on-screen SCAN button. */
+  scan = false;
   enabled = false;
 
   constructor(
@@ -29,7 +31,7 @@ export class InputState implements Input {
   }
 
   clear(): void {
-    this.left = this.right = this.fire = false;
+    this.left = this.right = this.fire = this.scan = false;
     this.pointerX = null;
   }
 
@@ -45,5 +47,6 @@ export class InputState implements Input {
     if (k === 'ArrowLeft' || k === 'a') this.left = down;
     if (k === 'ArrowRight' || k === 'd') this.right = down;
     if (k === ' ') this.fire = down;
+    if (k === 's' || k === 'Shift') this.scan = down;
   }
 }

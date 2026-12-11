@@ -73,5 +73,18 @@ export function autopilot(w: World): Input {
   const safeDue =
     w.ships.length < 2 && w.queue.length > 0 && !w.queue[0].threat && w.spawnTimer < 1.1;
   input.fire = hasTarget && !safeInColumn(p.x) && !safeDue;
+  // Show off the scanner: read scan-only cards before acting on them.
+  const unread = w.ships.find(
+    (s) =>
+      s.msg.scanOnly &&
+      !s.revealed &&
+      above(s) &&
+      inColumn(p.x, s) &&
+      p.y - (s.y + s.h) < FEEL.scan.range,
+  );
+  if (unread && (p.scanning || p.energy > 0.4)) {
+    input.scan = true;
+    input.fire = false;
+  }
   return input;
 }

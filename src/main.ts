@@ -62,6 +62,19 @@ async function boot(): Promise<void> {
   let diffId: DifficultyId = save.difficulty;
   let state: AppState = 'loading';
   const pauseBtn = $('pause');
+  const scanBtn = $('scan');
+  // Hold-to-scan button for touch and mouse.
+  const scanHold = (on: boolean) => (e: PointerEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (on) scanBtn.setPointerCapture(e.pointerId);
+    input.scan = on && state === 'play';
+    scanBtn.classList.toggle('on', input.scan);
+  };
+  scanBtn.addEventListener('pointerdown', scanHold(true));
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+    scanBtn.addEventListener(type, scanHold(false));
+  scanBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   pauseBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     pause();
@@ -108,6 +121,8 @@ async function boot(): Promise<void> {
     input.enabled = s === 'play';
     if (s !== 'play') comms.hide();
     pauseBtn.hidden = s !== 'play';
+    scanBtn.hidden = s !== 'play';
+    if (s !== 'play') scanBtn.classList.remove('on');
     idleSince = performance.now();
     if (s !== 'play') input.clear();
   };
@@ -134,6 +149,7 @@ async function boot(): Promise<void> {
     if (!save.trainingDone) return startTraining();
     renderer.reset();
     game.newRun(DIFFICULTIES[diffId]);
+    commander.newRun();
     recorder.startRun(diffId);
     renderer.hiScore = save.best[diffId];
     overlay.hide();
@@ -176,6 +192,7 @@ async function boot(): Promise<void> {
       () => {
         renderer.reset();
         game.newTraining(DIFFICULTIES.cadet, TRAINING_CARDS);
+        commander.newRun();
         recorder.startRun('training');
         renderer.hiScore = 0;
         overlay.hide();

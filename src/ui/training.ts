@@ -83,6 +83,7 @@ export function bindCommander(
   comms: Comms,
 ): {
   afterLesson: () => void;
+  newRun: () => void;
 } {
   const training = () => world()?.training;
   const fly = () =>
@@ -106,7 +107,32 @@ export function bindCommander(
   events.on('safeApproved', () => {
     if (training()) comms.say('See? Letting the good ones through scores points too!');
   });
+  // Scanner tips in the real game: once when it starts, and again at sector 4,
+  // where some cards can only be judged by scanning.
+  events.on('waveStart', (e) => {
+    const w = world();
+    if (!w || w.training) return;
+    const how = touch() ? 'hold the SCAN button' : 'hold S or SHIFT';
+    if (e.wave === 1)
+      comms.say(
+        `New gear, pilot: the reasoning scanner! ${how} to read NEUROTRON's hidden thoughts.`,
+        8000,
+      );
+    if (e.sector.id === 'strategist' && e.wave === 4)
+      comms.say(
+        `Level 4.0: it hides its plans behind nice words now. SCAN before you shoot! (${how})`,
+        9000,
+      );
+  });
+  let firstScan = true;
+  events.on('scanned', () => {
+    const w = world();
+    if (!firstScan || !w || w.training) return;
+    firstScan = false;
+    comms.say('Got its thoughts! The thought bubble shows what it really plans.', 5000);
+  });
   return {
+    newRun: () => (firstScan = true),
     afterLesson: () => {
       if (training()) comms.say("No harm done. That's what simulations are for!", 4000);
     },

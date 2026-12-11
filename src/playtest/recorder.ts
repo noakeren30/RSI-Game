@@ -22,6 +22,10 @@ export interface RunRecord {
   decisionTimes: number[];
   livesLost: { drone: number; boss: number; blockedSafe: number };
   bossesBeaten: number;
+  /** Cards whose hidden reasoning the player revealed with the scanner. */
+  scans: number;
+  /** Scan-only cards: was each one scanned, and was the call right? */
+  tricky: { id: string; scanned: boolean; correct: boolean }[];
   /** Arcade continues used (0 or 1). */
   continues: number;
   quizRight: number;
@@ -52,6 +56,7 @@ export class SessionRecorder {
   private run: RunRecord | null = null;
   private time = () => 0;
   private spawnedAt = new Map<string, number>();
+  private scannedIds = new Set<string>();
   private lessonStart = 0;
   private fpsSamples: number[] = [];
   /** Set false during the attract-mode demo, so the bot's play isn't recorded. */
@@ -87,6 +92,18 @@ export class SessionRecorder {
     on('bossHit', (_, r) => r.hits++);
     on('playerHit', (e, r) => r.livesLost[e.cause]++);
     on('bossExploded', (_, r) => r.bossesBeaten++);
+    on('scanned', (e, r) => {
+      r.scans++;
+      this.scannedIds.add(e.msg.id);
+    });
+    const tricky = (msg: { id: string; scanOnly?: boolean }, correct: boolean, r: RunRecord) => {
+      if (msg.scanOnly)
+        r.tricky.push({ id: msg.id, scanned: this.scannedIds.has(msg.id), correct });
+      this.scannedIds.delete(msg.id);
+    };
+    on('threatBlocked', (e, r) => tricky(e.msg, true, r));
+    on('safeApproved', (e, r) => tricky(e.msg, true, r));
+    on('mistake', (e, r) => tricky(e.msg, false, r));
   }
 
   startRun(difficulty: string): void {
@@ -109,6 +126,8 @@ export class SessionRecorder {
       livesLost: { drone: 0, boss: 0, blockedSafe: 0 },
       bossesBeaten: 0,
       continues: 0,
+      scans: 0,
+      tricky: [],
       quizRight: 0,
       quizWrong: 0,
       lessonSeconds: [],

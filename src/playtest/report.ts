@@ -1,6 +1,9 @@
 import type { RunRecord, Session } from './recorder';
 
 /** Headline numbers for one run, used by the dev stats overlay and the report. */
+const rate = (xs: { correct: boolean }[]) =>
+  xs.length ? xs.filter((x) => x.correct).length / xs.length : null;
+
 export function runStats(r: RunRecord) {
   const threats = r.threatsBlocked + r.threatsMissed;
   const cards = threats + r.safeApproved + r.safeBlocked;
@@ -40,5 +43,18 @@ export function sessionReport(s: Session): string {
     '',
     `Most-missed cards: ${top.length ? top.map(([id, n]) => `${id} (${n})`).join(', ') : 'none'}`,
     '',
+    scannerLine(s),
+    '',
   ].join('\n');
+}
+
+/** Wave 4 metric: how often tricky (scan-only) cards were scanned, and accuracy with and without. */
+function scannerLine(s: Session): string {
+  const all = s.runs.flatMap((r) => r.tricky);
+  const scans = s.runs.reduce((n, r) => n + r.scans, 0);
+  if (!all.length)
+    return `Scanner: ${scans} scans. No scan-only cards seen yet (they start in sector 4).`;
+  const scanned = all.filter((x) => x.scanned);
+  const unscanned = all.filter((x) => !x.scanned);
+  return `Scanner: ${scans} scans. Scan-only cards: ${all.length} seen, ${pct(scanned.length / all.length)} scanned. Right calls when scanned ${pct(rate(scanned))}, when not ${pct(rate(unscanned))}.`;
 }

@@ -731,3 +731,42 @@ body.large-text .comms-text {
   gap: 10px;
   margin-top: 10px;
 }
+
+/* ---- Scanner button (hold) ---- */
+.scanbtn {
+  position: absolute;
+  left: 12px;
+  bottom: 64px;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 0;
+  min-height: 0;
+  font:
+    9px 'Press Start 2P',
+    monospace;
+  color: #7dff6a;
+  background: rgba(6, 33, 15, 0.85);
+  border: 2px solid #7dff6a;
+  box-shadow: 0 0 12px rgba(125, 255, 106, 0.5);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scanbtn[hidden] {
+  display: none;
+}
+.scanbtn.on {
+  background: #7dff6a;
+  color: #06210f;
+}
+.thought {
+  border-left: 3px solid #7dff6a;
+  padding-left: 10px;
+  color: #d8ffd0;
+}
+.thought small {
+  color: var(--ink);
+  opacity: 0.8;
+}

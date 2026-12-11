@@ -45,6 +45,16 @@
           <p>Demo · press any key</p>
         </div>
         <button
+          class="scanbtn"
+          id="scan"
+          type="button"
+          aria-label="Scan: hold to read hidden reasoning"
+          title="Scan (hold S or Shift)"
+          hidden
+        >
+          SCAN
+        </button>
+        <button
           class="snd pausebtn"
           id="pause"
           type="button"
@@ -73,7 +83,8 @@
           <ul>
             <li>
               <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to fly, hold
-              <kbd>SPACE</kbd> to fire. <kbd>M</kbd> mutes, <kbd>P</kbd> or <kbd>Esc</kbd> pauses.
+              <kbd>SPACE</kbd> to fire. Hold <kbd>S</kbd> or <kbd>SHIFT</kbd> to scan a card's
+              hidden reasoning. <kbd>M</kbd> mutes, <kbd>P</kbd> or <kbd>Esc</kbd> pauses.
               <kbd>C</kbd> switches CRT effects off for a clean screen.
             </li>
             <li>On a phone or with a mouse: press and drag to fly. You fire while pressing.</li>
