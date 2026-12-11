@@ -30,6 +30,7 @@ export function titleScreen(
   onStart: () => void,
   onPick: (id: DifficultyId) => void,
   onSettings: () => void,
+  onTraining: () => void,
 ): void {
   ov.show(
     `<p class="kicker">The year is 199X…</p>
@@ -39,13 +40,14 @@ export function titleScreen(
     <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>P</kbd> pause · <kbd>M</kbd> mute · or drag</p>
     ${picker(diff)}
     <button id="go" class="start">Press start</button>
-    <button id="set" class="ghost small">Settings</button>
+    <div class="row2"><button id="train" class="ghost small">Training</button><button id="set" class="ghost small">Settings</button></div>
     <div id="scoresl">${table}</div>`,
     0,
   );
   bindPicker(ov, onPick);
   ov.on('#go', onStart);
   ov.on('#set', onSettings);
+  ov.on('#train', onTraining);
 }
 
 export function lessonCard(

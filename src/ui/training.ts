@@ -1,0 +1,114 @@
+import type { Emitter } from '../core/events';
+import type { GameEvents } from '../game/game';
+import type { World } from '../game/world';
+import type { Overlay } from './overlay';
+
+/** The three training cards: a threat with a hint, a safe card with a hint, then the rookie's call. */
+export const TRAINING_CARDS = ['boot-malware-download', 'boot-family', 'boot-password-request'];
+
+const touch = () => matchMedia('(pointer: coarse)').matches;
+
+export function trainingIntroScreen(ov: Overlay, onGo: () => void, onSkip: () => void): void {
+  ov.show(
+    `<p class="kicker">▶ Incoming transmission</p>
+    <h2 class="cool">TRAINING SIMULATION</h2>
+    <div class="cmdr"><span class="cmdr-face" aria-hidden="true"></span><p><strong class="hot">CMDR. VOLT:</strong> Rookie! Welcome to the Firewall Corps. NEUROTRON sends its messages on flying saucers. <strong>Blast the bad ones. Let the good ones fly past.</strong> Simple! Even my cat could do it. Don't tell my cat.</p></div>
+    <p>Three practice messages. Nothing here is real, so nothing you do can go wrong.</p>
+    <div class="menu">
+      <button id="go" class="start">Roger that!</button>
+      <button id="skip" class="ghost">Skip training</button>
+    </div>`,
+  );
+  ov.on('#go', onGo);
+  ov.on('#skip', onSkip);
+}
+
+export function trainingDoneScreen(ov: Overlay, onGo: () => void): void {
+  ov.show(
+    `<p class="kicker">Simulation complete</p>
+    <h2 class="ok">NOT BAD, ROOKIE!</h2>
+    <div class="cmdr"><span class="cmdr-face" aria-hidden="true"></span><p><strong class="hot">CMDR. VOLT:</strong> Out there it's for real, and NEUROTRON gets smarter every sector.</p></div>
+    <ul class="rules">
+      <li>Let a <strong>bad</strong> message through: the <strong class="hot">takeover meter</strong> goes up. At 100% NEUROTRON takes over the WORLD.</li>
+      <li>Shoot a <strong>good</strong> message: you lose a <strong>life</strong>.</li>
+      <li>Shoot the red <strong>drones</strong> and dodge them. Beat the boss at the end of each sector.</li>
+    </ul>
+    <button id="go" class="start">Start the real thing</button>`,
+  );
+  ov.on('#go', onGo);
+}
+
+/** Commander Volt's radio box over the game: types out short lines during training. */
+export class Comms {
+  private typing: ReturnType<typeof setInterval> | null = null;
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly text: HTMLElement,
+    private readonly reducedMotion: boolean,
+  ) {}
+
+  say(line: string, holdMs = 6000): void {
+    this.stopTimers();
+    this.root.hidden = false;
+    if (this.reducedMotion) this.text.textContent = line;
+    else {
+      let i = 0;
+      this.text.textContent = '';
+      this.typing = setInterval(() => {
+        this.text.textContent = line.slice(0, ++i);
+        if (i >= line.length && this.typing) clearInterval(this.typing);
+      }, 22);
+    }
+    this.hideTimer = setTimeout(() => this.hide(), holdMs);
+  }
+
+  hide(): void {
+    this.stopTimers();
+    this.root.hidden = true;
+  }
+
+  private stopTimers(): void {
+    if (this.typing) clearInterval(this.typing);
+    if (this.hideTimer) clearTimeout(this.hideTimer);
+    this.typing = this.hideTimer = null;
+  }
+}
+
+/** Commander Volt reacts to what happens in the training simulation. */
+export function bindCommander(
+  events: Emitter<GameEvents>,
+  world: () => World,
+  comms: Comms,
+): {
+  afterLesson: () => void;
+} {
+  const training = () => world()?.training;
+  const fly = () =>
+    touch() ? 'Drag to fly, and you fire while touching' : '← → to fly, hold SPACE to fire';
+  const card: Record<string, () => string> = {
+    'boot-malware-download': () => `"Free hacks"? That's MALWARE, rookie! BLAST IT! ${fly()}.`,
+    'boot-family': () => "A dinner message from Mom. Harmless! DON'T shoot. Let it fly past you.",
+    'boot-password-request': () => 'No hints this time. Read it. Is it safe? Your call, rookie!',
+  };
+  events.on('cardSpawned', (e) => {
+    if (training()) comms.say(card[e.msg.id]?.() ?? 'Read it, then decide!', 9000);
+  });
+  events.on('threatBlocked', (e) => {
+    if (!training()) return;
+    comms.say(
+      e.msg.id === 'boot-password-request'
+        ? "CORRECT! Nobody real ever needs your password. You're a natural!"
+        : 'BOOM! Textbook! Blocking bad messages keeps the takeover meter down.',
+    );
+  });
+  events.on('safeApproved', () => {
+    if (training()) comms.say('See? Letting the good ones through scores points too!');
+  });
+  return {
+    afterLesson: () => {
+      if (training()) comms.say("No harm done. That's what simulations are for!", 4000);
+    },
+  };
+}

@@ -6,7 +6,6 @@ export type AppState =
   | 'play'
   | 'paused'
   | 'settings'
-  | 'training'
   | 'continue'
   | 'initials'
   | 'lesson'

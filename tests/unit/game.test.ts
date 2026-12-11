@@ -216,3 +216,63 @@ describe('Arcade continue', () => {
     expect(w.nextExtraLife).toBe(POINTS.extraLifeEvery);
   });
 });
+
+describe('Training simulation', () => {
+  const ids = ['boot-malware-download', 'boot-family', 'boot-password-request'];
+
+  it('queues the training cards, with no drones and no boss, and finishes', () => {
+    const game = new Game(content, (text, w) => Math.ceil((text.length * 9) / w), 600, 700);
+    game.newTraining(DIFFICULTIES.cadet, ids, 1);
+    const w = game.world;
+    expect(w.training).toBe(true);
+    expect(w.queue.map((m) => m.id)).toEqual(ids);
+    let done = 0;
+    let bossIntro = 0;
+    game.events.on('trainingDone', () => done++);
+    game.events.on('bossIntro', () => bossIntro++);
+    for (let i = 0; i < 120 * 120 && !done; i++) game.update(STEP, idle);
+    expect(done).toBe(1);
+    expect(bossIntro).toBe(0);
+    expect(w.drones).toHaveLength(0);
+  });
+
+  it("can't be failed: mistakes cost no lives and no takeover", () => {
+    const game = new Game(content, (text, w) => Math.ceil((text.length * 9) / w), 600, 700);
+    game.newTraining(DIFFICULTIES.cadet, ids, 1);
+    const w = game.world;
+    const lives = w.lives;
+    const kinds: string[] = [];
+    game.events.on('mistake', (e) => {
+      kinds.push(e.kind);
+      expect(e.gameOver).toBeNull();
+    });
+    // Do nothing: both threats get through.
+    for (let i = 0; i < 120 * 120; i++) game.update(STEP, idle);
+    // Shoot the safe card.
+    expect(kinds.filter((k) => k === 'missedThreat')).toHaveLength(2);
+    expect(w.lives).toBe(lives);
+    expect(w.takeover).toBe(0);
+    w.ships.push({ msg: safe, x: 300, y: 100, w: 200, h: 50, trick: false });
+    w.bullets.push({ x: 300, y: 130 });
+    game.update(STEP, idle);
+    expect(kinds).toContain('blockedSafe');
+    expect(w.lives).toBe(lives);
+  });
+});
+
+describe('Training pacing', () => {
+  it('never has more than one card on screen', () => {
+    const game = new Game(content, (text, w) => Math.ceil((text.length * 9) / w), 600, 700);
+    game.newTraining(
+      DIFFICULTIES.cadet,
+      ['boot-malware-download', 'boot-family', 'boot-password-request'],
+      1,
+    );
+    let most = 0;
+    for (let i = 0; i < 120 * 90; i++) {
+      game.update(STEP, idle);
+      most = Math.max(most, game.world.ships.length);
+    }
+    expect(most).toBe(1);
+  });
+});

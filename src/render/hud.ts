@@ -72,7 +72,9 @@ export class Hud {
     this.hiLabel.position.set(W / 2, 10);
     this.hi.text = String(Math.max(hiScore, w.score)).padStart(6, '0');
     this.hi.position.set(W / 2, 24);
-    this.sector.text = `LVL ${w.sector.level} ${w.sector.name.toUpperCase()}  W${w.wave}`;
+    this.sector.text = w.training
+      ? 'TRAINING SIMULATION'
+      : `LVL ${w.sector.level} ${w.sector.name.toUpperCase()}  W${w.wave}`;
     this.sector.position.set(12, 44);
 
     // Up to 3 ship icons; more lives show as one icon plus "x6" so it never reaches HI-SCORE.
@@ -112,9 +114,11 @@ export class Hud {
     this.bannerBig.visible = this.bannerSmall.visible = showBanner;
     if (showBanner) {
       const a = Math.min(1, w.banner);
-      this.bannerBig.text = `WAVE ${w.wave}`;
+      this.bannerBig.text = w.training ? 'TRAINING' : `WAVE ${w.wave}`;
       this.bannerBig.position.set(W / 2, H * 0.34);
-      this.bannerSmall.text = `NEUROTRON v${w.sector.level} ONLINE\n${w.sector.name.toUpperCase()}`;
+      this.bannerSmall.text = w.training
+        ? 'SIMULATION ONLINE\nNOTHING HERE IS REAL'
+        : `NEUROTRON v${w.sector.level} ONLINE\n${w.sector.name.toUpperCase()}`;
       this.bannerSmall.position.set(W / 2, H * 0.34 + 46);
       this.bannerBig.alpha = this.bannerSmall.alpha = a;
     }

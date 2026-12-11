@@ -94,6 +94,8 @@ export interface World {
   /** Seconds left on the "WAVE n" banner. Nothing spawns while it shows. */
   banner: number;
   used: Set<string>;
+  /** The first-run TRAINING SIMULATION: slow cards, no drones, no boss, mistakes cost nothing. */
+  training: boolean;
   /** Used the one arcade continue this run. */
   continued: boolean;
   /** Score from before the continue; it still counts for the hi-score table. */
@@ -135,6 +137,7 @@ export function createWorld(
     banner: 0,
     used: new Set(),
     continued: false,
+    training: false,
     carriedScore: 0,
     quizDeck: rng.shuffle([...quiz]),
   };

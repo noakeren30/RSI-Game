@@ -17,6 +17,13 @@ import { Renderer } from './render/renderer';
 import { loadSave, writeSave } from './storage/save';
 import { copyText, DevPanel, devPanelEnabled } from './ui/devPanel';
 import { FieldGuide } from './ui/fieldGuide';
+import {
+  bindCommander,
+  Comms,
+  TRAINING_CARDS,
+  trainingDoneScreen,
+  trainingIntroScreen,
+} from './ui/training';
 import { initialsScreen, scoreTable } from './ui/highscores';
 import { pauseScreen, settingsScreen, type Settings } from './ui/settings';
 import { Overlay } from './ui/overlay';
@@ -99,6 +106,7 @@ async function boot(): Promise<void> {
   const setState = (s: AppState) => {
     state = s;
     input.enabled = s === 'play';
+    if (s !== 'play') comms.hide();
     pauseBtn.hidden = s !== 'play';
     idleSince = performance.now();
     if (s !== 'play') input.clear();
@@ -123,6 +131,7 @@ async function boot(): Promise<void> {
   const startRun = () => {
     audio.unlock();
     if (state === 'demo') stopDemo();
+    if (!save.trainingDone) return startTraining();
     renderer.reset();
     game.newRun(DIFFICULTIES[diffId]);
     recorder.startRun(diffId);
@@ -134,10 +143,58 @@ async function boot(): Promise<void> {
   const showTitle = () => {
     setState('title');
     music.play('title');
-    titleScreen(overlay, diffId, tableFor(diffId), startRun, pickDifficulty, () =>
-      openSettings(showTitle),
+    titleScreen(
+      overlay,
+      diffId,
+      tableFor(diffId),
+      startRun,
+      pickDifficulty,
+      () => openSettings(showTitle),
+      startTraining,
     );
   };
+
+  // ------------------------------------------------------------ training simulation
+
+  const comms = new Comms(
+    $('comms'),
+    $('comms-text'),
+    matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const commander = bindCommander(game.events, () => game.world, comms);
+  const startTraining = () => {
+    audio.unlock();
+    if (state === 'demo') stopDemo();
+    setState('briefing');
+    const finishTraining = () => {
+      save.trainingDone = true;
+      writeSave(save);
+      startRun();
+    };
+    trainingIntroScreen(
+      overlay,
+      () => {
+        renderer.reset();
+        game.newTraining(DIFFICULTIES.cadet, TRAINING_CARDS);
+        recorder.startRun('training');
+        renderer.hiScore = 0;
+        overlay.hide();
+        setState('play');
+      },
+      finishTraining,
+    );
+  };
+  game.events.on('trainingDone', () => {
+    setState('briefing');
+    recorder.progress(game.world.time, game.world.wave, game.world.score);
+    recorder.endRun('complete');
+    sfx.extraLife();
+    trainingDoneScreen(overlay, () => {
+      save.trainingDone = true;
+      writeSave(save);
+      startRun();
+    });
+  });
 
   // ------------------------------------------------------------ settings and pause
 
@@ -319,14 +376,18 @@ async function boot(): Promise<void> {
     setState('lesson');
     recorder.lessonShown();
     const w = game.world;
-    const cost =
-      e.kind === 'missedThreat'
+    const cost = w.training
+      ? "No harm done: it's only a simulation."
+      : e.kind === 'missedThreat'
         ? `Takeover +${w.diff.takeoverPerMiss}% (now ${w.takeover}%)`
         : `−1 life (${Math.max(0, w.lives)} left)`;
     lessonCard(overlay, e.msg, e.kind, cost, !!e.gameOver, () => {
       recorder.lessonClosed();
       if (e.gameOver) endGame(e.gameOver);
-      else resume();
+      else {
+        resume();
+        commander.afterLesson();
+      }
     });
   });
   game.events.on('bossIntro', (e) => {
@@ -425,7 +486,8 @@ async function boot(): Promise<void> {
   // ------------------------------------------------------------ dev / playtest panel
 
   const inRun = () =>
-    state !== 'title' && state !== 'loading' && state !== 'gameOver' && state !== 'demo';
+    !!game.world &&
+    !['title', 'loading', 'gameOver', 'demo', 'settings', 'initials'].includes(state);
   const devPanel = devPanelEnabled()
     ? new DevPanel({
         goToWave: (n) => {

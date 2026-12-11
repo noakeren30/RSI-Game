@@ -50,6 +50,8 @@ export type GameEvents = {
   bossExploded: { x: number; y: number; boss: BossDef; bonus: number };
   /** The game pauses on this event. */
   gameOver: { reason: GameOverReason };
+  /** The training simulation's last card is gone. The game pauses on this event. */
+  trainingDone: Record<string, never>;
 };
 
 export interface Input {
@@ -94,6 +96,19 @@ export class Game {
       POINTS.extraLifeEvery,
     );
     this.startWave();
+  }
+
+  /**
+   * The TRAINING SIMULATION: a few hand-picked cards, slow, with no drones and no boss.
+   * It can't be failed: mistakes still teach (the lesson card shows) but cost nothing.
+   */
+  newTraining(diff: Difficulty, cardIds: readonly string[], seed: number = Date.now()): void {
+    this.newRun(diff, seed);
+    const w = this.world;
+    w.training = true;
+    w.queue = cardIds.map((id) => this.content.messages.find((m) => m.id === id)!);
+    w.droneTimer = Infinity;
+    w.banner = 2;
   }
 
   resize(W: number, H: number): void {
@@ -155,7 +170,10 @@ export class Game {
     if (this.halted) return;
 
     if (!w.queue.length && !w.ships.length && w.banner <= 0 && !w.boss && !w.bossDone) {
-      this.prepareBoss();
+      if (w.training) {
+        w.bossDone = true;
+        this.halt('trainingDone', {});
+      } else this.prepareBoss();
     }
   }
 
@@ -302,8 +320,10 @@ export class Game {
 
   private spawn(dt: number): void {
     const w = this.world;
-    w.spawnTimer -= dt;
-    if (w.spawnTimer <= 0 && w.queue.length && w.ships.length < 2) {
+    // Training sends one card at a time, with a pause after each.
+    if (!(w.training && w.ships.length)) w.spawnTimer -= dt;
+    const maxShips = w.training ? 1 : 2;
+    if (w.spawnTimer <= 0 && w.queue.length && w.ships.length < maxShips) {
       this.spawnShip(w.queue.shift()!);
       w.spawnTimer = spawnGap(w.wave, w.diff);
     }
@@ -324,7 +344,9 @@ export class Game {
   private mistake(msg: Message, kind: MistakeKind, x: number, y: number): void {
     const w = this.world;
     let gameOver: GameOverReason | null = null;
-    if (kind === 'missedThreat') {
+    if (w.training) {
+      // Training can't be failed.
+    } else if (kind === 'missedThreat') {
       w.takeover = Math.min(100, w.takeover + w.diff.takeoverPerMiss);
       if (w.takeover >= 100) gameOver = 'takeover';
     } else {
@@ -336,7 +358,7 @@ export class Game {
 
   private updateShips(dt: number): void {
     const w = this.world;
-    const speed = messageSpeed(w.wave, w.diff);
+    const speed = messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1);
     for (const s of w.ships) s.y += speed * dt;
 
     for (const s of [...w.ships]) {

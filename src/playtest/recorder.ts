@@ -30,7 +30,7 @@ export interface RunRecord {
   lessonSeconds: number[];
   /** Message ids of the mistakes, in order. */
   mistakes: { id: string; kind: 'blockedSafe' | 'missedThreat' }[];
-  endedBy: GameOverReason | 'quit' | null;
+  endedBy: GameOverReason | 'quit' | 'complete' | null;
 }
 
 export interface Session {
@@ -144,7 +144,7 @@ export class SessionRecorder {
     if (this.run) this.run.lessonSeconds.push(round((performance.now() - this.lessonStart) / 1000));
   }
 
-  endRun(reason: GameOverReason | 'quit'): void {
+  endRun(reason: GameOverReason | 'quit' | 'complete'): void {
     if (this.run && !this.run.endedBy) this.run.endedBy = reason;
     this.run = null;
   }
