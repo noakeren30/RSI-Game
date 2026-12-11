@@ -8,6 +8,7 @@ const pixel = (size: number, fill: number) => ({ fontFamily: FONT_PIXEL, fontSiz
 /** Arcade heads-up display: 1UP, HI-SCORE, lives, sector, takeover meter, banners, boss bar. */
 export class Hud {
   readonly root = new Container();
+  private readonly backing = new Graphics();
   private readonly oneUpLabel = new Text({ text: '1UP', style: pixel(10, PAL.magenta) });
   private readonly score = new Text({ text: '0', style: pixel(12, PAL.ink) });
   private readonly hiLabel = new Text({ text: 'HI-SCORE', style: pixel(10, PAL.magenta) });
@@ -23,6 +24,7 @@ export class Hud {
   private readonly bossName = new Text({ text: '', style: pixel(8, PAL.ink) });
   private lastLives = -1;
   private lastW = -1;
+  private lastBackingW = -1;
 
   constructor() {
     this.hiLabel.anchor.set(0.5, 0);
@@ -36,6 +38,7 @@ export class Hud {
       t.style.align = 'center';
     }
     this.root.addChild(
+      this.backing,
       this.oneUpLabel,
       this.score,
       this.hiLabel,
@@ -55,6 +58,13 @@ export class Hud {
   update(w: World, hiScore: number, t: number): void {
     const W = w.W;
     const H = w.H;
+    // Dark fade behind the top HUD so text reads over cards and stars.
+    if (W !== this.lastBackingW) {
+      this.lastBackingW = W;
+      this.backing.clear();
+      for (let i = 0; i < 8; i++)
+        this.backing.rect(0, i * 8, W, 8).fill({ color: PAL.night, alpha: 0.6 * (1 - i / 8) });
+    }
     this.oneUpLabel.position.set(12, 10);
     this.oneUpLabel.alpha = Math.floor(t * 2) % 2 ? 1 : 0.35; // classic blinking 1UP
     this.score.text = String(w.score).padStart(6, '0');

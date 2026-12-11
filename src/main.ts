@@ -46,7 +46,8 @@ async function boot(): Promise<void> {
   await waitForFonts();
   const renderer = new Renderer();
   await renderer.init(host);
-  renderer.effects.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setClean(save.clean);
 
   const audio = new AudioEngine();
   audio.muted = save.muted;
@@ -203,10 +204,34 @@ async function boot(): Promise<void> {
     toggleMute();
     sndBtn.blur();
   });
+  const tvBtn = $('tv');
+  const drawTv = () => {
+    tvBtn.setAttribute('aria-pressed', String(!save.clean));
+    tvBtn.setAttribute(
+      'aria-label',
+      save.clean ? 'Turn CRT effects on' : 'Turn CRT effects off (clean screen)',
+    );
+    tvBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 2l4 4 4-4"/>${
+      save.clean ? '<path d="M4 20L20 5"/>' : '<path d="M7 11h10M7 14h10" opacity=".6"/>'
+    }</svg>`;
+  };
+  const toggleClean = () => {
+    save.clean = !save.clean;
+    renderer.setClean(save.clean);
+    writeSave(save);
+    drawTv();
+  };
+  tvBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleClean();
+    tvBtn.blur();
+  });
+  drawTv();
   addEventListener('pointerdown', () => audio.unlock());
   addEventListener('keydown', (e) => {
     audio.unlock();
     if ((e.key === 'm' || e.key === 'M') && !e.repeat) toggleMute();
+    if ((e.key === 'c' || e.key === 'C') && !e.repeat) toggleClean();
   });
   drawSnd();
 

@@ -15,6 +15,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "pixi-filters": "^6.1.5",
     "pixi.js": "^8.9.2",
     "zod": "^3.24.4"
   },

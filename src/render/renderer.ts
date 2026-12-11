@@ -6,6 +6,7 @@ import type { Boss, Bullet, Drone, EnemyShot, MessageShip, World } from '../game
 import { Background } from './background';
 import { Effects } from './effects';
 import { Hud } from './hud';
+import { ScreenFx } from './screenfx';
 import { hex, PAL } from './palette';
 import {
   bulletContext,
@@ -53,6 +54,9 @@ export class Renderer {
   private readonly bg = new Background();
   private readonly hud = new Hud();
   private readonly scene = new Container();
+  private readonly glowBack = new Container();
+  private readonly glowFront = new Container();
+  private screenFx!: ScreenFx;
   private readonly layers = {
     drones: new Container(),
     boss: new Container(),
@@ -80,17 +84,14 @@ export class Renderer {
     });
     host.prepend(this.app.canvas);
     const L = this.layers;
-    this.layers.player.addChild(this.player.root);
-    this.scene.addChild(
-      L.drones,
-      L.boss,
-      L.cards,
-      L.shots,
-      L.bullets,
-      L.player,
-      this.effects.particles,
-    );
+    L.player.addChild(this.player.root);
+    // Bloom goes on the neon objects only. Cards sit between the two glow layers,
+    // unbloomed, so their text stays crisp and readable.
+    this.glowBack.addChild(L.drones, L.boss);
+    this.glowFront.addChild(L.shots, L.bullets, L.player, this.effects.particles);
+    this.scene.addChild(this.glowBack, L.cards, this.glowFront);
     this.app.stage.addChild(this.bg.root, this.scene, this.effects.floaters, this.hud.root);
+    this.screenFx = new ScreenFx(this.app, [this.glowBack, this.glowFront]);
   }
 
   get size(): [number, number] {
@@ -145,6 +146,7 @@ export class Renderer {
     events.on('bossExploded', (e) => {
       fx.burst(e.x, e.y, hex(e.boss.colour), 70, 320);
       fx.burst(e.x, e.y, PAL.yellow, 40, 240);
+      this.screenFx.shockwave(e.x, e.y);
     });
   }
 
@@ -152,6 +154,7 @@ export class Renderer {
   render(world: World | null, dt: number, t: number, playing: boolean): void {
     this.bg.update(dt, playing ? 3 : 1);
     this.effects.update(dt);
+    this.screenFx.update(dt);
     this.scene.visible = this.hud.root.visible = !!world;
     if (!world) return;
 
@@ -247,6 +250,14 @@ export class Renderer {
   }
 
   hiScore = 0;
+
+  /** Clean screen: no CRT curvature, scanlines, noise, colour split or screen shake. */
+  setClean(clean: boolean): void {
+    this.screenFx.setClean(clean);
+    this.effects.reducedMotion = clean || this.prefersReducedMotion;
+  }
+
+  prefersReducedMotion = false;
 
   /** Removes every game object view, for a fresh run. */
   reset(): void {

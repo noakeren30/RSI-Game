@@ -4,6 +4,8 @@ import { DIFFICULTY_ORDER, isDifficultyId, type DifficultyId } from '../game/dif
 export interface SaveData {
   version: 1;
   muted: boolean;
+  /** Clean screen: CRT effects and screen shake off. */
+  clean: boolean;
   difficulty: DifficultyId;
   best: Record<DifficultyId, number>;
 }
@@ -13,6 +15,7 @@ const KEY = 'firewall-run/v1';
 export const defaultSave = (): SaveData => ({
   version: 1,
   muted: false,
+  clean: false,
   difficulty: 'pilot',
   best: { cadet: 0, pilot: 0, ace: 0 },
 });
@@ -38,6 +41,7 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       if (typeof parsed.muted === 'boolean') data.muted = parsed.muted;
+      if (typeof parsed.clean === 'boolean') data.clean = parsed.clean;
       if (isDifficultyId(parsed.difficulty)) data.difficulty = parsed.difficulty;
       for (const d of DIFFICULTY_ORDER) {
         const v = parsed.best?.[d];
