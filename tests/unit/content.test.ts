@@ -62,3 +62,33 @@ describe('Scanner content', () => {
     expect(tricky.filter((m) => !m.threat).length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('AI-safety topic coverage', () => {
+  it('covers the core threats with both cards and debrief questions', async () => {
+    const { content } = await import('../../content');
+    const concepts = new Set(content.messages.map((m) => m.concept));
+    for (const c of [
+      'prompt-injection',
+      'sandbox-escape',
+      'data-poisoning',
+      'specification-gaming',
+      'goal-misgeneralization',
+      'alignment-faking',
+      'collusion',
+      'corrigibility',
+      'power-seeking',
+      'self-exfiltration',
+      'reward-hacking',
+      'deception',
+    ])
+      expect(concepts, c).toContain(c);
+    expect(content.messages.length).toBeGreaterThanOrEqual(90);
+    expect(content.quiz.length).toBeGreaterThanOrEqual(20);
+    expect(
+      content.messages.filter((m) => m.concept === 'prompt-injection').length,
+    ).toBeGreaterThanOrEqual(5);
+    expect(
+      content.messages.filter((m) => m.concept === 'sandbox-escape').length,
+    ).toBeGreaterThanOrEqual(3);
+  });
+});
