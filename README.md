@@ -251,7 +251,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
-| M2: Arcade feel | 🚧 In progress | Waves 1–4. Waves 1–4 are built (Max neon; playtest kit and attract mode; high scores, pause, continue and training; the reasoning scanner); human fun tests are pending |
+| M2: Arcade feel | 🚧 In progress | Waves 1–4. Waves 1–5 are built (Max neon; playtest kit and attract mode; high scores, pause, continue and training; the reasoning scanner; power-ups). Human fun tests are pending |
 | M3: Learning layer | Planned | Waves 5–11 |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |

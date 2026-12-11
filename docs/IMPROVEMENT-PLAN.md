@@ -123,10 +123,12 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** scanning is used on at least 30% of tricky cards in testing, and accuracy on those cards rises.
 
 ### Wave 5: Power-ups
+**Status:** ✅ Built, with Power Shot (one bigger bullet) in place of Spread Shot, since the ship always fires a single bullet. Content also grew to 92 cards and 20 debrief questions. ⏳ Human test still to do: see [playtests/wave-05.md](playtests/wave-05.md).
+
 *Goal: arcade variety and moments of power.*
 - **Upgrades:** destroyed drones sometimes drop power-up capsules:
   - **Rapid Fire** (8 seconds).
-  - **Spread Shot** (8 seconds).
+  - ~~Spread Shot~~ **Power Shot** (8 seconds): one bigger bullet that smashes through drones. The ship always fires a single bullet.
   - **Firewall Bubble** (blocks one hit).
   - **Human-in-the-Loop** (slows time for 5 seconds, for reading).
   - **Patch Kit** (+1 life, rare).
