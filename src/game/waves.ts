@@ -89,6 +89,8 @@ export const POINTS = {
   safeApproved: 500,
   drone: 100,
   quizCorrect: 1500,
+  /** Wave 13: a wave of cards with no mistakes. */
+  perfectSector: 5000,
   bossBonus: (wave: number) => 5000 + 2500 * wave,
   /** An extra life every this many points. */
   extraLifeEvery: 25000,

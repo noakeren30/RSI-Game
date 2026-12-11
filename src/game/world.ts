@@ -142,6 +142,11 @@ export interface World {
   /** Enemy kinds met this run. */
   met: EnemyKind[];
   powers: Powers;
+  /** Wave 13: correct card calls in a row, the best this run, and mistakes this wave. */
+  combo: number;
+  bestCombo: number;
+  waveMistakes: number;
+  waveCards: number;
   /** Adaptive difficulty state. */
   adapt: AdaptState;
   /** Hangar upgrades for this run. */
@@ -208,6 +213,10 @@ export function createWorld(
     keyOrb: null,
     met: [],
     powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
+    combo: 0,
+    bestCombo: 0,
+    waveMistakes: 0,
+    waveCards: 0,
     adapt: newAdapt(false),
     loadout: { extraLives: 0, scanBoost: 1, hitlBonus: 0, startBubble: false },
     boss: null,

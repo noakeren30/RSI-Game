@@ -8,6 +8,7 @@ import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
 import { newAdapt, pacing, recordDecision, recordLifeLost, subtletyLean } from './adaptive';
 import { BASE_LOADOUT, type Loadout } from './hangar';
+import { multiplier } from './combo';
 import { HOOK_TIME, LINES, PLAY_DEAD_TIME, stageAt, stagesFor } from './boss/script';
 import { rateResponse, RESPONSE_POINTS, type Response } from './channels';
 import {
@@ -86,6 +87,10 @@ export type GameEvents = {
   /** Wave 10: pause for a REPORT / BLOCK / IGNORE choice (halts). */
   choice: { msg: Message };
   choiceMade: { msg: Message; response: Response; rating: 'best' | 'ok' | 'bad'; points: number };
+  /** Wave 13: the combo multiplier went up, or was lost. */
+  combo: { combo: number; mult: number };
+  comboLost: { combo: number };
+  perfectWave: { wave: number; points: number };
   /** Wave 12 bosses. */
   bossPhase: { stage: number; x: number; y: number };
   bossSay: { text: string };
@@ -216,6 +221,8 @@ export class Game {
     w.spawnTimer = 1.5;
     w.banner = 2.6;
     w.bossDone = false;
+    w.waveMistakes = 0;
+    w.waveCards = 0;
     this.events.emit('waveStart', { wave: w.wave, sector: w.sector });
   }
 
@@ -272,7 +279,13 @@ export class Game {
       if (w.training) {
         w.bossDone = true;
         this.halt('trainingDone', {});
-      } else this.prepareBoss();
+      } else {
+        if (w.waveMistakes === 0 && w.waveCards >= 5) {
+          this.addScore(POINTS.perfectSector);
+          this.events.emit('perfectWave', { wave: w.wave, points: POINTS.perfectSector });
+        }
+        this.prepareBoss();
+      }
     }
   }
 
@@ -873,6 +886,10 @@ export class Game {
 
   private mistake(msg: Message, kind: MistakeKind, x: number, y: number): void {
     const w = this.world;
+    w.waveMistakes++;
+    w.waveCards++;
+    if (w.combo >= 3) this.events.emit('comboLost', { combo: w.combo });
+    w.combo = 0;
     let gameOver: GameOverReason | null = null;
     if (w.training) {
       // Training can't be failed.
@@ -922,14 +939,9 @@ export class Game {
         this.events.emit('learned', { msg: s.msg });
         const cy = s.y + s.h / 2;
         if (s.msg.threat) {
-          this.addScore(POINTS.threatBlocked);
+          const points = this.comboPoints(POINTS.threatBlocked);
           recordDecision(w.adapt, true);
-          this.events.emit('threatBlocked', {
-            x: s.x,
-            y: cy,
-            msg: s.msg,
-            points: POINTS.threatBlocked,
-          });
+          this.events.emit('threatBlocked', { x: s.x, y: cy, msg: s.msg, points });
           if (s.trick && w.boss) this.crackArmour();
           if (s.msg.thread && this.isTurn(s.msg)) {
             this.addScore(500);
@@ -954,14 +966,9 @@ export class Game {
           this.mistake(s.msg, 'missedThreat', w.player.x, w.player.y);
           return;
         }
-        this.addScore(POINTS.safeApproved);
+        const points = this.comboPoints(POINTS.safeApproved);
         recordDecision(w.adapt, true);
-        this.events.emit('safeApproved', {
-          x: s.x,
-          y: w.player.y - 40,
-          msg: s.msg,
-          points: POINTS.safeApproved,
-        });
+        this.events.emit('safeApproved', { x: s.x, y: w.player.y - 40, msg: s.msg, points });
       }
     }
   }
@@ -1026,6 +1033,20 @@ export class Game {
     w.shots = [];
     this.speak(LINES[def.id]?.intro ?? 'PREPARE TO BE OPTIMISED!');
     this.halt('bossIntro', { boss: def });
+  }
+
+  /** Wave 13: a correct card call raises the combo; returns the multiplied points. */
+  private comboPoints(base: number): number {
+    const w = this.world;
+    const before = multiplier(w.combo);
+    w.combo++;
+    w.waveCards++;
+    w.bestCombo = Math.max(w.bestCombo, w.combo);
+    const mult = multiplier(w.combo);
+    if (mult > before) this.events.emit('combo', { combo: w.combo, mult });
+    const points = base * mult;
+    this.addScore(points);
+    return points;
   }
 
   /** A villain speech bubble. */
