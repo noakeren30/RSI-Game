@@ -1,5 +1,6 @@
 import { FEEL } from './feel';
 import type { Input } from './game';
+import { popupClose, wormSegments } from './malware';
 import type { MessageShip, World } from './world';
 
 /**
@@ -16,9 +17,14 @@ export function autopilot(w: World): Input {
 
   let targetX: number | null = null;
 
+  // 0. A pop-up ad blocks our shots: close it first.
+  const popup = w.popups[0];
+  const closeX = popup ? popupClose(popup).x : null;
+  if (closeX !== null && !safeInColumn(closeX)) targetX = closeX;
+
   // 1. The lowest threat card we can hit without a safe card in the way.
   const threats = w.ships.filter((s) => s.msg.threat && above(s)).sort((a, b) => b.y - a.y);
-  for (const t of threats) {
+  for (const t of targetX === null ? threats : []) {
     const edge = t.w / 2 - 16;
     const options = [t.x, t.x - edge, t.x + edge, t.x - edge / 2, t.x + edge / 2]
       .filter((x) => x > 24 && x < w.W - 24 && !safeInColumn(x))
@@ -41,11 +47,19 @@ export function autopilot(w: World): Input {
       .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
     if (drone) targetX = drone.x;
   }
+  const segs = w.worms.flatMap(wormSegments);
+  if (targetX === null) {
+    const seg = segs
+      .filter((s) => s.y > 0 && s.y < p.y - 60 && !safeInColumn(s.x))
+      .sort((a, b) => b.y - a.y)[0];
+    if (seg) targetX = seg.x;
+  }
 
   // Dodge anything about to hit us.
   const threatsToShip = [
     ...w.drones.map((d) => ({ x: d.x, y: d.y, r: d.r + 22 })),
     ...w.shots.map((s) => ({ x: s.x, y: s.y, r: 26 })),
+    ...segs.map((s) => ({ x: s.x, y: s.y, r: 32 })),
   ].filter((o) => o.y < p.y + 10 && o.y > p.y - 130 && Math.abs(o.x - p.x) < o.r);
   if (threatsToShip.length) {
     const o = threatsToShip.sort((a, b) => b.y - a.y)[0];
@@ -68,7 +82,9 @@ export function autopilot(w: World): Input {
   const hasTarget =
     w.ships.some((s) => s.msg.threat && above(s) && inColumn(p.x, s)) ||
     (!!w.boss && w.boss.dying <= 0 && !cardDue && Math.abs(w.boss.x - p.x) < 60) ||
-    w.drones.some((d) => d.y < p.y - 40 && Math.abs(d.x - p.x) < d.r + 6);
+    w.drones.some((d) => d.y < p.y - 40 && Math.abs(d.x - p.x) < d.r + 6) ||
+    (closeX !== null && Math.abs(closeX - p.x) < 10) ||
+    segs.some((s) => s.y > 0 && s.y < p.y - 40 && Math.abs(s.x - p.x) < 12);
   // Likewise when a safe card is about to enter: a missed bullet could fly into it.
   const safeDue =
     w.ships.length < 2 && w.queue.length > 0 && !w.queue[0].threat && w.spawnTimer < 1.1;

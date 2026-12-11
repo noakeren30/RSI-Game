@@ -7,6 +7,17 @@ import { circlesOverlap, pointInEllipse, pointInRect } from './collisions';
 import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
 import { BASE_LOADOUT, type Loadout } from './hangar';
+import {
+  hitWorm,
+  pickEnemy,
+  POPUP_ADS,
+  POPUP_LIFE,
+  popupClose,
+  WORM_LEN,
+  wormSegments,
+  type EnemyKind,
+  type Worm,
+} from './malware';
 import { HITL_SLOW, POWERS, rollDrop, type PowerKind } from './powerups';
 import {
   bossHealth,
@@ -40,6 +51,15 @@ export type GameEvents = {
   };
   learned: { msg: Message };
   dronePopped: { x: number; y: number; points: number };
+  /** First time an enemy kind shows up this run. */
+  enemyMet: { kind: EnemyKind };
+  /** A worm segment was shot; `split` when it broke in two. */
+  wormHit: { x: number; y: number; points: number; split: boolean };
+  /** A pop-up ad opened, or was closed (points 0 if it timed out). */
+  popupOpened: { x: number; y: number };
+  popupClosed: { x: number; y: number; points: number };
+  /** A pop-up window soaked up a bullet. */
+  popupBlocked: { x: number; y: number };
   /** A power-up capsule was caught. */
   powerUp: { kind: PowerKind; x: number; y: number };
   /** The Firewall Bubble absorbed a hit. */
@@ -192,6 +212,9 @@ export class Game {
     if (this.halted) return;
     this.updateDrones(edt);
     if (this.halted) return;
+    this.updateWorms(edt);
+    if (this.halted) return;
+    this.updatePopups(edt);
     this.updateShots(edt);
     if (this.halted) return;
     this.updateCapsules(dt);
@@ -226,6 +249,8 @@ export class Game {
     w.lives = Math.ceil(w.diff.startLives / 2);
     w.takeover = Math.min(w.takeover, 50);
     w.drones = [];
+    w.worms = [];
+    w.popups = [];
     w.shots = [];
     w.player.invulnerable = 2;
   }
@@ -243,6 +268,8 @@ export class Game {
     w.wave = Math.max(0, Math.floor(n) - 1);
     w.ships = [];
     w.drones = [];
+    w.worms = [];
+    w.popups = [];
     w.shots = [];
     w.bullets = [];
     w.boss = null;
@@ -370,14 +397,143 @@ export class Game {
     }
   }
 
+  // ---------------------------------------------------------------- the malware family
+
+  /** Spawns one enemy (or one swarm). Public for tests and the playtest panel. */
+  spawnEnemy(kind: EnemyKind): void {
+    const w = this.world;
+    const rng = w.rng;
+    const pace = (70 + w.wave * 8) * w.diff.speed;
+    if (!w.met.includes(kind)) {
+      w.met.push(kind);
+      this.events.emit('enemyMet', { kind });
+    }
+    if (kind === 'drone') {
+      w.drones.push({
+        x: rng.range(20, w.W - 20),
+        y: -20,
+        r: rng.range(9, 13),
+        vx: rng.range(-30, 30),
+        vy: pace + rng.range(0, 50),
+        spin: rng.range(0, 6),
+      });
+    } else if (kind === 'spam') {
+      // A V of tiny ships.
+      const cx = rng.range(80, w.W - 80);
+      const n = 9;
+      for (let i = 0; i < n; i++) {
+        const k = i - (n - 1) / 2;
+        w.drones.push({
+          x: cx + k * 18,
+          y: -20 - Math.abs(k) * 14,
+          r: 6,
+          vx: k * 6,
+          vy: pace * 1.35,
+          spin: rng.range(0, 6),
+          spam: true,
+        });
+      }
+    } else if (kind === 'worm') {
+      w.worms.push({
+        x0: rng.range(90, w.W - 90),
+        y: -10,
+        phase: rng.range(0, 6),
+        amp: rng.range(40, 70),
+        len: WORM_LEN,
+        vy: pace * 0.7,
+      });
+    } else {
+      const pw = Math.min(240, w.W - 40);
+      const p = {
+        x: rng.range(pw / 2 + 10, w.W - pw / 2 - 10),
+        y: rng.range(150, w.H * 0.55),
+        w: pw,
+        h: 120,
+        life: POPUP_LIFE,
+        ad: Math.floor(rng.next() * POPUP_ADS.length),
+      };
+      w.popups.push(p);
+      this.events.emit('popupOpened', { x: p.x, y: p.y });
+    }
+  }
+
+  private updateWorms(dt: number): void {
+    const w = this.world;
+    for (const worm of w.worms) {
+      worm.y += worm.vy * dt;
+      worm.phase += 2.4 * dt;
+    }
+    for (const worm of [...w.worms]) {
+      const segs = wormSegments(worm);
+      let done = false;
+      for (let i = 0; i < segs.length && !done; i++) {
+        const s = segs[i];
+        if (s.y < 0) continue;
+        const hit = w.bullets.find((b) => circlesOverlap(b.x, b.y, b.big ? 14 : 6, s.x, s.y, 9));
+        if (!hit) continue;
+        if (!hit.big) remove(w.bullets, hit);
+        this.replaceWorm(worm, hitWorm(worm, i), s.x, s.y);
+        done = true;
+      }
+      if (done) continue;
+      const touch = segs.find((s) => circlesOverlap(w.player.x, w.player.y, 18, s.x, s.y, 9));
+      if (touch && w.player.invulnerable <= 0) {
+        remove(w.worms, worm);
+        if (this.absorbHit(touch.x, touch.y)) continue;
+        this.loseLife(touch.x, touch.y, 'drone');
+        if (this.halted) return;
+      }
+    }
+    w.worms = w.worms.filter((worm) => worm.y - worm.len * 16 < w.H + 30);
+  }
+
+  private replaceWorm(worm: Worm, next: Worm[], x: number, y: number): void {
+    const w = this.world;
+    const i = w.worms.indexOf(worm);
+    w.worms.splice(i, 1, ...next);
+    const points = 50;
+    this.addScore(points);
+    this.events.emit('wormHit', { x, y, points, split: next.length > 1 });
+  }
+
+  private updatePopups(dt: number): void {
+    const w = this.world;
+    for (const p of [...w.popups]) {
+      p.life -= dt;
+      const close = popupClose(p);
+      const xHit = w.bullets.find((b) =>
+        circlesOverlap(b.x, b.y, b.big ? 14 : 6, close.x, close.y, close.r),
+      );
+      if (xHit) {
+        remove(w.bullets, xHit);
+        remove(w.popups, p);
+        this.addScore(300);
+        this.events.emit('popupClosed', { x: p.x, y: p.y, points: 300 });
+        continue;
+      }
+      // The window soaks up any other bullet that hits it.
+      for (const b of [...w.bullets]) {
+        if (Math.abs(b.x - p.x) < p.w / 2 && Math.abs(b.y - p.y) < p.h / 2) {
+          remove(w.bullets, b);
+          this.events.emit('popupBlocked', { x: b.x, y: b.y });
+        }
+      }
+      if (p.life <= 0) {
+        remove(w.popups, p);
+        this.events.emit('popupClosed', { x: p.x, y: p.y, points: 0 });
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- power-ups
 
   private popDrone(d: World['drones'][number]): void {
     const w = this.world;
     remove(w.drones, d);
-    this.addScore(POINTS.drone);
-    this.events.emit('dronePopped', { x: d.x, y: d.y, points: POINTS.drone });
-    if (w.training) return;
+    const points = d.spam ? 25 : POINTS.drone;
+    this.addScore(points);
+    this.events.emit('dronePopped', { x: d.x, y: d.y, points });
+    if (w.training || d.spam) return;
     const kind = rollDrop(w.diff.id, w.rng);
     if (kind) w.capsules.push({ x: d.x, y: d.y, kind });
   }
@@ -415,8 +571,12 @@ export class Game {
       if (w.lives < w.diff.maxLives) w.lives++;
       else this.addScore(POINTS.drone * 10);
     } else if (kind === 'killswitch') {
-      const count = w.drones.length;
+      const count = w.drones.length + w.worms.length + w.popups.length;
       for (const d of [...w.drones]) this.popDrone(d);
+      for (const worm of w.worms) this.addScore(worm.len * 50);
+      w.worms = [];
+      for (const p of w.popups) this.events.emit('popupClosed', { x: p.x, y: p.y, points: 0 });
+      w.popups = [];
       w.shots = [];
       this.events.emit('killSwitch', { count });
     }
@@ -462,14 +622,7 @@ export class Game {
     w.droneTimer -= dt;
     if (w.droneTimer <= 0) {
       w.droneTimer = droneDelay(w.wave, w.diff, w.rng);
-      w.drones.push({
-        x: w.rng.range(20, w.W - 20),
-        y: -20,
-        r: w.rng.range(9, 13),
-        vx: w.rng.range(-30, 30),
-        vy: (70 + w.rng.range(0, 50) + w.wave * 8) * w.diff.speed,
-        spin: w.rng.range(0, 6),
-      });
+      this.spawnEnemy(pickEnemy(w.wave, w.diff.id, w.rng, w.popups.length === 0));
     }
   }
 
@@ -582,6 +735,8 @@ export class Game {
     const def = this.content.bosses.find((b) => b.id === w.sector.boss)!;
     w.boss = createBoss(def, bossHealth(def.health, w.wave, w.diff), w.W);
     w.drones = [];
+    w.worms = [];
+    w.popups = [];
     w.shots = [];
     this.halt('bossIntro', { boss: def });
   }

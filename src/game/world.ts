@@ -2,6 +2,7 @@ import type { BossDef, Message, Quiz, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
 import type { Difficulty } from './difficulty';
 import type { Loadout } from './hangar';
+import type { EnemyKind, Popup, Worm } from './malware';
 import type { PowerKind } from './powerups';
 
 export interface Bullet {
@@ -49,6 +50,8 @@ export interface Drone {
   vx: number;
   vy: number;
   spin: number;
+  /** Spam-swarm ships are tiny and weak. */
+  spam?: boolean;
 }
 
 export type ShotKind = 'hook' | 'coin' | 'code';
@@ -116,6 +119,10 @@ export interface World {
   drones: Drone[];
   shots: EnemyShot[];
   capsules: Capsule[];
+  worms: Worm[];
+  popups: Popup[];
+  /** Enemy kinds met this run. */
+  met: EnemyKind[];
   powers: Powers;
   /** Hangar upgrades for this run. */
   loadout: Loadout;
@@ -174,6 +181,9 @@ export function createWorld(
     drones: [],
     shots: [],
     capsules: [],
+    worms: [],
+    popups: [],
+    met: [],
     powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
     loadout: { extraLives: 0, scanBoost: 1, hitlBonus: 0, startBubble: false },
     boss: null,
