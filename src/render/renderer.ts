@@ -1,4 +1,4 @@
-import { Application, CanvasTextMetrics, Container, Graphics, TextStyle } from 'pixi.js';
+import { Application, CanvasTextMetrics, Container, Graphics, Sprite, TextStyle } from 'pixi.js';
 import type { GameEvents } from '../game/game';
 import type { Emitter } from '../core/events';
 import { bossRadii } from '../game/boss/boss';
@@ -6,12 +6,12 @@ import type { Boss, Bullet, Drone, EnemyShot, MessageShip, World } from '../game
 import { Background } from './background';
 import { Effects } from './effects';
 import { Hud } from './hud';
+import { pixelArt } from './pixelart';
 import { ScreenFx } from './screenfx';
 import { hex, PAL } from './palette';
 import {
   bulletContext,
   CARD_TEXT_STYLE,
-  droneContext,
   makeBoss,
   makeCard,
   makePlayer,
@@ -67,7 +67,7 @@ export class Renderer {
   };
   private readonly player = makePlayer();
   private readonly cardViews = new Map<MessageShip, Container>();
-  private readonly droneViews = new Map<Drone, Graphics>();
+  private readonly droneViews = new Map<Drone, Sprite>();
   private readonly shotViews = new Map<EnemyShot, Graphics>();
   private readonly bulletViews = new Map<Bullet, Graphics>();
   private bossView: { boss: Boss; view: BossView } | null = null;
@@ -166,11 +166,17 @@ export class Renderer {
       world.drones,
       this.droneViews,
       L.drones,
-      () => new Graphics(droneContext),
-      (d, g) => {
-        g.position.set(d.x, d.y);
-        g.rotation = t * 2 + d.spin;
-        g.scale.set(d.r / 12);
+      () => {
+        const sp = new Sprite(pixelArt().drone[0]);
+        sp.anchor.set(0.5);
+        return sp;
+      },
+      (d, sp) => {
+        sp.position.set(d.x, d.y);
+        // Two-frame blink, and a slow wobble instead of a full spin, so the pixels stay crisp.
+        sp.texture = pixelArt().drone[Math.floor(t * 3 + d.spin) % 2];
+        sp.rotation = Math.sin(t * 3 + d.spin) * 0.25;
+        sp.scale.set((d.r / 11) * 2.4);
       },
       (g) => g.destroy(),
     );

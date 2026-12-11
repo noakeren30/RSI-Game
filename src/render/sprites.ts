@@ -1,7 +1,8 @@
-import { Container, Graphics, GraphicsContext, Text } from 'pixi.js';
+import { Container, Graphics, GraphicsContext, Sprite, Text } from 'pixi.js';
 import type { BossDef } from '../../content/schema';
 import type { Boss, MessageShip, ShotKind } from '../game/world';
 import { FONT_PIXEL, FONT_TERMINAL, hex, PAL } from './palette';
+import { pixelArt, PIXEL_SCALE } from './pixelart';
 
 /** Points along the top half of an ellipse, for domes and hull tops. */
 function topHalf(cx: number, cy: number, rx: number, ry: number, steps = 18): number[] {
@@ -37,15 +38,9 @@ export function makePlayer(): PlayerView {
   const flame = new Graphics().poly([-7, 0, 0, 16, 7, 0]).fill(PAL.magenta);
   flame.position.set(0, 15);
   flame.blendMode = 'add';
-  const body = new Graphics()
-    .poly([0, -24, 24, 16, 0, 8, -24, 16])
-    .fill(0x0a5c8a)
-    .poly([0, -24, 24, 16, 0, 8, -24, 16])
-    .stroke({ width: 2, color: PAL.cyan })
-    .poly([0, -24, 10, 11, 0, 6, -10, 11])
-    .fill(PAL.cyan)
-    .ellipse(0, -5, 4, 7)
-    .fill(PAL.white);
+  const body = new Sprite(pixelArt().ship);
+  body.anchor.set(0.5, 0.55);
+  body.scale.set(PIXEL_SCALE);
   const ring = new Graphics().circle(0, 0, 32).stroke({ width: 2, color: PAL.yellow, alpha: 0.6 });
   root.addChild(glow, flame, body, ring);
   return { root, flame, ring };
@@ -67,16 +62,9 @@ export function makeCard(ship: MessageShip): Container {
   const root = new Container();
   const l = -w / 2;
 
-  const saucer = new Graphics()
-    .ellipse(0, 0, 32, 9)
-    .fill(0x2a1458)
-    .ellipse(0, 0, 32, 9)
-    .stroke({ width: 1.5, color: PAL.purple })
-    .poly(topHalf(0, -3, 32, 6))
-    .fill(0x3d1f73)
-    .poly(topHalf(0, -6, 12, 9))
-    .fill({ color: PAL.cyan, alpha: 0.85 });
-  for (let i = -2; i <= 2; i++) saucer.circle(i * 11, 2, 2).fill(PAL.yellow);
+  const saucer = new Sprite(pixelArt().saucer);
+  saucer.anchor.set(0.5);
+  saucer.scale.set(PIXEL_SCALE);
   saucer.position.set(0, h + 15);
 
   const frame = new Graphics()
@@ -109,17 +97,6 @@ export function makeCard(ship: MessageShip): Container {
 }
 
 // ------------------------------------------------------------------ drones, bullets, shots
-
-/** Bot drone: a spinning neon diamond with a red eye. */
-export const droneContext = (() => {
-  const c = new GraphicsContext();
-  c.circle(0, 0, 18).fill({ color: PAL.magenta, alpha: 0.12 });
-  c.poly([0, -14, 14, 0, 0, 14, -14, 0]).fill(0x2a0a2e);
-  c.poly([0, -14, 14, 0, 0, 14, -14, 0]).stroke({ width: 2, color: PAL.magenta });
-  c.circle(0, 0, 4.5).fill(PAL.magenta);
-  c.circle(-1.2, -1.2, 1.6).fill(PAL.white);
-  return c;
-})();
 
 export const bulletContext = (() => {
   const c = new GraphicsContext();
