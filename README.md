@@ -130,6 +130,7 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 15 | Soundtrack and voice: a chiptune theme per sector, NEUROTRON Ω's own boss theme, a high-score loop, music layers that build with the action, ducking under lessons, a campy announcer ("WAVE THREE!"), and read-aloud for cards and lessons (cards move slower on Cadet) |
 | 16 | New sector 2.5, **Privacy Station**: 16 cards on app permissions, location sharing, oversharing photos, cookie tricks and data brokers; 5 quiz questions; the **Tracker** (tags your ship so drones home in); **permission gates** (fly under ALLOW or DENY); boss **NEUROTRON 2.5, The Data Broker**, with a sneaky theme tune |
 | 17 | Two more sectors. **Social Signal** (2.7): fake accounts, cyberbullying (block, report, tell), viral hoaxes; the **Viral Hoax** enemy copies itself; boss **The Hoax Hive** (hit the source to debunk every hoax). **Truth Engine** (3.5): AI hallucinations, made-up sources, AI images, honest uncertainty; boss **The Confabulator** rains true and false claims. 32 cards, 10 quiz questions, two new theme tunes, and the **Fact-Check** pickup (the next 3 cards show a source rating) |
+| 18 | Accessibility and offline: installable PWA that plays offline, colour-blind colours, sound captions (including the announcer), hold-to-slow-time (Z, gamepad B or the SLOW button), clean mode now also stops shake, screen-reader announcements for cards, gates and new enemies, visible keyboard focus, low-end mode (switches itself on if the game struggles), and a plain message if WebGL is missing |
 
 ### Difficulty
 
@@ -343,6 +344,7 @@ The audience includes children, so these rules apply:
 
 - **No accounts, no ads, no third-party trackers or analytics.**
 - Hi-scores and settings stay in the browser's local storage on the player's device.
+- **One outside request:** the two pixel fonts load from Google Fonts, so the browser contacts Google when the page first loads (the offline cache keeps them after that). Self-hosting the fonts would remove this.
 - Any future stats must be anonymous, opt-in and cookie-free, and checked against COPPA and GDPR-K first.
 - All names, links, companies and phone numbers in the content are made up. Real brands are never used or imitated.
 - Lessons tell players to involve a trusted adult when something feels wrong.

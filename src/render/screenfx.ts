@@ -20,24 +20,30 @@ export class ScreenFx {
   private readonly split = new RGBSplitFilter({ red: [-1, 0], green: [0, 0], blue: [1, 0] });
   private readonly shocks: { filter: ShockwaveFilter; life: number }[] = [];
   private clean = false;
+  private readonly glow: { layer: Container; filter: Filter }[] = [];
 
   constructor(
     private readonly app: Application,
     glowLayers: Container[],
   ) {
     for (const layer of glowLayers) {
-      layer.filters = [
-        new AdvancedBloomFilter({
-          threshold: 0.42,
-          bloomScale: 0.9,
-          brightness: 1,
-          blur: 5,
-          quality: 4,
-        }),
-      ];
+      const filter = new AdvancedBloomFilter({
+        threshold: 0.42,
+        bloomScale: 0.9,
+        brightness: 1,
+        blur: 5,
+        quality: 4,
+      });
+      layer.filters = [filter];
+      this.glow.push({ layer, filter });
     }
     app.stage.filterArea = app.screen;
     this.apply();
+  }
+
+  /** Wave 18: low-end mode drops the bloom glow (the most expensive effect). */
+  setLowEnd(on: boolean): void {
+    for (const g of this.glow) g.layer.filters = on ? [] : [g.filter];
   }
 
   setClean(clean: boolean): void {

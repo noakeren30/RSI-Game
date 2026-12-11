@@ -25,9 +25,12 @@ export class Effects {
   private shakeTime = 0;
   private shakeAmount = 0;
   reducedMotion = false;
+  /** Wave 18: low-end mode spawns fewer particles. */
+  particleScale = 1;
   W = 600;
 
   burst(x: number, y: number, color: number, count = 16, speed = 180): void {
+    count = Math.max(1, Math.round(count * this.particleScale));
     for (let i = 0; i < count; i++) {
       const g = this.pool.pop() ?? new Graphics(sparkContext);
       g.blendMode = 'add';

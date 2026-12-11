@@ -30,9 +30,10 @@ import { renderBadges } from './ui/badges';
 import { adaptSummary } from './game/adaptive';
 import { level, priority, record, type MissionReport } from './game/mastery';
 import type { Message } from '../content/schema';
-import { bestResponse, RESPONSE_WHY } from './game/channels';
+import { bestResponse, CHANNELS, channelOf, RESPONSE_WHY } from './game/channels';
+import { ENEMIES } from './game/malware';
 import { renderEnemyFiles } from './ui/enemyFiles';
-import { Game, type GameOverReason } from './game/game';
+import { Game, type GameEvents, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
 import { SessionRecorder } from './playtest/recorder';
 import { sessionReport } from './playtest/report';
@@ -88,6 +89,35 @@ async function boot(): Promise<void> {
     document.getElementById('guide-print'),
   );
   const save = loadSave();
+  // Wave 18: sound captions, screen-reader announcements and the SLOW button.
+  const captionsEl = document.getElementById('captions')!;
+  const srLive = document.getElementById('sr-live')!;
+  const slowBtn = document.getElementById('slowbtn') as HTMLButtonElement;
+  let slowHeld = false;
+  let captionTimer: ReturnType<typeof setTimeout> | null = null;
+  let lowFps = 0;
+  let lowEndOffered = false;
+  const caption = (text: string) => {
+    if (!save.captions) return;
+    captionsEl.textContent = text;
+    captionsEl.hidden = false;
+    if (captionTimer) clearTimeout(captionTimer);
+    captionTimer = setTimeout(() => (captionsEl.hidden = true), 2200);
+  };
+  const announceSr = (text: string) => {
+    srLive.textContent = '';
+    requestAnimationFrame(() => (srLive.textContent = text));
+  };
+  const slowHold = (on: boolean) => (e: PointerEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (on) slowBtn.setPointerCapture(e.pointerId);
+    slowHeld = on;
+    slowBtn.classList.toggle('on', on);
+  };
+  slowBtn.addEventListener('pointerdown', slowHold(true));
+  slowBtn.addEventListener('pointerup', slowHold(false));
+  slowBtn.addEventListener('pointercancel', slowHold(false));
   const voice = new Voice();
   voice.muted = save.muted;
   let takeoverWarned = false;
@@ -117,7 +147,17 @@ async function boot(): Promise<void> {
 
   await waitForFonts();
   const renderer = new Renderer();
-  await renderer.init(host);
+  try {
+    await renderer.init(host);
+  } catch {
+    // Wave 18: no WebGL (very old device, or it's switched off). Say so plainly.
+    const box = document.getElementById('box');
+    if (box)
+      box.innerHTML = `<p class="kicker">Cabinet error</p><h2>This browser can't run the game graphics</h2>
+        <p>Firewall Run needs WebGL. Try turning on "hardware acceleration" in your browser settings, updating your browser, or playing on another device.</p>
+        <p>Meanwhile, the <strong>field guide</strong> below has every red flag from the game.</p>`;
+    return;
+  }
   renderer.prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const audio = new AudioEngine();
@@ -136,7 +176,12 @@ async function boot(): Promise<void> {
   const applySettings = () => {
     audio.setVolumes(save.musicVol, save.sfxVol);
     renderer.setClean(save.clean);
-    renderer.setShake(save.shake);
+    // Clean mode also means no shake (Wave 18).
+    renderer.setShake(save.shake && !save.clean);
+    renderer.setLowEnd(save.lowEnd);
+    renderer.setColourBlind(save.colourBlind);
+    slowBtn.hidden = !(save.holdSlow && state === 'play');
+    if (!save.captions) captionsEl.hidden = true;
     applyCosmetics();
     game.cardLine = renderer.setLargeText(save.largeText);
     document.body.classList.toggle('large-text', save.largeText);
@@ -165,6 +210,7 @@ async function boot(): Promise<void> {
     if (s !== 'play') comms.hide();
     pauseBtn.hidden = s !== 'play';
     scanBtn.hidden = s !== 'play';
+    slowBtn.hidden = !(save.holdSlow && s === 'play');
     if (s !== 'play') scanBtn.classList.remove('on');
     idleSince = performance.now();
     if (s !== 'play') input.clear();
@@ -549,6 +595,39 @@ async function boot(): Promise<void> {
     guide.update(save.mastery);
   };
   guide.update(save.mastery);
+  // Wave 18: captions for the sounds that matter, and screen-reader announcements.
+  voice.onAnnounce = (text) => caption(`ANNOUNCER: ${text}`);
+  const CAPTIONS: [keyof GameEvents, string][] = [
+    ['bossWarn', '[warning siren: boss attack]'],
+    ['threatBlocked', '[zap: blocked]'],
+    ['safeApproved', '[ding: approved]'],
+    ['playerHit', '[crash: ship hit]'],
+    ['powerUp', '[power-up jingle]'],
+    ['extraLife', '[1UP fanfare]'],
+    ['gateOpened', '[gate alarm]'],
+    ['tagged', '[lock-on beeps: tracker]'],
+    ['bossPhase', '[boss roar: new phase]'],
+    ['popupOpened', '[pop-up ad jingle]'],
+    ['comboLost', '[sad trombone: combo lost]'],
+    ['scanStart', '[laser: scanning]'],
+  ];
+  for (const [ev, text] of CAPTIONS) game.events.on(ev, () => state === 'play' && caption(text));
+  game.events.on('cardSpawned', (e) => {
+    if (state !== 'play' || save.readAloud) return;
+    const ch = CHANNELS[channelOf(e.msg)].label;
+    announceSr(`Incoming ${ch}${e.msg.from ? ` from ${e.msg.from}` : ''}: ${e.msg.text}`);
+  });
+  game.events.on('gateOpened', (e) => {
+    if (state !== 'play') return;
+    announceSr(
+      `Permission gate: ${e.prompt.app} wants ${e.prompt.wants}. Allow is on the ${e.allowLeft ? 'left' : 'right'}, deny on the ${e.allowLeft ? 'right' : 'left'}.`,
+    );
+  });
+  game.events.on(
+    'enemyMet',
+    (e) => state === 'play' && announceSr(`New enemy: ${ENEMIES[e.kind].name}.`),
+  );
+
   // Wave 15: announcer lines and read-aloud.
   const live = () => state !== 'demo' && !!game.world && !game.world.training;
   game.events.on('bossCracked', () => live() && voice.announce('ARMOUR CRACKED!'));
@@ -845,7 +924,9 @@ async function boot(): Promise<void> {
       : input;
     const control =
       state === 'demo' ? autopilot(game.world) : save.autoFire ? { ...base, fire: true } : base;
-    game.update(dt, control);
+    // Wave 18: hold to slow time (an accessibility option).
+    const slow = state === 'play' && save.holdSlow && (input.slow || padIn.slow || slowHeld);
+    game.update(slow ? dt * 0.5 : dt, control);
     return state === 'play' || state === 'demo';
   });
 
@@ -913,6 +994,18 @@ async function boot(): Promise<void> {
       lastSample = now;
       const fps = Math.round(renderer.app.ticker.FPS);
       if (state === 'play') recorder.sampleFps(fps);
+      // Wave 18: struggling for 5 s? Switch on low-end mode once, and say so.
+      lowFps = state === 'play' && fps < 40 ? lowFps + 1 : 0;
+      if (lowFps >= 10 && !save.lowEnd && !lowEndOffered) {
+        lowEndOffered = true;
+        save.lowEnd = true;
+        writeSave(save);
+        applySettings();
+        comms.say(
+          'Your cabinet was struggling, so I switched on low-end mode. You can change it in Settings.',
+          6000,
+        );
+      }
       const live = inRun();
       devPanel?.update({
         fps,
@@ -935,3 +1028,12 @@ boot().catch((err) => {
     box.innerHTML =
       '<h2 class="bad">Could not start</h2><p>Your browser may not support WebGL. Try another browser or device.</p>';
 });
+
+// Wave 18: offline play. Only in the built game, so development always loads fresh files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* Offline mode is a bonus; the game works without it. */
+    });
+  });
+}

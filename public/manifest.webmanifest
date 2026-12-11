@@ -1,0 +1,16 @@
+{
+  "name": "Firewall Run",
+  "short_name": "Firewall Run",
+  "description": "An 80s arcade space shooter about stopping a rogue AI. Learn cyber safety and AI alignment.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d0221",
+  "theme_color": "#0d0221",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

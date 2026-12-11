@@ -12,6 +12,10 @@ export type Settings = Pick<
   | 'adaptive'
   | 'announcer'
   | 'readAloud'
+  | 'lowEnd'
+  | 'colourBlind'
+  | 'captions'
+  | 'holdSlow'
 >;
 
 const toggle = (id: string, label: string, hint: string, on: boolean) =>
@@ -33,11 +37,15 @@ export function settingsScreen(
       ${slider('set-music', 'Music volume', s.musicVol)}
       ${slider('set-sfx', 'Sound effects volume', s.sfxVol)}
       ${toggle('set-shake', 'Screen shake', 'The screen jolts on big hits', s.shake)}
-      ${toggle('set-crt', 'CRT effect', 'Curved old-TV screen with scanlines (C key)', !s.clean)}
+      ${toggle('set-crt', 'CRT effect', 'Curved old-TV screen, scanlines and flicker. Off = clean mode: no CRT, flicker or shake (C key)', !s.clean)}
       ${toggle('set-large', 'Large text', 'Bigger text on message cards and screens', s.largeText)}
       ${toggle('set-auto', 'Auto-fire', 'Always shooting, no button to hold. Steer around safe cards!', s.autoFire)}
       ${toggle('set-ann', 'Announcer', 'A big arcade voice shouts things like "WAVE THREE!"', s.announcer)}
       ${toggle('set-read', 'Read aloud', 'Reads every card and lesson out loud. On Cadet, cards also move a bit slower.', s.readAloud)}
+      ${toggle('set-cb', 'Colour-blind colours', 'Blue and orange instead of green and pink for good and bad. Words and icons always say it too.', s.colourBlind)}
+      ${toggle('set-cap', 'Sound captions', 'Shows what the sounds and the announcer say, at the bottom of the screen.', s.captions)}
+      ${toggle('set-slow', 'Hold to slow time', 'Hold Z, gamepad B, or the SLOW button to play at half speed whenever you need.', s.holdSlow)}
+      ${toggle('set-low', 'Low-end mode', 'No glow, fewer sparks, lower resolution. Smoother on older phones and laptops.', s.lowEnd)}
       ${toggle('set-adapt', 'Adaptive', 'The game quietly adjusts speed and how sneaky cards are, to keep you challenged but not stuck.', s.adaptive)}
     </div>
     <button id="go">Back</button>`,
@@ -54,6 +62,10 @@ export function settingsScreen(
     adaptive: val('set-adapt').checked,
     announcer: val('set-ann').checked,
     readAloud: val('set-read').checked,
+    colourBlind: val('set-cb').checked,
+    captions: val('set-cap').checked,
+    holdSlow: val('set-slow').checked,
+    lowEnd: val('set-low').checked,
   });
   box
     .querySelectorAll('input')

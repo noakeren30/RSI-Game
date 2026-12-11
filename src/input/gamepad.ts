@@ -8,6 +8,8 @@ export interface PadState {
   right: boolean;
   fire: boolean;
   scan: boolean;
+  /** B: hold to slow time (when that option is on). */
+  slow: boolean;
   /** Pressed this frame (edges), for menus and pause. */
   startPressed: boolean;
   aPressed: boolean;
@@ -20,6 +22,7 @@ const EMPTY: PadState = {
   right: false,
   fire: false,
   scan: false,
+  slow: false,
   startPressed: false,
   aPressed: false,
   connected: false,
@@ -46,6 +49,7 @@ export class Pad {
       right: x > DEAD || b(15),
       fire: a || b(7),
       scan: b(2) || b(4) || b(6),
+      slow: b(1),
       aPressed: a && !this.prevA,
       startPressed: start && !this.prevStart,
       connected: true,

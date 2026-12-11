@@ -26,7 +26,7 @@ import {
 import { Hud } from './hud';
 import { pixelArt } from './pixelart';
 import { ScreenFx } from './screenfx';
-import { hex, PAL } from './palette';
+import { hex, MEANING, PAL, setColourBlind } from './palette';
 import {
   bulletContext,
   CARD_TEXT_STYLE,
@@ -256,8 +256,8 @@ export class Renderer {
     });
     events.on('gatePassed', (e) => {
       if (e.correct) {
-        fx.float(e.x, e.y, `${e.allowed ? 'ALLOWED' : 'DENIED'}! +${e.points}`, 0x39ff14);
-        fx.burst(e.x, e.y, 0x39ff14, 24, 220);
+        fx.float(e.x, e.y, `${e.allowed ? 'ALLOWED' : 'DENIED'}! +${e.points}`, MEANING.good);
+        fx.burst(e.x, e.y, MEANING.good, 24, 220);
       } else {
         fx.float(e.x, e.y, 'DATA LEAKED!', PAL.magenta);
         fx.shake(5, 0.2);
@@ -353,8 +353,8 @@ export class Renderer {
     const W = world.W;
     const half = W / 2;
     const h = 46;
-    const allowCol = 0x39ff14;
-    const denyCol = 0xff2a6d;
+    const allowCol = MEANING.good;
+    const denyCol = MEANING.bad;
     const leftCol = g.allowLeft ? allowCol : denyCol;
     const rightCol = g.allowLeft ? denyCol : allowCol;
     const shipLeft = world.player.x < half;
@@ -872,6 +872,22 @@ export class Renderer {
     this.screenFx.setClean(clean);
   }
 
+  /** Wave 18: colour-blind-safe meaning colours. */
+  setColourBlind(on: boolean): void {
+    setColourBlind(on);
+  }
+
+  /** Wave 18: low-end mode: no bloom, half the particles, 1x resolution. */
+  setLowEnd(on: boolean): void {
+    this.screenFx.setLowEnd(on);
+    this.effects.particleScale = on ? 0.5 : 1;
+    const res = on ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    if (this.app.renderer.resolution !== res) {
+      this.app.renderer.resolution = res;
+      this.app.resize();
+    }
+  }
+
   /** Screen shake on or off. Always off when the system asks for reduced motion. */
   setShake(on: boolean): void {
     this.effects.reducedMotion = !on || this.prefersReducedMotion;
@@ -934,7 +950,7 @@ function makeRating(s: MessageShip): Container {
   const w = label.width + 14;
   const bg = new Graphics()
     .roundRect(-w / 2, -9, w, 18, 4)
-    .fill(ok ? 0x00ffa3 : 0xff2a6d)
+    .fill(ok ? MEANING.good : MEANING.bad)
     .stroke({ width: 2, color: 0xffffff });
   c.addChild(bg, label);
   c.position.set(0, -12);

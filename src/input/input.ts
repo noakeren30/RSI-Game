@@ -8,6 +8,8 @@ export class InputState implements Input {
   pointerX: number | null = null;
   /** Hold S, Shift or the on-screen SCAN button. */
   scan = false;
+  /** Wave 18: hold Z (or the SLOW button) to slow time, when that option is on. */
+  slow = false;
   enabled = false;
 
   constructor(
@@ -31,7 +33,7 @@ export class InputState implements Input {
   }
 
   clear(): void {
-    this.left = this.right = this.fire = this.scan = false;
+    this.left = this.right = this.fire = this.scan = this.slow = false;
     this.pointerX = null;
   }
 
@@ -48,5 +50,6 @@ export class InputState implements Input {
     if (k === 'ArrowRight' || k === 'd') this.right = down;
     if (k === ' ') this.fire = down;
     if (k === 's' || k === 'Shift') this.scan = down;
+    if (k === 'z') this.slow = down;
   }
 }

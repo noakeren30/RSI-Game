@@ -52,6 +52,11 @@ export interface SaveData {
   badges: string[];
   counters: Record<string, number>;
   daily: { date: string; best: number } | null;
+  /** Wave 18: accessibility and performance options. */
+  lowEnd: boolean;
+  colourBlind: boolean;
+  captions: boolean;
+  holdSlow: boolean;
   /** Wave 15: the announcer voice and read-aloud. */
   announcer: boolean;
   readAloud: boolean;
@@ -96,6 +101,10 @@ export const defaultSave = (): SaveData => ({
   checkpoint: null,
   announcer: true,
   readAloud: false,
+  lowEnd: false,
+  colourBlind: false,
+  captions: false,
+  holdSlow: false,
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -152,6 +161,10 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         'endingSeen',
         'announcer',
         'readAloud',
+        'lowEnd',
+        'colourBlind',
+        'captions',
+        'holdSlow',
       ] as const) {
         if (typeof parsed[k] === 'boolean') data[k] = parsed[k];
       }

@@ -303,6 +303,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** at least one assistive-technology user, and a low-end Android phone.
 - **Done when:** Lighthouse scores 90 or more in every category, and 60 fps in low-end mode.
 
+**Status:** ✅ Built: PWA (manifest, SVG icon, offline service worker), colour-blind meaning colours, sound captions, hold-to-slow-time, clean mode without shake, screen-reader announcements, focus rings, low-end mode with auto-switch, WebGL-missing message. Not done: a true Canvas renderer (PixiJS 8 has none built in), texture atlases. ⏳ Lighthouse, assistive-tech and low-end phone tests: see [playtests/wave-18.md](playtests/wave-18.md).
+
 ### Wave 19: Classroom and family mode
 *Goal: easy for teachers and parents to use.*
 - **UI and UX:** a teacher and parent mode:

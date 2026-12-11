@@ -9,6 +9,10 @@
       content="An 80s-style arcade space shooter about stopping a rogue AI. Block misaligned outputs, approve safe ones, and learn cyber safety and AI alignment."
     />
     <meta name="theme-color" content="#0d0221" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -27,7 +31,12 @@
       </header>
 
       <div class="stage">
-        <div id="game" class="game"></div>
+        <div
+          id="game"
+          class="game"
+          role="img"
+          aria-label="Game screen. Message cards, enemies and your ship. Card text is announced as it arrives."
+        ></div>
         <div class="ov" id="ov">
           <div class="box" id="box" role="dialog" aria-live="polite">
             <p class="kicker">Loading…</p>
@@ -44,6 +53,11 @@
           <p class="blink">INSERT COIN</p>
           <p>Demo · press any key</p>
         </div>
+        <p class="captions" id="captions" aria-hidden="true" hidden></p>
+        <p class="sr-only" id="sr-live" aria-live="polite"></p>
+        <button class="slowbtn" id="slowbtn" type="button" aria-label="Hold to slow time" hidden>
+          SLOW
+        </button>
         <button
           class="scanbtn"
           id="scan"

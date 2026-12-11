@@ -25,3 +25,14 @@ export function mix(a: number, b: number, t: number): number {
   const m = (s: number) => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * t) << s;
   return m(16) | m(8) | m(0);
 }
+
+/**
+ * Wave 18: colours that carry meaning (good/bad call, allow/deny, reliable/unreliable).
+ * Text and icons always say it too, so colour is never the only signal. The colour-blind
+ * option swaps green/pink for blue/orange, which most colour-blind players can tell apart.
+ */
+export const MEANING = { good: 0x39ff14, bad: 0xff2a6d };
+export function setColourBlind(on: boolean): void {
+  MEANING.good = on ? 0x3fa9ff : 0x39ff14;
+  MEANING.bad = on ? 0xff9f1c : 0xff2a6d;
+}

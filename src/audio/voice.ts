@@ -40,8 +40,13 @@ export class Voice {
   }
 
   /** "WAVE THREE!" A big, slow, low voice. Skipped while reading a card aloud. */
+  /** Wave 18: called with every announcer line, for captions (even when muted). */
+  onAnnounce: ((text: string) => void) | null = null;
+
   announce(text: string): void {
-    if (!this.announcer || this.muted || !this.synth || this.reading) return;
+    if (!this.announcer) return;
+    this.onAnnounce?.(text);
+    if (this.muted || !this.synth || this.reading) return;
     this.speak(text, { pitch: 0.4, rate: 0.85, volume: 1 }, false);
   }
 
