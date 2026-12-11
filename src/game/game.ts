@@ -164,7 +164,13 @@ export class Game {
   /** Wave 11: spaced-repetition deck order from saved mastery (null = no preference). */
   priority: ((m: Message) => number) | null = null;
 
-  newRun(diff: Difficulty, seed: number = Date.now(), loadout: Loadout = BASE_LOADOUT): void {
+  newRun(
+    diff: Difficulty,
+    seed: number = Date.now(),
+    loadout: Loadout = BASE_LOADOUT,
+    /** Wave 14: resume from a checkpoint at the start of this wave. */
+    from?: { wave: number; score: number; lives: number; takeover: number },
+  ): void {
     this.world = createWorld(
       diff,
       this.W,
@@ -179,6 +185,14 @@ export class Game {
     w.loadout = loadout;
     w.lives = Math.min(diff.maxLives, diff.startLives + loadout.extraLives);
     w.powers.bubble = loadout.startBubble;
+    if (from) {
+      w.wave = from.wave - 1;
+      w.score = from.score;
+      w.lives = Math.min(diff.maxLives, from.lives);
+      w.takeover = from.takeover;
+      w.nextExtraLife =
+        (Math.floor(from.score / POINTS.extraLifeEvery) + 1) * POINTS.extraLifeEvery;
+    }
     this.startWave();
   }
 

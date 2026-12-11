@@ -19,6 +19,10 @@ export class Overlay {
     this.root.hidden = false;
     this.box.innerHTML = html;
     this.box.scrollTop = 0;
+    // Wave 14: a quick CRT wipe between screens.
+    this.box.classList.remove('wipe');
+    void this.box.offsetWidth;
+    this.box.classList.add('wipe');
     const buttons = [...this.box.querySelectorAll('button')];
     if (lockMs > 0) buttons.forEach((b) => (b.disabled = true));
     setTimeout(() => {

@@ -4,6 +4,7 @@ import type { GameOverReason, MistakeKind } from '../game/game';
 import { esc, type Overlay } from './overlay';
 import { LINES } from '../game/boss/script';
 import { drawPortrait } from './portrait';
+import { mountStarMap } from './starmap';
 import type { MissionReport } from '../game/mastery';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -49,15 +50,20 @@ export function titleScreen(
   onHangar: () => void,
   onDaily: () => void,
   dailyBest: number | null,
+  resume: { wave: number; diff: DifficultyId; onResume: () => void } | null = null,
 ): void {
+  const first = !titleShown;
+  titleShown = true;
+  const letters = (t: string) => [...t].map((c, i) => `<i style="--i:${i}">${c}</i>`).join('');
   ov.show(
     `<p class="kicker">The year is 199X…</p>
-    <h1 class="logo">Firewall<br><span>Run</span></h1>
+    <h1 class="logo${first ? ' seq' : ''}" aria-label="Firewall Run"><span class="fw" aria-hidden="true">${letters('Firewall')}</span><br><span aria-hidden="true">Run</span></h1>
     <p>A rogue AI called <strong class="hot">NEUROTRON</strong> is getting smarter by the second. Every sector, its reasoning levels up. Its goal: <strong>total world takeover.</strong></p>
     <p>You are the last oversight pilot. <strong class="cool">Block</strong> its misaligned outputs. <strong class="cool">Approve</strong> the safe ones. Don't let the takeover meter hit 100%!</p>
-    <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>P</kbd> pause · <kbd>M</kbd> mute · or drag</p>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> fly · <kbd>SPACE</kbd> fire · <kbd>P</kbd> pause · <kbd>M</kbd> mute · or drag · 🎮 gamepad works too</p>
     ${picker(diff)}
-    <button id="go" class="start">Press start</button>
+    ${resume ? `<button id="resume" class="start">Resume wave ${resume.wave} · ${DIFFICULTIES[resume.diff].name}</button>` : ''}
+    <button id="go" class="${resume ? 'ghost' : 'start'}">${resume ? 'New game' : 'Press start'}</button>
     <button id="daily" class="ghost small">Daily challenge · Pilot${dailyBest !== null ? ` · today's best ${fmt(dailyBest)}` : ''}</button>
     <div class="row3"><button id="train" class="ghost small">Training</button><button id="hangar" class="ghost small">Hangar</button><button id="set" class="ghost small">Settings</button></div>
     <div id="scoresl">${table}</div>`,
@@ -69,7 +75,10 @@ export function titleScreen(
   ov.on('#train', onTraining);
   ov.on('#hangar', onHangar);
   ov.on('#daily', onDaily);
+  if (resume) ov.on('#resume', resume.onResume);
 }
+/** The title sequence plays once per visit. */
+let titleShown = false;
 
 export function lessonCard(
   ov: Overlay,
@@ -184,15 +193,18 @@ export function briefingScreen(
   q: Quiz,
   onAnswer: (correct: boolean) => void,
   onNext: () => void,
+  map: { names: readonly string[]; next: number } | null = null,
 ): void {
   const box = ov.show(
-    `<span class="tag">Debrief after wave ${wave}</span>
+    `${map ? `<div class="starmap"><canvas id="starmap" width="416" height="130" role="img" aria-label="Sector map. Next: ${esc(map.names[map.next])}"></canvas><p class="keys">Next stop: <strong class="hot">${esc(map.names[map.next])}</strong></p></div>` : ''}
+    <span class="tag">Debrief after wave ${wave}</span>
     <h2>${esc(q.question)}</h2>
     ${q.answers.map((a, i) => `<button class="alt" data-i="${i}">${esc(a)}</button>`).join('')}
     <div id="fb"></div>`,
     700,
     '.alt',
   );
+  if (map) mountStarMap(box.querySelector<HTMLCanvasElement>('#starmap'), map.names, map.next);
   ov.on('.alt', (el) => {
     const i = Number(el.dataset.i);
     const ok = i === q.correct;

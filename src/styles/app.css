@@ -1183,3 +1183,93 @@ button.buy {
   filter: grayscale(1);
   opacity: 0.45;
 }
+
+/* ---- Wave 14: title sequence, wipes, star map, landscape phones ---- */
+.logo .fw i {
+  font-style: normal;
+}
+.logo.seq .fw i {
+  display: inline-block;
+  animation: letterdrop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.logo.seq > span:last-child {
+  display: inline-block;
+  animation: runzoom 0.6s 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes letterdrop {
+  from {
+    transform: translateY(-60px) rotate(-12deg);
+    opacity: 0;
+  }
+}
+@keyframes runzoom {
+  from {
+    transform: scale(3) skewX(-20deg);
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+.box.wipe {
+  animation: wipe 0.28s steps(7, end);
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.starmap {
+  margin: -6px -6px 12px;
+  text-align: center;
+}
+.starmap canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(5, 217, 232, 0.4);
+  border-radius: 6px;
+  background: #07011a;
+}
+.starmap .keys {
+  margin: 4px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo.seq .fw i,
+  .logo.seq > span:last-child,
+  .box.wipe {
+    animation: none;
+  }
+}
+/* Landscape phones: the game fills the screen; big thumb buttons at the bottom corners. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap > header {
+    display: none;
+  }
+  .wrap {
+    padding: 0;
+  }
+  .stage {
+    max-width: none;
+    border-radius: 0;
+    border-width: 0;
+    box-shadow: none;
+  }
+  .game {
+    height: 100svh;
+  }
+  .scanbtn {
+    width: 76px;
+    height: 76px;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: 70px;
+  }
+  .ov {
+    padding: 8px 8px 8px;
+  }
+  .box {
+    max-width: 560px;
+    padding: 12px 18px;
+  }
+}

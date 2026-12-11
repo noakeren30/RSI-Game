@@ -2,6 +2,7 @@ import { DIFFICULTY_ORDER, isDifficultyId, type DifficultyId } from '../game/dif
 import { ENEMY_ORDER } from '../game/malware';
 import { parseMastery, type Mastery } from '../game/mastery';
 import { BADGES } from '../game/badges';
+import { parseCheckpoint, type Checkpoint } from '../game/checkpoint';
 import {
   COSMETICS,
   DEFAULT_EQUIPPED,
@@ -51,6 +52,8 @@ export interface SaveData {
   badges: string[];
   counters: Record<string, number>;
   daily: { date: string; best: number } | null;
+  /** Wave 14: resume point at the start of the last wave reached. */
+  checkpoint: Checkpoint | null;
 }
 
 export interface ScoreEntry {
@@ -87,6 +90,7 @@ export const defaultSave = (): SaveData => ({
   badges: [],
   counters: {},
   daily: null,
+  checkpoint: null,
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -160,6 +164,7 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         for (const [k, v] of Object.entries(parsed.counters))
           if (/^[a-z]{2,20}$/.test(k) && Number.isInteger(v) && (v as number) >= 0)
             data.counters[k] = v as number;
+      data.checkpoint = parseCheckpoint(parsed.checkpoint);
       const d = parsed.daily;
       if (
         d &&

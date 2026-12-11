@@ -254,6 +254,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** test on a phone in both orientations, and on desktop with a gamepad.
 - **Done when:** no tester needs help finding anything, on any device.
 
+**Status:** ✅ Built: title sequence (letters drop in once per visit), CRT wipes, star-chart sector map in debriefs, landscape phone layout, gamepad (standard mapping), vibration (follows the screen-shake setting), checkpoint resume (start of each wave, kept a week, not for daily or training). ⏳ Device test: see [playtests/wave-14.md](playtests/wave-14.md).
+
 ### Wave 15: Soundtrack and voice
 *Goal: a soundtrack people hum afterwards.*
 - **UI and UX:**

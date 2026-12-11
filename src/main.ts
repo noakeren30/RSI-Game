@@ -21,6 +21,8 @@ import {
 } from './game/hangar';
 import { hangarScreen } from './ui/hangar';
 import { dailySeed, dateKey } from './game/daily';
+import type { Checkpoint } from './game/checkpoint';
+import { buzz, Pad } from './input/gamepad';
 import { COUNTER_BADGES, unlock } from './game/badges';
 import { renderBadges } from './ui/badges';
 import { adaptSummary } from './game/adaptive';
@@ -186,7 +188,15 @@ async function boot(): Promise<void> {
     daily = true;
     beginRun();
   };
-  const beginRun = () => {
+  /** Wave 14: resume from the saved wave checkpoint. */
+  const resumeRun = () => {
+    const cp = save.checkpoint;
+    if (!cp) return startRun();
+    daily = false;
+    diffId = cp.diff;
+    beginRun(cp);
+  };
+  const beginRun = (cp?: Checkpoint) => {
     audio.unlock();
     if (state === 'demo') stopDemo();
     if (!save.trainingDone) return startTraining();
@@ -202,7 +212,7 @@ async function boot(): Promise<void> {
     } else {
       game.adaptive = save.adaptive;
       game.priority = (m) => priority(save.mastery, m, save.runs);
-      game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades));
+      game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades), cp);
     }
     commander.newRun();
     recorder.startRun(daily ? 'pilot' : diffId);
@@ -232,6 +242,9 @@ async function boot(): Promise<void> {
       () => openHangar(showTitle),
       startDaily,
       save.daily?.date === dateKey() ? save.daily.best : null,
+      save.checkpoint
+        ? { wave: save.checkpoint.wave, diff: save.checkpoint.diff, onResume: resumeRun }
+        : null,
     );
   };
 
@@ -420,6 +433,7 @@ async function boot(): Promise<void> {
       game.world.wave,
     );
     save.credits += lastEarned;
+    save.checkpoint = null;
     recorder.endRun(reason);
     if (playOverSound) sfx.over();
     music.play('title');
@@ -500,6 +514,10 @@ async function boot(): Promise<void> {
         game.startWave();
         setState('play');
       },
+      {
+        names: content.sectors.map((x) => x.name),
+        next: Math.min(game.world.wave, content.sectors.length - 1),
+      },
     );
   };
 
@@ -567,6 +585,18 @@ async function boot(): Promise<void> {
   game.events.on('mistake', (e) => learn(e.msg, false));
   game.events.on('waveStart', (e) => {
     if (state === 'demo') return;
+    const w = game.world;
+    if (!daily && !w.training && e.wave >= 2) {
+      save.checkpoint = {
+        diff: diffId,
+        wave: e.wave,
+        score: w.score,
+        lives: w.lives,
+        takeover: Math.min(0.99, w.takeover),
+        at: Date.now(),
+      };
+      writeSave(save);
+    }
     music.play('sector', SECTOR_KEYS[Math.min(e.wave, SECTOR_KEYS.length) - 1]);
   });
   game.events.on('mistake', (e) => {
@@ -756,15 +786,31 @@ async function boot(): Promise<void> {
   const freeze = (s: number) => (hitStop = Math.max(hitStop, s));
   game.events.on('threatBlocked', () => freeze(FEEL.hitStop.threatBlocked));
   game.events.on('bossCracked', () => freeze(FEEL.hitStop.bossCracked));
-  game.events.on('playerHit', () => freeze(FEEL.hitStop.playerHit));
+  game.events.on('playerHit', () => {
+    freeze(FEEL.hitStop.playerHit);
+    if (state !== 'demo') buzz([60, 40, 90], save.shake);
+  });
+  game.events.on('mistake', () => state !== 'demo' && buzz(120, save.shake));
+  game.events.on('bossDefeated', () => state !== 'demo' && buzz([40, 30, 40, 30, 200], save.shake));
+  const pad = new Pad();
+  let padIn = pad.poll();
   game.events.on('bossDefeated', () => freeze(FEEL.hitStop.bossDefeated));
 
   // ------------------------------------------------------------ main loop
 
   const loop = new FixedLoop((dt) => {
     if (state !== 'play' && state !== 'demo') return false;
+    const base = padIn.connected
+      ? {
+          ...input,
+          left: input.left || padIn.left,
+          right: input.right || padIn.right,
+          fire: input.fire || padIn.fire,
+          scan: input.scan || padIn.scan,
+        }
+      : input;
     const control =
-      state === 'demo' ? autopilot(game.world) : save.autoFire ? { ...input, fire: true } : input;
+      state === 'demo' ? autopilot(game.world) : save.autoFire ? { ...base, fire: true } : base;
     game.update(dt, control);
     return state === 'play' || state === 'demo';
   });
@@ -777,6 +823,21 @@ async function boot(): Promise<void> {
       H = h;
       renderer.resize(W, H);
       game.resize(W, H);
+    }
+    padIn = pad.poll();
+    if (padIn.connected) {
+      if (padIn.startPressed) {
+        if (state === 'play') pause();
+        else if (state === 'paused') unpause();
+      }
+      // A presses the main button on any menu screen.
+      if (padIn.aPressed && state !== 'play' && state !== 'demo') {
+        const b = document.querySelector<HTMLButtonElement>(
+          '#box button:focus, #box #resume, #box #go, #box button.start',
+        );
+        b?.click();
+      }
+      if (padIn.aPressed && state === 'demo') endDemo();
     }
     if (hitStop > 0) hitStop -= dt;
     else loop.advance(dt);
