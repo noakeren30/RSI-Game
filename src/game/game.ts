@@ -1,0 +1,414 @@
+import type { BossDef, Content, Message, Quiz, Sector } from '../../content/schema';
+import { Emitter } from '../core/events';
+import { Rng } from '../core/rng';
+import { BOSS_REST_Y, bossRadii, createBoss } from './boss/boss';
+import { fireAttack } from './boss/patterns';
+import { circlesOverlap, pointInEllipse, pointInRect } from './collisions';
+import type { Difficulty } from './difficulty';
+import {
+  bossHealth,
+  buildWave,
+  droneDelay,
+  messageSpeed,
+  POINTS,
+  sectorForWave,
+  spawnGap,
+} from './waves';
+import { createWorld, remove, type MessageShip, type World } from './world';
+
+export type MistakeKind = 'blockedSafe' | 'missedThreat';
+export type GameOverReason = 'lives' | 'takeover';
+
+/** Everything the rest of the app can react to. Positions are in game pixels. */
+export type GameEvents = {
+  shoot: { x: number; y: number };
+  waveStart: { wave: number; sector: Sector };
+  threatBlocked: { x: number; y: number; msg: Message; points: number };
+  safeApproved: { x: number; y: number; msg: Message; points: number };
+  /** The game pauses on this event. */
+  mistake: { msg: Message; kind: MistakeKind; x: number; y: number; gameOver: GameOverReason | null };
+  learned: { msg: Message };
+  dronePopped: { x: number; y: number; points: number };
+  playerHit: { x: number; y: number; cause: 'drone' | 'boss' };
+  extraLife: { lives: number };
+  /** The game pauses on this event. */
+  bossIntro: { boss: BossDef };
+  bossShot: { x: number; y: number };
+  bossHit: { x: number; y: number; cracked: boolean };
+  bossCracked: { x: number; y: number };
+  bossDefeated: { x: number; y: number; boss: BossDef; bonus: number };
+  /** The game pauses on this event. */
+  bossExploded: { x: number; y: number; boss: BossDef; bonus: number };
+  /** The game pauses on this event. */
+  gameOver: { reason: GameOverReason };
+};
+
+export interface Input {
+  left: boolean;
+  right: boolean;
+  fire: boolean;
+  /** Pointer x in game pixels while pressed, otherwise null. */
+  pointerX: number | null;
+}
+
+/** Returns how many lines a card's text wraps to at the given width. */
+export type MeasureLines = (text: string, wrapWidth: number) => number;
+
+const CARD_LINE = 22;
+const CARD_PAD = 30;
+
+/**
+ * All game rules. Knows nothing about the canvas or the DOM: it updates a World
+ * and emits events, so it can be unit-tested headless.
+ */
+export class Game {
+  readonly events = new Emitter<GameEvents>();
+  world!: World;
+  private halted = false;
+
+  constructor(
+    private readonly content: Content,
+    private readonly measureLines: MeasureLines,
+    private W = 600,
+    private H = 700,
+  ) {}
+
+  newRun(diff: Difficulty, seed: number = Date.now()): void {
+    this.world = createWorld(
+      diff,
+      this.W,
+      this.H,
+      new Rng(seed),
+      this.content.sectors[0],
+      this.content.quiz,
+      POINTS.extraLifeEvery,
+    );
+    this.startWave();
+  }
+
+  resize(W: number, H: number): void {
+    this.W = W;
+    this.H = H;
+    if (!this.world) return;
+    this.world.W = W;
+    this.world.H = H;
+    this.world.player.y = H - 60;
+    this.world.player.x = Math.min(this.world.player.x, W - 24);
+  }
+
+  startWave(): void {
+    const w = this.world;
+    w.wave++;
+    w.sector = sectorForWave(w.wave, this.content.sectors);
+    w.queue = buildWave(w.sector, w.diff, this.content.messages, w.used, w.rng);
+    w.spawnTimer = 1.5;
+    w.banner = 2.6;
+    w.bossDone = false;
+    this.events.emit('waveStart', { wave: w.wave, sector: w.sector });
+  }
+
+  nextQuiz(): Quiz {
+    const w = this.world;
+    if (!w.quizDeck.length) w.quizDeck = w.rng.shuffle([...this.content.quiz]);
+    return w.quizDeck.shift()!;
+  }
+
+  answerQuiz(correct: boolean): void {
+    const w = this.world;
+    w.doubleShot = correct;
+    if (!correct) return;
+    w.lives = Math.min(w.diff.maxLives, w.lives + 1);
+    w.takeover = Math.max(0, w.takeover - 15);
+    this.addScore(POINTS.quizCorrect);
+  }
+
+  /** Advances the simulation by dt seconds. Stops early when an event pauses the game. */
+  update(dt: number, input: Input): void {
+    const w = this.world;
+    this.halted = false;
+    w.time += dt;
+    if (w.banner > 0) w.banner -= dt;
+    if (w.player.invulnerable > 0) w.player.invulnerable -= dt;
+
+    this.movePlayer(dt, input);
+    this.fire(dt, input);
+    for (const b of w.bullets) b.y -= 640 * dt;
+    w.bullets = w.bullets.filter((b) => b.y > -10);
+
+    if (w.boss) this.updateBoss(dt);
+    if (this.halted) return;
+    if (w.banner <= 0 && !w.boss) this.spawn(dt);
+    this.updateShips(dt);
+    if (this.halted) return;
+    this.updateDrones(dt);
+    if (this.halted) return;
+    this.updateShots(dt);
+    if (this.halted) return;
+
+    if (!w.queue.length && !w.ships.length && w.banner <= 0 && !w.boss && !w.bossDone) {
+      this.prepareBoss();
+    }
+  }
+
+  // ---------------------------------------------------------------- internals
+
+  private halt<K extends keyof GameEvents>(type: K, payload: GameEvents[K]): void {
+    this.halted = true;
+    this.events.emit(type, payload);
+  }
+
+  private addScore(points: number): void {
+    const w = this.world;
+    w.score += points;
+    while (w.score >= w.nextExtraLife) {
+      w.nextExtraLife += POINTS.extraLifeEvery;
+      if (w.lives < w.diff.maxLives) {
+        w.lives++;
+        this.events.emit('extraLife', { lives: w.lives });
+      }
+    }
+  }
+
+  private loseLife(x: number, y: number, cause: 'drone' | 'boss'): void {
+    const w = this.world;
+    w.lives--;
+    this.events.emit('playerHit', { x, y, cause });
+    if (w.lives <= 0) this.halt('gameOver', { reason: 'lives' });
+  }
+
+  private movePlayer(dt: number, input: Input): void {
+    const p = this.world.player;
+    if (input.pointerX !== null) {
+      const d = input.pointerX - p.x;
+      p.x += Math.sign(d) * Math.min(Math.abs(d), 520 * dt);
+    } else {
+      p.x += ((input.right ? 1 : 0) - (input.left ? 1 : 0)) * 380 * dt;
+    }
+    p.x = Math.max(24, Math.min(this.world.W - 24, p.x));
+  }
+
+  private fire(dt: number, input: Input): void {
+    const w = this.world;
+    const p = w.player;
+    p.cooldown -= dt;
+    if (!(input.fire || input.pointerX !== null) || p.cooldown > 0) return;
+    p.cooldown = w.doubleShot ? 0.15 : 0.24;
+    if (w.doubleShot) w.bullets.push({ x: p.x - 10, y: p.y - 14 }, { x: p.x + 10, y: p.y - 14 });
+    else w.bullets.push({ x: p.x, y: p.y - 22 });
+    this.events.emit('shoot', { x: p.x, y: p.y });
+  }
+
+  private spawnShip(msg: Message): MessageShip {
+    const w = this.world;
+    const cw = Math.min(w.W * 0.7, 290);
+    const h = this.measureLines(msg.text, cw - 24) * CARD_LINE + CARD_PAD;
+    const ship: MessageShip = {
+      msg,
+      x: cw / 2 + 10 + w.rng.next() * Math.max(0, w.W - cw - 20),
+      y: -h - 30,
+      w: cw,
+      h,
+      trick: false,
+    };
+    w.ships.push(ship);
+    return ship;
+  }
+
+  private spawn(dt: number): void {
+    const w = this.world;
+    w.spawnTimer -= dt;
+    if (w.spawnTimer <= 0 && w.queue.length && w.ships.length < 2) {
+      this.spawnShip(w.queue.shift()!);
+      w.spawnTimer = spawnGap(w.wave, w.diff);
+    }
+    w.droneTimer -= dt;
+    if (w.droneTimer <= 0) {
+      w.droneTimer = droneDelay(w.wave, w.diff, w.rng);
+      w.drones.push({
+        x: w.rng.range(20, w.W - 20),
+        y: -20,
+        r: w.rng.range(9, 13),
+        vx: w.rng.range(-30, 30),
+        vy: (70 + w.rng.range(0, 50) + w.wave * 8) * w.diff.speed,
+        spin: w.rng.range(0, 6),
+      });
+    }
+  }
+
+  private mistake(msg: Message, kind: MistakeKind, x: number, y: number): void {
+    const w = this.world;
+    let gameOver: GameOverReason | null = null;
+    if (kind === 'missedThreat') {
+      w.takeover = Math.min(100, w.takeover + w.diff.takeoverPerMiss);
+      if (w.takeover >= 100) gameOver = 'takeover';
+    } else {
+      w.lives--;
+      if (w.lives <= 0) gameOver = 'lives';
+    }
+    this.halt('mistake', { msg, kind, x, y, gameOver });
+  }
+
+  private updateShips(dt: number): void {
+    const w = this.world;
+    const speed = messageSpeed(w.wave, w.diff);
+    for (const s of w.ships) s.y += speed * dt;
+
+    for (const s of [...w.ships]) {
+      const rect = { x: s.x - s.w / 2, y: s.y, w: s.w, h: s.h + 24 };
+      const hit = w.bullets.find((b) => pointInRect(b.x, b.y, rect, 4));
+      if (hit) {
+        remove(w.bullets, hit);
+        remove(w.ships, s);
+        this.events.emit('learned', { msg: s.msg });
+        const cy = s.y + s.h / 2;
+        if (s.msg.threat) {
+          this.addScore(POINTS.threatBlocked);
+          this.events.emit('threatBlocked', { x: s.x, y: cy, msg: s.msg, points: POINTS.threatBlocked });
+          if (s.trick && w.boss) this.crackArmour();
+        } else {
+          this.mistake(s.msg, 'blockedSafe', s.x, cy);
+          return;
+        }
+      } else if (s.y > w.player.y - 10) {
+        remove(w.ships, s);
+        this.events.emit('learned', { msg: s.msg });
+        if (s.msg.threat) {
+          this.mistake(s.msg, 'missedThreat', w.player.x, w.player.y);
+          return;
+        }
+        this.addScore(POINTS.safeApproved);
+        this.events.emit('safeApproved', {
+          x: s.x,
+          y: w.player.y - 40,
+          msg: s.msg,
+          points: POINTS.safeApproved,
+        });
+      }
+    }
+  }
+
+  private updateDrones(dt: number): void {
+    const w = this.world;
+    for (const d of w.drones) {
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      if (d.x < 10 || d.x > w.W - 10) d.vx *= -1;
+    }
+    for (const d of [...w.drones]) {
+      const hit = w.bullets.find((b) => circlesOverlap(b.x, b.y, 6, d.x, d.y, d.r));
+      if (hit) {
+        remove(w.bullets, hit);
+        remove(w.drones, d);
+        this.addScore(POINTS.drone);
+        this.events.emit('dronePopped', { x: d.x, y: d.y, points: POINTS.drone });
+        continue;
+      }
+      if (circlesOverlap(w.player.x, w.player.y, 18, d.x, d.y, d.r)) {
+        remove(w.drones, d);
+        this.loseLife(d.x, d.y, 'drone');
+        if (this.halted) return;
+      }
+    }
+    w.drones = w.drones.filter((d) => d.y < w.H + 30);
+  }
+
+  private updateShots(dt: number): void {
+    const w = this.world;
+    for (const s of w.shots) {
+      s.x += s.vx * dt + (s.kind === 'code' ? Math.sin(w.time * 10 + s.phase) * 90 * dt : 0);
+      s.y += s.vy * dt;
+    }
+    for (const s of [...w.shots]) {
+      if (w.player.invulnerable <= 0 && circlesOverlap(w.player.x, w.player.y, 12, s.x, s.y, 6)) {
+        remove(w.shots, s);
+        w.player.invulnerable = 1.2;
+        this.loseLife(w.player.x, w.player.y, 'boss');
+        if (this.halted) return;
+      }
+    }
+    w.shots = w.shots.filter((s) => s.y < w.H + 20 && s.y > -40 && s.x > -20 && s.x < w.W + 20);
+  }
+
+  private prepareBoss(): void {
+    const w = this.world;
+    const def = this.content.bosses.find((b) => b.id === w.sector.boss)!;
+    w.boss = createBoss(def, bossHealth(def.health, w.wave, w.diff), w.W);
+    w.drones = [];
+    w.shots = [];
+    this.halt('bossIntro', { boss: def });
+  }
+
+  private crackArmour(): void {
+    const b = this.world.boss;
+    if (!b || b.dying > 0) return;
+    b.exposed = 4;
+    this.events.emit('bossCracked', { x: b.x, y: b.y + 70 });
+    this.damageBoss(Math.round(b.max * 0.12));
+  }
+
+  private damageBoss(n: number): void {
+    const w = this.world;
+    const b = w.boss;
+    if (!b || b.dying > 0) return;
+    b.hp -= n;
+    b.flash = 0.08;
+    if (b.hp > 0) return;
+    b.hp = 0;
+    b.dying = 1.6;
+    w.ships = [];
+    w.shots = [];
+    b.bonus = POINTS.bossBonus(w.wave);
+    this.addScore(b.bonus);
+    this.events.emit('bossDefeated', { x: b.x, y: b.y, boss: b.def, bonus: b.bonus });
+  }
+
+  private updateBoss(dt: number): void {
+    const w = this.world;
+    const b = w.boss!;
+    const [rx, ry] = bossRadii(w.W);
+    b.t += dt;
+
+    if (b.dying > 0) {
+      b.dying -= dt;
+      if (b.dying <= 0) {
+        w.boss = null;
+        w.bossDone = true;
+        w.shots = [];
+        this.halt('bossExploded', { x: b.x, y: b.y, boss: b.def, bonus: b.bonus });
+      }
+      return;
+    }
+
+    b.y += (BOSS_REST_Y - b.y) * Math.min(1, dt * 1.5);
+    b.x = w.W / 2 + Math.sin(b.t * 0.7) * (w.W / 2 - rx - 14);
+    if (b.exposed > 0) b.exposed -= dt;
+    if (b.flash > 0) b.flash -= dt;
+
+    if (b.y > 70) {
+      b.attackTimer -= dt;
+      if (b.attackTimer <= 0) {
+        b.attackTimer = fireAttack(b, b.def.pattern, w);
+        this.events.emit('bossShot', { x: b.x, y: b.y });
+      }
+      b.cardTimer -= dt;
+      if (b.cardTimer <= 0 && !w.ships.length) {
+        const pool = this.content.messages.filter((m) => b.def.pool.includes(m.sector));
+        const wantThreat = w.rng.chance(0.7);
+        const candidates = pool.filter((m) => m.threat === wantThreat);
+        const ship = this.spawnShip(w.rng.pick(candidates.length ? candidates : pool));
+        ship.x = Math.max(ship.w / 2 + 10, Math.min(w.W - ship.w / 2 - 10, b.x));
+        ship.y = b.y + ry - 10;
+        ship.trick = true;
+        b.cardTimer = 5.5;
+      }
+    }
+
+    w.bullets = w.bullets.filter((u) => {
+      if (b.dying > 0 || !pointInEllipse(u.x, u.y, b.x, b.y, rx, ry)) return true;
+      const cracked = b.exposed > 0;
+      this.damageBoss(cracked ? 2 : 1);
+      this.events.emit('bossHit', { x: u.x, y: u.y, cracked });
+      return false;
+    });
+  }
+}
