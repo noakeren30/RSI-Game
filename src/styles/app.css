@@ -372,3 +372,114 @@ kbd {
     font-size: 20px;
   }
 }
+
+/* ---- Attract mode ---- */
+.attract {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+  font-family: 'Press Start 2P', monospace;
+  color: var(--yellow, #f9c80e);
+  text-shadow:
+    0 0 8px rgba(249, 200, 14, 0.8),
+    3px 3px 0 #ff2a6d;
+}
+.attract[hidden] {
+  display: none;
+}
+.attract p {
+  margin: 0 0 14px;
+  font-size: 12px;
+}
+.attract .blink {
+  font-size: 22px;
+  animation: blink 1s steps(2, start) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .attract .blink {
+    animation: none;
+  }
+}
+
+/* ---- Playtester copy button on game over ---- */
+.tester {
+  margin-top: 18px;
+  font-size: 16px;
+  opacity: 0.75;
+}
+.linkbtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  min-height: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- Dev / playtest panel ---- */
+.devpanel {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 50;
+  width: 300px;
+  padding: 10px;
+  border: 1px solid #05d9e8;
+  border-radius: 6px;
+  background: rgba(13, 2, 33, 0.92);
+  color: #e6e0ff;
+  font:
+    13px/1.35 ui-monospace,
+    Menlo,
+    monospace;
+}
+.devpanel[hidden] {
+  display: none;
+}
+.devhead {
+  margin: 0 0 6px;
+  color: #f9c80e;
+  font-weight: 700;
+}
+.devhead span {
+  float: right;
+  color: #9a8fc0;
+  font-weight: 400;
+}
+.devstats {
+  margin: 0 0 8px;
+  white-space: pre;
+  font: inherit;
+}
+.devrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.devpanel input {
+  width: 52px;
+  font: inherit;
+  background: #1a0b3a;
+  color: inherit;
+  border: 1px solid #5a4a8a;
+}
+.devpanel button {
+  font: inherit;
+  padding: 3px 8px;
+  min-height: 0;
+  background: #2a1458;
+  color: #e6e0ff;
+  border: 1px solid #05d9e8;
+  border-radius: 4px;
+  box-shadow: none;
+  cursor: pointer;
+}

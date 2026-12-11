@@ -6,11 +6,15 @@ import { Sfx } from './audio/sfx';
 import { FixedLoop } from './core/loop';
 import type { AppState } from './core/state';
 import { DIFFICULTIES, type DifficultyId } from './game/difficulty';
+import { autopilot } from './game/autopilot';
 import { FEEL } from './game/feel';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
+import { SessionRecorder } from './playtest/recorder';
+import { sessionReport } from './playtest/report';
 import { Renderer } from './render/renderer';
 import { loadSave, writeSave } from './storage/save';
+import { copyText, DevPanel, devPanelEnabled } from './ui/devPanel';
 import { FieldGuide } from './ui/fieldGuide';
 import { Overlay } from './ui/overlay';
 import {
@@ -23,6 +27,10 @@ import {
 } from './ui/screens';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** Seconds idle on the title before the attract-mode demo starts, and how long it runs. */
+const ATTRACT_AFTER = 20;
+const DEMO_LENGTH = 75;
 
 /** Music climbs in key as NEUROTRON levels up. */
 const SECTOR_KEYS = [0, 2, 3, 5, 7];
@@ -42,6 +50,8 @@ async function boot(): Promise<void> {
   const save = loadSave();
   let diffId: DifficultyId = save.difficulty;
   let state: AppState = 'loading';
+  let idleSince = performance.now();
+  let demoEnds = 0;
 
   await waitForFonts();
   const renderer = new Renderer();
@@ -60,9 +70,11 @@ async function boot(): Promise<void> {
   const input = new InputState(host, () => renderer.size[0]);
   renderer.bind(game.events);
   sfx.bind(game.events);
+  const recorder = new SessionRecorder();
+  recorder.bind(game.events, () => game.world.time);
   if (import.meta.env.DEV) {
     // Dev-only console hook for testing (e.g. __firewall.game.world). Stripped from production builds.
-    (window as unknown as Record<string, unknown>).__firewall = { game, renderer, music };
+    (window as unknown as Record<string, unknown>).__firewall = { game, renderer, music, recorder };
   }
 
   // ------------------------------------------------------------ state changes
@@ -70,6 +82,7 @@ async function boot(): Promise<void> {
   const setState = (s: AppState) => {
     state = s;
     input.enabled = s === 'play';
+    idleSince = performance.now();
     if (s !== 'play') input.clear();
   };
 
@@ -93,8 +106,10 @@ async function boot(): Promise<void> {
 
   const startRun = () => {
     audio.unlock();
+    if (state === 'demo') stopDemo();
     renderer.reset();
     game.newRun(DIFFICULTIES[diffId]);
+    recorder.startRun(diffId);
     renderer.hiScore = save.best[diffId];
     overlay.hide();
     setState('play');
@@ -106,8 +121,37 @@ async function boot(): Promise<void> {
     titleScreen(overlay, diffId, save.best[diffId], startRun, pickDifficulty);
   };
 
+  // ------------------------------------------------------------ attract mode
+
+  const attract = $('attract');
+  const startDemo = () => {
+    recorder.enabled = false;
+    sfx.enabled = false;
+    renderer.reset();
+    game.newRun(DIFFICULTIES.pilot);
+    renderer.hiScore = save.best.pilot;
+    overlay.hide();
+    attract.hidden = false;
+    setState('demo');
+    demoEnds = performance.now() + DEMO_LENGTH * 1000;
+  };
+  const stopDemo = () => {
+    recorder.enabled = true;
+    sfx.enabled = true;
+    attract.hidden = true;
+  };
+  const endDemo = () => {
+    stopDemo();
+    renderer.reset();
+    showTitle();
+  };
+
+  const copyJson = () => copyText(recorder.toJSON());
+
   const endGame = (reason: GameOverReason) => {
     setState('gameOver');
+    recorder.progress(game.world.time, game.world.wave, game.world.score);
+    recorder.endRun(reason);
     sfx.over();
     music.play('title');
     const w = game.world;
@@ -129,6 +173,7 @@ async function boot(): Promise<void> {
       },
       startRun,
       pickDifficulty,
+      copyJson,
     );
   };
 
@@ -140,6 +185,7 @@ async function boot(): Promise<void> {
       game.nextQuiz(),
       (ok) => {
         game.answerQuiz(ok);
+        recorder.quiz(ok);
         if (ok) sfx.right();
         else sfx.wrong();
       },
@@ -153,33 +199,47 @@ async function boot(): Promise<void> {
 
   // ------------------------------------------------------------ game events
 
-  game.events.on('learned', (e) => guide.add(e.msg));
+  game.events.on('learned', (e) => {
+    if (state !== 'demo') guide.add(e.msg);
+  });
   game.events.on('waveStart', (e) => {
+    if (state === 'demo') return;
     music.play('sector', SECTOR_KEYS[Math.min(e.wave, SECTOR_KEYS.length) - 1]);
   });
   game.events.on('mistake', (e) => {
+    if (state === 'demo') {
+      if (e.gameOver) endDemo();
+      return;
+    }
     setState('lesson');
+    recorder.lessonShown();
     const w = game.world;
     const cost =
       e.kind === 'missedThreat'
         ? `Takeover +${w.diff.takeoverPerMiss}% (now ${w.takeover}%)`
         : `−1 life (${Math.max(0, w.lives)} left)`;
     lessonCard(overlay, e.msg, e.kind, cost, !!e.gameOver, () => {
+      recorder.lessonClosed();
       if (e.gameOver) endGame(e.gameOver);
       else resume();
     });
   });
   game.events.on('bossIntro', (e) => {
+    if (state === 'demo') return;
     setState('bossIntro');
     music.play('boss', SECTOR_KEYS[Math.min(game.world.wave, SECTOR_KEYS.length) - 1]);
     bossIntroScreen(overlay, e.boss, resume);
   });
   game.events.on('bossExploded', (e) => {
+    if (state === 'demo') {
+      game.startWave();
+      return;
+    }
     setState('bossWin');
     music.play('title');
     bossWinScreen(overlay, e.boss, e.bonus, briefing);
   });
-  game.events.on('gameOver', (e) => endGame(e.reason));
+  game.events.on('gameOver', (e) => (state === 'demo' ? endDemo() : endGame(e.reason)));
 
   // ------------------------------------------------------------ sound controls
 
@@ -227,13 +287,56 @@ async function boot(): Promise<void> {
     tvBtn.blur();
   });
   drawTv();
-  addEventListener('pointerdown', () => audio.unlock());
+  // Any input counts as activity; during the demo it returns to the title.
+  const activity = (e: Event) => {
+    idleSince = performance.now();
+    if (state === 'demo') {
+      e.preventDefault();
+      endDemo();
+    }
+  };
+  addEventListener('pointerdown', (e) => {
+    audio.unlock();
+    activity(e);
+  });
+  addEventListener('wheel', () => (idleSince = performance.now()), { passive: true });
   addEventListener('keydown', (e) => {
     audio.unlock();
+    if (e.key === '`' && devPanel) {
+      devPanel.toggle();
+      return;
+    }
+    activity(e);
     if ((e.key === 'm' || e.key === 'M') && !e.repeat) toggleMute();
     if ((e.key === 'c' || e.key === 'C') && !e.repeat) toggleClean();
   });
   drawSnd();
+
+  // ------------------------------------------------------------ dev / playtest panel
+
+  const inRun = () =>
+    state !== 'title' && state !== 'loading' && state !== 'gameOver' && state !== 'demo';
+  const devPanel = devPanelEnabled()
+    ? new DevPanel({
+        goToWave: (n) => {
+          if (!inRun()) startRun();
+          overlay.hide();
+          setState('play');
+          game.debugGoToWave(n);
+        },
+        bossNow: () => {
+          if (!inRun()) startRun();
+          overlay.hide();
+          setState('play');
+          game.debugBossNow();
+        },
+        set: (lives, takeover) => {
+          if (inRun()) game.debugSet(lives, takeover);
+        },
+        copyReport: () => copyText(sessionReport(recorder.session)),
+        copyJson,
+      })
+    : null;
 
   // ------------------------------------------------------------ hit-stop
 
@@ -248,9 +351,9 @@ async function boot(): Promise<void> {
   // ------------------------------------------------------------ main loop
 
   const loop = new FixedLoop((dt) => {
-    if (state !== 'play') return false;
-    game.update(dt, input);
-    return state === 'play';
+    if (state !== 'play' && state !== 'demo') return false;
+    game.update(dt, state === 'demo' ? autopilot(game.world) : input);
+    return state === 'play' || state === 'demo';
   });
 
   renderer.app.ticker.add((ticker) => {
@@ -264,9 +367,32 @@ async function boot(): Promise<void> {
     }
     if (hitStop > 0) hitStop -= dt;
     else loop.advance(dt);
+    const now = performance.now();
     const showWorld = state !== 'title' && state !== 'loading';
-    renderer.render(showWorld ? game.world : null, dt, performance.now() / 1000, state === 'play');
+    const running = state === 'play' || state === 'demo';
+    renderer.render(showWorld ? game.world : null, dt, now / 1000, running);
+
+    if (state === 'title' && now - idleSince > ATTRACT_AFTER * 1000) startDemo();
+    if (state === 'demo' && now > demoEnds) endDemo();
+    if (state === 'play') {
+      const w = game.world;
+      recorder.progress(w.time, w.wave, w.score);
+    }
+    if (now - lastSample > 500) {
+      lastSample = now;
+      const fps = Math.round(renderer.app.ticker.FPS);
+      if (state === 'play') recorder.sampleFps(fps);
+      const live = inRun();
+      devPanel?.update({
+        fps,
+        state,
+        run: recorder.current,
+        lives: live ? game.world.lives : null,
+        takeover: live ? game.world.takeover : null,
+      });
+    }
   });
+  let lastSample = 0;
 
   showTitle();
 }

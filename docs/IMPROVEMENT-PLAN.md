@@ -87,6 +87,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** testers call it "so 80s" unprompted, and it holds 60 fps on a mid-range phone.
 
 ### Wave 2: Playtest kit and arcade attract mode
+**Status:** ✅ Built (attract mode, playtest panel, debug controls, session recorder, report, template). ⏳ First human session still to do: see [playtests/wave-02.md](playtests/wave-02.md).
+
 *Goal: measure fun, and make the cabinet sell itself.*
 - **UI and UX:**
   - **Attract mode:** after 20 idle seconds on the title, a demo plays with "INSERT COIN" blinking.

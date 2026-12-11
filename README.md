@@ -99,6 +99,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 ### Controls
 
 - **Keyboard:** ← → or A / D to fly, hold Space to fire, M to mute, C to switch CRT effects off (clean screen).
+- **Playtesting:** add `?debug` to the address and press ` for the playtest panel (stats, debug controls, copy report). See [the playtest template](docs/playtests/TEMPLATE.md).
 - **Touch or mouse:** press and drag to fly. You fire while pressing.
 
 ---
@@ -248,7 +249,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
-| M2: Arcade feel | 🚧 In progress | Waves 1–4. Wave 1 (Max neon) is built; its human fun test is pending |
+| M2: Arcade feel | 🚧 In progress | Waves 1–4. Waves 1 (Max neon) and 2 (playtest kit, attract mode) are built; human fun tests are pending |
 | M3: Learning layer | Planned | Waves 5–11 |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |

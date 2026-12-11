@@ -4,6 +4,9 @@ import type { AudioEngine } from './engine';
 
 /** Synthesized arcade sound effects, triggered by game events. */
 export class Sfx {
+  /** Off during the silent attract-mode demo. */
+  enabled = true;
+
   constructor(private readonly a: AudioEngine) {}
 
   private now(): number {
@@ -62,20 +65,24 @@ export class Sfx {
   coin = () => this.notes([988, 1319], 0.06, 'square', 0.07);
 
   bind(events: Emitter<GameEvents>): void {
-    events.on('shoot', this.shoot);
-    events.on('threatBlocked', this.block);
-    events.on('safeApproved', this.approve);
-    events.on('mistake', this.mistake);
-    events.on('dronePopped', this.pop);
-    events.on('playerHit', this.hit);
-    events.on('extraLife', this.extraLife);
-    events.on('waveStart', this.wave);
-    events.on('bossIntro', this.bossIntro);
-    events.on('bossShot', this.bossShot);
-    events.on('bossHit', () => {
+    const on = <K extends keyof GameEvents>(type: K, fn: (e: GameEvents[K]) => void) =>
+      events.on(type, (e) => {
+        if (this.enabled) fn(e);
+      });
+    on('shoot', this.shoot);
+    on('threatBlocked', this.block);
+    on('safeApproved', this.approve);
+    on('mistake', this.mistake);
+    on('dronePopped', this.pop);
+    on('playerHit', this.hit);
+    on('extraLife', this.extraLife);
+    on('waveStart', this.wave);
+    on('bossIntro', this.bossIntro);
+    on('bossShot', this.bossShot);
+    on('bossHit', () => {
       if (Math.random() < 0.3) this.tick();
     });
-    events.on('bossCracked', this.expose);
-    events.on('bossDefeated', this.bossDie);
+    on('bossCracked', this.expose);
+    on('bossDefeated', this.bossDie);
   }
 }

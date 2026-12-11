@@ -142,6 +142,7 @@ export function gameOverScreen(
   },
   onAgain: () => void,
   onPick: (id: DifficultyId) => void,
+  onCopy: () => Promise<boolean>,
 ): void {
   const takeover = opts.reason === 'takeover';
   const ending = TAKEOVER_ENDINGS[Math.floor(Math.random() * TAKEOVER_ENDINGS.length)];
@@ -152,8 +153,12 @@ export function gameOverScreen(
     <p>On <strong>${DIFFICULTIES[opts.diff].name}</strong> you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? '<strong class="hot">New hi-score!</strong>' : `Hi-score: ${fmt(opts.best)}`}</p>
     <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
     ${picker(opts.diff)}
-    <button id="go" class="start">Insert coin · play again</button>`,
+    <button id="go" class="start">Insert coin · play again</button>
+    <p class="tester"><button id="copy" class="linkbtn" type="button">Playtester? Copy session data</button><br><span>It stays on this device until you paste it somewhere.</span></p>`,
   );
   bindPicker(ov, onPick);
   ov.on('#go', onAgain);
+  ov.on('#copy', async (b) => {
+    b.textContent = (await onCopy()) ? 'Copied!' : 'Could not copy';
+  });
 }

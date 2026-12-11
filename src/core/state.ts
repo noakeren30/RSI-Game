@@ -1,3 +1,11 @@
-/** Top-level app states. Only `play` advances the game simulation. */
+/** Top-level app states. Only `play` and the attract-mode `demo` advance the simulation. */
 export type AppState =
-  'loading' | 'title' | 'play' | 'lesson' | 'bossIntro' | 'bossWin' | 'briefing' | 'gameOver';
+  | 'loading'
+  | 'title'
+  | 'demo'
+  | 'play'
+  | 'lesson'
+  | 'bossIntro'
+  | 'bossWin'
+  | 'briefing'
+  | 'gameOver';
