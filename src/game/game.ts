@@ -24,6 +24,8 @@ export type GameOverReason = 'lives' | 'takeover';
 export type GameEvents = {
   shoot: { x: number; y: number };
   waveStart: { wave: number; sector: Sector };
+  /** A message card entered the screen. */
+  cardSpawned: { msg: Message; trick: boolean };
   threatBlocked: { x: number; y: number; msg: Message; points: number };
   safeApproved: { x: number; y: number; msg: Message; points: number };
   /** The game pauses on this event. */
@@ -156,6 +158,37 @@ export class Game {
     }
   }
 
+  // ---------------------------------------------------------------- debug tools
+
+  /** Debug: clears the screen and starts wave n (1-based). */
+  debugGoToWave(n: number): void {
+    const w = this.world;
+    w.wave = Math.max(0, Math.floor(n) - 1);
+    w.ships = [];
+    w.drones = [];
+    w.shots = [];
+    w.bullets = [];
+    w.boss = null;
+    this.startWave();
+  }
+
+  /** Debug: empties the wave so this wave's boss arrives on the next update. */
+  debugBossNow(): void {
+    const w = this.world;
+    w.queue = [];
+    w.ships = [];
+    w.banner = 0;
+    w.boss = null;
+    w.bossDone = false;
+  }
+
+  /** Debug: sets lives (1..maxLives) and takeover (0..99). */
+  debugSet(lives: number, takeover: number): void {
+    const w = this.world;
+    w.lives = Math.max(1, Math.min(w.diff.maxLives, Math.round(lives)));
+    w.takeover = Math.max(0, Math.min(99, Math.round(takeover)));
+  }
+
   // ---------------------------------------------------------------- internals
 
   private halt<K extends keyof GameEvents>(type: K, payload: GameEvents[K]): void {
@@ -218,7 +251,7 @@ export class Game {
     this.events.emit('shoot', { x: p.x, y: p.y });
   }
 
-  private spawnShip(msg: Message): MessageShip {
+  private spawnShip(msg: Message, trick = false): MessageShip {
     const w = this.world;
     const cw = Math.min(w.W * 0.7, 290);
     const h = this.measureLines(msg.text, cw - 24) * CARD_LINE + CARD_PAD;
@@ -228,9 +261,10 @@ export class Game {
       y: -h - 30,
       w: cw,
       h,
-      trick: false,
+      trick,
     };
     w.ships.push(ship);
+    this.events.emit('cardSpawned', { msg, trick });
     return ship;
   }
 
@@ -275,7 +309,9 @@ export class Game {
 
     for (const s of [...w.ships]) {
       const rect = { x: s.x - s.w / 2, y: s.y, w: s.w, h: s.h + 24 };
-      const hit = w.bullets.find((b) => pointInRect(b.x, b.y, rect, 4));
+      // A card can only be shot once some of it is on screen: no blocking what you can't read.
+      const visible = s.y + s.h > 10;
+      const hit = visible && w.bullets.find((b) => pointInRect(b.x, b.y, rect, 4));
       if (hit) {
         remove(w.bullets, hit);
         remove(w.ships, s);
@@ -420,10 +456,9 @@ export class Game {
         const pool = this.content.messages.filter((m) => b.def.pool.includes(m.sector));
         const wantThreat = w.rng.chance(0.7);
         const candidates = pool.filter((m) => m.threat === wantThreat);
-        const ship = this.spawnShip(w.rng.pick(candidates.length ? candidates : pool));
+        const ship = this.spawnShip(w.rng.pick(candidates.length ? candidates : pool), true);
         ship.x = Math.max(ship.w / 2 + 10, Math.min(w.W - ship.w / 2 - 10, b.x));
         ship.y = b.y + ry - 10;
-        ship.trick = true;
         b.cardTimer = 5.5;
       }
     }

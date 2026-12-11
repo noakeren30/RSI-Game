@@ -1,0 +1,77 @@
+import { FEEL } from './feel';
+import type { Input } from './game';
+import type { MessageShip, World } from './world';
+
+/**
+ * A simple AI pilot for the arcade attract mode (and for soak tests).
+ * It reads the answer key, so it plays well: it blocks threats, lets safe cards
+ * through, pops drones, dodges, and fights bosses. It holds fire while a safe card
+ * is in its line of fire or about to appear (a stray bullet can still, rarely, hit one).
+ */
+export function autopilot(w: World): Input {
+  const p = w.player;
+  const above = (s: MessageShip) => s.y + s.h + 24 < p.y && s.y + s.h > -20;
+  const inColumn = (x: number, s: MessageShip) => Math.abs(x - s.x) < s.w / 2 + 16;
+  const safeInColumn = (x: number) => w.ships.some((s) => !s.msg.threat && inColumn(x, s));
+
+  let targetX: number | null = null;
+
+  // 1. The lowest threat card we can hit without a safe card in the way.
+  const threats = w.ships.filter((s) => s.msg.threat && above(s)).sort((a, b) => b.y - a.y);
+  for (const t of threats) {
+    const edge = t.w / 2 - 16;
+    const options = [t.x, t.x - edge, t.x + edge, t.x - edge / 2, t.x + edge / 2]
+      .filter((x) => x > 24 && x < w.W - 24 && !safeInColumn(x))
+      .sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x));
+    if (options.length) {
+      targetX = options[0];
+      break;
+    }
+  }
+  // 2. The boss.
+  // Bosses launch a card from their belly every few seconds: hold fire just before,
+  // so bullets already in flight can't hit a safe card that appears.
+  const cardDue = !!w.boss && !w.ships.length && w.boss.cardTimer < 1;
+  if (targetX === null && w.boss && w.boss.dying <= 0 && !safeInColumn(w.boss.x))
+    targetX = w.boss.x;
+  // 3. The nearest drone.
+  if (targetX === null) {
+    const drone = w.drones
+      .filter((d) => d.y < p.y - 60 && !safeInColumn(d.x))
+      .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    if (drone) targetX = drone.x;
+  }
+
+  // Dodge anything about to hit us.
+  const threatsToShip = [
+    ...w.drones.map((d) => ({ x: d.x, y: d.y, r: d.r + 22 })),
+    ...w.shots.map((s) => ({ x: s.x, y: s.y, r: 26 })),
+  ].filter((o) => o.y < p.y + 10 && o.y > p.y - 130 && Math.abs(o.x - p.x) < o.r);
+  if (threatsToShip.length) {
+    const o = threatsToShip.sort((a, b) => b.y - a.y)[0];
+    let away = o.x > p.x ? -1 : 1;
+    if (p.x + away * 60 < 24 || p.x + away * 60 > w.W - 24) away = -away;
+    targetX = p.x + away * 80;
+  }
+
+  const input: Input = { left: false, right: false, fire: false, pointerX: null };
+  if (targetX !== null) {
+    const d = targetX - p.x;
+    const stopping = (p.vx * p.vx) / (2 * FEEL.brake);
+    const headingThere = Math.sign(p.vx) === Math.sign(d);
+    if (Math.abs(d) > 6 && !(headingThere && Math.abs(d) <= stopping + 4)) {
+      input.left = d < 0;
+      input.right = d > 0;
+    }
+  }
+  // Fire only with a clear, useful shot.
+  const hasTarget =
+    w.ships.some((s) => s.msg.threat && above(s) && inColumn(p.x, s)) ||
+    (!!w.boss && w.boss.dying <= 0 && !cardDue && Math.abs(w.boss.x - p.x) < 60) ||
+    w.drones.some((d) => d.y < p.y - 40 && Math.abs(d.x - p.x) < d.r + 6);
+  // Likewise when a safe card is about to enter: a missed bullet could fly into it.
+  const safeDue =
+    w.ships.length < 2 && w.queue.length > 0 && !w.queue[0].threat && w.spawnTimer < 1.1;
+  input.fire = hasTarget && !safeInColumn(p.x) && !safeDue;
+  return input;
+}

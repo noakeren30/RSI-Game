@@ -180,3 +180,14 @@ describe('Ship feel', () => {
     expect(Math.abs(w.player.x - 400)).toBeLessThan(2);
   });
 });
+
+describe('Fair cards', () => {
+  it('a card above the top of the screen cannot be shot', () => {
+    const { game, w, log } = setup();
+    w.ships.push({ msg: safe, x: 300, y: -80, w: 200, h: 50, trick: false });
+    w.bullets.push({ x: 300, y: -8 });
+    game.update(STEP, idle);
+    expect(log.map((e) => e.type)).not.toContain('mistake');
+    expect(w.ships).toHaveLength(1);
+  });
+});
