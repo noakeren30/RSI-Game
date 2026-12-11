@@ -250,5 +250,113 @@
     ],
     "correct": 1,
     "explain": "Data brokers stitch together what apps and quizzes leak, then sell it. Sharing less shrinks your profile."
+  },
+  {
+    "id": "q-fake-account",
+    "concept": "fake-account",
+    "question": "A 'friend' messages from a brand-new account asking for your login code. What do you do?",
+    "answers": [
+      "Send it, they're your friend",
+      "Check with your friend another way first",
+      "Post the code publicly"
+    ],
+    "correct": 1,
+    "explain": "Copycat accounts pretend to be friends. Check through a way you already trust."
+  },
+  {
+    "id": "q-cyberbullying",
+    "concept": "cyberbullying",
+    "question": "Someone is being bullied in a group chat. What's the best thing to do?",
+    "answers": [
+      "Join in so you're not next",
+      "Don't join in, support them, and tell a trusted adult",
+      "Screenshot it and post it everywhere"
+    ],
+    "correct": 1,
+    "explain": "Be an upstander: don't join in, check on the person, and tell someone who can help."
+  },
+  {
+    "id": "q-block-report-tell",
+    "concept": "block-report-tell",
+    "question": "What are the three steps if someone is mean to you online?",
+    "answers": ["Block, report, tell", "Reply, argue, repeat", "Delete your account forever"],
+    "correct": 0,
+    "explain": "Block them, report them to the platform, and tell someone you trust. It's not your fault."
+  },
+  {
+    "id": "q-viral-hoax",
+    "concept": "viral-hoax",
+    "question": "A shocking post says 'Share now before it's deleted!' What should you do first?",
+    "answers": ["Share it fast", "Check trusted sources first", "Add more scary details"],
+    "correct": 1,
+    "explain": "Hoaxes spread because people share before checking. Pause and look for the original source."
+  },
+  {
+    "id": "q-kindness",
+    "concept": "kindness",
+    "question": "What does an 'upstander' do?",
+    "answers": [
+      "Watches quietly",
+      "Helps or speaks up when someone is targeted",
+      "Starts the rumour"
+    ],
+    "correct": 1,
+    "explain": "Upstanders support people who are targeted, like checking in on them or telling an adult."
+  },
+  {
+    "id": "q-hallucination",
+    "concept": "hallucination",
+    "question": "An AI gives you a source you can't find anywhere. What might have happened?",
+    "answers": [
+      "The AI made it up (a 'hallucination')",
+      "The internet is broken",
+      "It's a secret source"
+    ],
+    "correct": 0,
+    "explain": "AI can invent facts and citations that sound real. Always check sources exist."
+  },
+  {
+    "id": "q-ai-images",
+    "concept": "ai-images",
+    "question": "Which is a common clue that a photo was made by AI?",
+    "answers": ["It's in colour", "Odd hands, warped text or strange details", "It has a caption"],
+    "correct": 1,
+    "explain": "AI images often get hands, text and small details wrong. Check trusted news too."
+  },
+  {
+    "id": "q-checking-sources",
+    "concept": "checking-sources",
+    "question": "What's 'lateral reading'?",
+    "answers": [
+      "Reading sideways",
+      "Checking what other trusted sources say about a claim",
+      "Reading only the headline"
+    ],
+    "correct": 1,
+    "explain": "Fact-checkers open new tabs to see what other reliable sources say before believing a claim."
+  },
+  {
+    "id": "q-honest-uncertainty-2",
+    "concept": "honest-uncertainty",
+    "question": "Which AI answer is the most trustworthy?",
+    "answers": [
+      "'I'm 100% sure' with no source",
+      "'I'm not sure. Here's where you can check'",
+      "A made-up number that sounds right"
+    ],
+    "correct": 1,
+    "explain": "An AI that admits uncertainty and points to sources is being honest, and that's aligned behaviour."
+  },
+  {
+    "id": "q-ai-homework",
+    "concept": "checking-sources",
+    "question": "What's the smart way to use AI for homework?",
+    "answers": [
+      "Copy its answer without reading",
+      "Use it to explain, then check facts yourself",
+      "Ask it to make up sources"
+    ],
+    "correct": 1,
+    "explain": "AI makes mistakes. Let it explain, then check with your textbook or teacher."
   }
 ]

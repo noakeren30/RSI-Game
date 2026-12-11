@@ -287,6 +287,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Fun testing:** an educator reviews the tone on bullying and watches a playtest.
 - **Done when:** both sectors pass content and tone review, with 15 or more cards and 5 or more debrief questions each.
 
+**Status:** ✅ Built: Social Signal (sector 4, 16 cards, 5 questions, Viral Hoax enemy, Hoax Hive boss) and Truth Engine (sector 6, 16 cards, 5 questions, Confabulator boss), Fact-Check pickups, two theme tunes. ⏳ Educator tone review: see [playtests/wave-17.md](playtests/wave-17.md).
+
 ### Wave 18: Accessibility, offline and performance
 *Goal: anyone can play, anywhere.*
 - **UI and UX:**

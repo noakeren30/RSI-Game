@@ -71,6 +71,7 @@ export class Sfx {
       hitl: [[1568, 1175, 988, 784], 'sine'],
       patch: [[523, 659, 784, 1047, 1319], 'square'],
       killswitch: [[1568, 1047, 784, 523, 262], 'square'],
+      factcheck: [[659, 880, 1319, 1760], 'triangle'],
     };
     const [notes, wave] = tunes[kind] ?? tunes.rapid;
     this.notes(notes, 0.06, wave, 0.07);

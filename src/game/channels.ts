@@ -26,7 +26,8 @@ export function channelOf(m: Message): Channel {
   if (/chat|dm|game chat|post|friend/.test(t)) return 'dm';
   if (m.sector === 'agent-mode') return 'agent';
   if (m.sector === 'strategist') return 'chat';
-  if (m.sector === 'social-engine') return 'dm';
+  if (m.sector === 'social-engine' || m.sector === 'social-signal') return 'dm';
+  if (m.sector === 'truth-engine') return 'chat';
   return 'email';
 }
 

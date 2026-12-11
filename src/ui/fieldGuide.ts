@@ -6,6 +6,8 @@ const SECTOR_NAMES: Record<string, string> = {
   'boot-sequence': 'Boot Sequence: everyday cyber safety',
   'social-engine': 'Social Engine: scams and fakes',
   'privacy-station': 'Privacy Station: permissions and your data',
+  'social-signal': 'Social Signal: fake accounts, bullying and hoaxes',
+  'truth-engine': 'Truth Engine: AI mistakes, sources and fakes',
   'agent-mode': 'Agent Mode: AI agents and their tools',
   strategist: 'Strategist: alignment failures',
 };

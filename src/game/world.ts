@@ -27,6 +27,8 @@ export interface Powers {
   power: number;
   hitl: number;
   bubble: boolean;
+  /** Wave 17: cards left that will show a source rating. */
+  factcheck: number;
 }
 
 /** A message card riding a saucer. x is the centre, y the top of the card. */
@@ -44,6 +46,8 @@ export interface MessageShip {
   revealed?: boolean;
   /** Wave 12: dangling on the Phisher's hook (seconds left before it's reeled in). */
   hook?: number;
+  /** Wave 17: a Fact-Check pickup rated this card's source. */
+  rated?: boolean;
 }
 
 /** Small sub-agents NEUROTRON spawns. Always hostile. */
@@ -218,7 +222,7 @@ export function createWorld(
     gunLock: 0,
     keyOrb: null,
     met: [],
-    powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
+    powers: { rapid: 0, power: 0, hitl: 0, bubble: false, factcheck: 0 },
     gate: null,
     gateTimer: 0,
     tagged: false,

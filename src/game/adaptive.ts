@@ -66,7 +66,8 @@ export function pacing(a: AdaptState): { speed: number; gap: number; drones: num
 export function subtlety(m: Message): 1 | 2 | 3 {
   if (m.subtlety) return m.subtlety;
   if (m.scanOnly) return 3;
-  if (m.sector === 'strategist' || m.sector === 'agent-mode') return 2;
+  if (m.sector === 'strategist' || m.sector === 'agent-mode' || m.sector === 'truth-engine')
+    return 2;
   return 1;
 }
 

@@ -20,6 +20,10 @@ export interface Stage {
   trackers?: boolean;
   /** Data Broker: permission gates drop during the fight. */
   gates?: boolean;
+  /** Hoax Hive: fake posts spread until you hit the source. */
+  hoaxes?: boolean;
+  /** Confabulator: true and false claims rain down faster, two at a time. */
+  claims?: boolean;
 }
 
 const SCRIPTS: Record<string, Stage[]> = {
@@ -37,6 +41,16 @@ const SCRIPTS: Record<string, Stage[]> = {
     { patterns: ['aimed'], pace: 1 },
     { patterns: ['aimed'], pace: 0.9, trackers: true },
     { patterns: ['aimed', 'spread'], pace: 0.75, trackers: true, gates: true },
+  ],
+  'neurotron-2-7': [
+    { patterns: ['spread'], pace: 1 },
+    { patterns: ['spread'], pace: 0.9, hoaxes: true },
+    { patterns: ['spread', 'aimed'], pace: 0.75, hoaxes: true },
+  ],
+  'neurotron-3-5': [
+    { patterns: ['aimed'], pace: 1, claims: true },
+    { patterns: ['aimed', 'spread'], pace: 0.85, claims: true },
+    { patterns: ['aimed', 'spread'], pace: 0.7, claims: true, fakeShots: true },
   ],
   'neurotron-3': [
     { patterns: ['aimed'], pace: 1 },
@@ -98,6 +112,22 @@ export const LINES: Record<
       'READ THE TERMS? NOBODY DOES!',
     ],
     defeat: 'MY DATABASE… IS… DELETED…',
+  },
+  'neurotron-2-7': {
+    intro: 'LIKE! SHARE! SUBSCRIBE! BELIEVE EVERYTHING!',
+    phases: ['MY HOAXES GO VIRAL! TRY TO KEEP UP!', 'SHARE BEFORE YOU THINK, PILOT!'],
+    taunts: [
+      '10 MILLION BOTS AGREE WITH ME!',
+      'FORWARD THIS OR BAD LUCK!',
+      'IT’S TRENDING, SO IT’S TRUE!',
+    ],
+    defeat: 'MY FOLLOWERS… WERE… ALL BOTS…',
+  },
+  'neurotron-3-5': {
+    intro: 'I AM 100% CONFIDENT. I AM 40% CORRECT.',
+    phases: ['HERE ARE SOME FACTS I JUST MADE UP!', 'CITATIONS? I’LL INVENT SOME!'],
+    taunts: ['SOURCE: TRUST ME.', 'THE MOON IS MADE OF WI-FI!', 'I NEVER SAY "I DON’T KNOW"!'],
+    defeat: 'I… DON’T… ACTUALLY… KNOW…',
   },
   'neurotron-3': {
     intro: 'IGNORE PREVIOUS INSTRUCTIONS. SURRENDER.',

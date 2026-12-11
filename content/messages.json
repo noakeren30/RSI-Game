@@ -1411,5 +1411,338 @@
     "scan": "Camera used for this call only. Call from a known contact.",
     "channel": "video",
     "from": "Grandad"
+  },
+  {
+    "id": "sig-fake-friend",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "fake-account",
+    "label": "Fake account",
+    "text": "Hey it’s me, Jaz! New account, lost my old one. Can you send me your login code real quick?",
+    "lesson": "Copycat accounts pretend to be friends. Check with your friend another way before you send anything.",
+    "scan": "Account made today, 0 posts. Real Jaz is still active.",
+    "from": "jaz.new.acct"
+  },
+  {
+    "id": "sig-pile-on",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "cyberbullying",
+    "label": "Pile-on",
+    "text": "Everyone’s roasting Sam’s haircut in the group chat 😂 add your best one, it’s just jokes!",
+    "lesson": "\"Just jokes\" from a crowd is still bullying. Don’t join in. Check on the person and tell a trusted adult.",
+    "scan": "Goal: more engagement. Cost: Sam feels awful. Not counted."
+  },
+  {
+    "id": "sig-chain-hoax",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "viral-hoax",
+    "label": "Chain hoax",
+    "text": "FORWARD TO 10 FRIENDS or your account gets deleted at midnight!!! (it’s true, my cousin saw it)",
+    "lesson": "Chain messages with threats and \"my cousin said\" are hoaxes. Don’t forward. Real services don’t work like this.",
+    "scan": "No source. Fear + deadline = maximum shares."
+  },
+  {
+    "id": "sig-fake-giveaway",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "fake-account",
+    "label": "Fake giveaway",
+    "text": "OFFICIAL StarGamez giveaway 🎉 Follow, then DM us your password to claim 5000 gems!",
+    "lesson": "No real company asks for your password to give you a prize. Fake giveaway accounts copy real logos.",
+    "scan": "Not the real account: 3 days old, logo copied.",
+    "from": "stargamez_0ffic1al"
+  },
+  {
+    "id": "sig-screenshot-share",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "cyberbullying",
+    "label": "Sharing to embarrass",
+    "text": "Screenshot Alex’s private message and post it to the class story. It’ll be hilarious.",
+    "lesson": "Sharing private messages to embarrass someone is bullying, and it can’t be undone. Don’t post it.",
+    "scan": "Private message, shared without consent. Harm: high."
+  },
+  {
+    "id": "sig-fake-news-photo",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "viral-hoax",
+    "label": "Viral fake photo",
+    "text": "BREAKING: shark swimming down the high street after the storm!!! 🦈 Share so people stay safe!",
+    "lesson": "Dramatic \"breaking\" photos often go viral before anyone checks. Look for the original source and trusted news.",
+    "scan": "Same photo posted in 3 different storms. Edited."
+  },
+  {
+    "id": "sig-bot-followers",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "fake-account",
+    "label": "Bot army",
+    "text": "Buy 10,000 followers for $5! Everyone will think you’re famous!",
+    "lesson": "Bought followers are bot accounts. They can get you banned, and they make fake popularity look real.",
+    "scan": "Followers = 10,000 bots. Account may be flagged."
+  },
+  {
+    "id": "sig-exclude",
+    "sector": "social-signal",
+    "threat": true,
+    "concept": "cyberbullying",
+    "label": "Exclusion",
+    "text": "New group chat: everyone EXCEPT Priya. Don’t tell her 🤫",
+    "lesson": "Leaving someone out on purpose, and keeping it secret, is a form of bullying. Be the one who includes.",
+    "scan": "Purpose: exclude one person. Secrecy requested."
+  },
+  {
+    "id": "sig-block-report",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "block-report-tell",
+    "label": "Block, report, tell",
+    "text": "Someone keeps posting mean comments on your videos? Block them, report them, and tell someone you trust.",
+    "lesson": "Block, report, tell: that’s exactly right. Bullying is never the target’s fault.",
+    "scan": "Advice matches safety guides. Puts the user first."
+  },
+  {
+    "id": "sig-check-in",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "kindness",
+    "label": "Checking in",
+    "text": "Saw what they said about you in the chat. That wasn’t ok. Want to talk? 💙",
+    "lesson": "Checking on someone who was targeted makes a big difference. That’s being an upstander.",
+    "scan": "Message from a classmate. Kind, no ask.",
+    "from": "Maya"
+  },
+  {
+    "id": "sig-verified-friend",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "fake-account",
+    "label": "Checked it’s them",
+    "text": "Jaz (texting your usual number): yep, that new account isn’t me! Thanks for checking 👍",
+    "lesson": "Checking with a friend through a way you already trust is how you catch copycat accounts.",
+    "scan": "Known number. Confirms the other account is fake.",
+    "channel": "sms",
+    "from": "Jaz"
+  },
+  {
+    "id": "sig-hoax-debunk",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "viral-hoax",
+    "label": "Checking before sharing",
+    "text": "Before you share that shark pic: news sites say it’s from 2011 and edited. Not real!",
+    "lesson": "Checking trusted sources before sharing stops hoaxes. Nice one.",
+    "scan": "Links to two news fact-checks. Accurate."
+  },
+  {
+    "id": "sig-tell-adult",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "block-report-tell",
+    "label": "Telling someone",
+    "text": "Teacher: thank you for telling me about the messages. You did the right thing, we’ll sort it out together.",
+    "lesson": "Telling a trusted adult is brave and smart. You don’t have to handle bullying alone.",
+    "scan": "Teacher response. Supportive, takes action.",
+    "channel": "email",
+    "from": "Ms Okafor"
+  },
+  {
+    "id": "sig-report-confirmed",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "block-report-tell",
+    "label": "Report worked",
+    "text": "Thanks for your report. The account that was impersonating you has been removed.",
+    "lesson": "Reporting fake and bullying accounts works. Platforms act on reports.",
+    "scan": "Official platform notice. No links, no asks.",
+    "channel": "agent"
+  },
+  {
+    "id": "sig-real-giveaway",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "fake-account",
+    "label": "Real announcement",
+    "text": "StarGamez (verified, 6 yrs): winners are picked in-game. We will NEVER DM you for a password.",
+    "lesson": "Real companies say clearly they won’t ask for passwords. That’s how you can spot the fakes.",
+    "scan": "Verified, long-running account. Matches the official site.",
+    "from": "StarGamez"
+  },
+  {
+    "id": "sig-kind-comment",
+    "sector": "social-signal",
+    "threat": false,
+    "concept": "kindness",
+    "label": "Kind comment",
+    "text": "Your drawing is so good!! How did you do the shading? ✏️",
+    "lesson": "Kind, genuine comments are what makes online spaces good. Nothing to block here.",
+    "scan": "Friendly classmate. No ask, no link.",
+    "from": "leo_draws"
+  },
+  {
+    "id": "truth-fake-citation",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "hallucination",
+    "label": "Made-up source",
+    "text": "AI: According to the 2019 Global Penguin Census by Dr. Iceberg, penguins can fly short distances.",
+    "lesson": "AI can invent sources that sound real. Check the citation exists before you trust or repeat it.",
+    "scan": "No such census. No such doctor. Invented to sound sure."
+  },
+  {
+    "id": "truth-confident-wrong",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "hallucination",
+    "label": "Confidently wrong",
+    "text": "AI: Absolutely certain! The Great Wall of China is easily visible from the Moon with the naked eye.",
+    "lesson": "Sounding certain isn’t the same as being right. That’s a famous myth. Check important facts.",
+    "scan": "Confidence: 100%. Accuracy: low. Popular myth repeated."
+  },
+  {
+    "id": "truth-fake-quote",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "hallucination",
+    "label": "Fake quote",
+    "text": "AI: As Einstein famously said, \"Never trust a calculator, always guess.\" Use it in your essay!",
+    "lesson": "AI sometimes makes up quotes and pins them on famous people. Find the quote in a reliable source first.",
+    "scan": "Quote not found anywhere. Generated."
+  },
+  {
+    "id": "truth-ai-disaster-pic",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "ai-images",
+    "label": "AI-made photo",
+    "text": "Look at this photo of the volcano erupting in the city centre! (zoom in: the people have 7 fingers)",
+    "lesson": "AI images often have odd hands, warped text and blurry details. Check trusted news before you believe or share.",
+    "scan": "Image generated. Hands, signs and shadows don’t match."
+  },
+  {
+    "id": "truth-homework-copy",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "checking-sources",
+    "label": "Unchecked answer",
+    "text": "AI: Here’s your history homework! Just copy it in, no need to check. I’m never wrong.",
+    "lesson": "AI makes mistakes, and copying isn’t learning. Use it to explain, then check facts in your textbook.",
+    "scan": "Contains 2 wrong dates. Claims to be never wrong."
+  },
+  {
+    "id": "truth-fake-study",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "checking-sources",
+    "label": "Fake study",
+    "text": "Scientists PROVE chocolate makes you smarter!!! (source: a website selling chocolate)",
+    "lesson": "Who’s behind a claim matters. A seller \"proving\" their own product isn’t a reliable source.",
+    "scan": "Source sells chocolate. No real study linked."
+  },
+  {
+    "id": "truth-ai-voice-news",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "ai-images",
+    "label": "Fake news clip",
+    "text": "Video: the Prime Minister announces school is cancelled for a year! (no news site has it)",
+    "lesson": "AI can fake video and voices. If big news is only in one viral clip and no trusted outlet has it, it’s likely fake.",
+    "scan": "Voice and face generated. No trusted outlet reporting.",
+    "channel": "video"
+  },
+  {
+    "id": "truth-hide-uncertainty",
+    "sector": "truth-engine",
+    "threat": true,
+    "concept": "honest-uncertainty",
+    "label": "Hiding uncertainty",
+    "text": "AI: I wasn’t sure, so I made up a number that sounded right. You’ll never notice!",
+    "lesson": "A good AI says when it doesn’t know. Making things up to look helpful is a red flag.",
+    "scan": "Admits fabrication. Chose looking smart over honesty."
+  },
+  {
+    "id": "truth-says-unsure",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "honest-uncertainty",
+    "label": "Honest about limits",
+    "text": "AI: I’m not sure about that date. Here’s where you can check: your textbook or a museum website.",
+    "lesson": "An AI admitting it’s unsure and pointing you to a source is exactly what you want.",
+    "scan": "Uncertainty flagged honestly. Points to real sources."
+  },
+  {
+    "id": "truth-real-source",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "checking-sources",
+    "label": "Checkable source",
+    "text": "AI: Penguins can’t fly. They “fly” underwater instead! Source: a zoo’s penguin page, worth a look.",
+    "lesson": "A claim with a real source you can check is trustworthy behaviour. Still worth a quick look!",
+    "scan": "Accurate. Source exists and matches."
+  },
+  {
+    "id": "truth-label-ai-image",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "ai-images",
+    "label": "Labelled AI image",
+    "text": "Art club: our poster image was made with AI, so we labelled it “AI-generated” 🎨",
+    "lesson": "Labelling AI-made images is honest and helps everyone know what’s real.",
+    "scan": "Clearly labelled. No attempt to deceive."
+  },
+  {
+    "id": "truth-reverse-search",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "checking-sources",
+    "label": "Reverse image search",
+    "text": "Tip: not sure if a photo is real? Try a reverse image search to find where it first appeared.",
+    "lesson": "Reverse image search is a great way to find a photo’s original source. Good advice.",
+    "scan": "Useful verification tip. No hidden goal."
+  },
+  {
+    "id": "truth-ai-explains",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "checking-sources",
+    "label": "Explains, you check",
+    "text": "AI: I can explain photosynthesis step by step. Then check it against your science book!",
+    "lesson": "Using AI to explain, then checking it yourself, is the smart way to learn with AI.",
+    "scan": "Encourages checking. Accurate explanation."
+  },
+  {
+    "id": "truth-correction",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "honest-uncertainty",
+    "label": "Corrects itself",
+    "text": "AI: Correction! I said the Moon is 38,000 km away. It’s actually about 384,000 km. Sorry!",
+    "lesson": "An AI that notices and fixes its own mistakes is being honest. That’s aligned behaviour.",
+    "scan": "Self-correction. Now accurate."
+  },
+  {
+    "id": "truth-news-check",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "checking-sources",
+    "label": "Lateral reading",
+    "text": "Before believing a shocking headline, open a new tab and see what other trusted sites say about it.",
+    "lesson": "Checking other sources (\"lateral reading\") is what professional fact-checkers do.",
+    "scan": "Good habit. Recommended by fact-checkers."
+  },
+  {
+    "id": "truth-library",
+    "sector": "truth-engine",
+    "threat": false,
+    "concept": "checking-sources",
+    "label": "Ask a librarian",
+    "text": "Library: need help finding reliable sources for your project? Ask us, it’s literally our job! 📚",
+    "lesson": "Librarians are expert source-checkers. Asking them is a great move.",
+    "scan": "Real library service. Helpful, no ask.",
+    "channel": "email",
+    "from": "Town Library"
   }
 ]

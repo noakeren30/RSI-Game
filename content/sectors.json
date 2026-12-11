@@ -21,11 +21,25 @@
     "boss": "neurotron-2-5"
   },
   {
+    "id": "social-signal",
+    "name": "Social Signal",
+    "level": "2.7",
+    "pool": ["social-signal", "social-engine"],
+    "boss": "neurotron-2-7"
+  },
+  {
     "id": "agent-mode",
     "name": "Agent Mode",
     "level": "3.0",
     "pool": ["agent-mode"],
     "boss": "neurotron-3"
+  },
+  {
+    "id": "truth-engine",
+    "name": "Truth Engine",
+    "level": "3.5",
+    "pool": ["truth-engine", "agent-mode"],
+    "boss": "neurotron-3-5"
   },
   {
     "id": "strategist",
@@ -38,7 +52,15 @@
     "id": "singularity",
     "name": "Singularity",
     "level": "Ω",
-    "pool": ["boot-sequence", "social-engine", "privacy-station", "agent-mode", "strategist"],
+    "pool": [
+      "boot-sequence",
+      "social-engine",
+      "privacy-station",
+      "social-signal",
+      "agent-mode",
+      "truth-engine",
+      "strategist"
+    ],
     "boss": "neurotron-omega"
   }
 ]

@@ -86,6 +86,7 @@ const ICONS: Record<string, string[]> = {
   bubble: ['..CCC..', '.C...C.', 'C..W..C', 'C.WWW.C', 'C..W..C', '.C...C.', '..CCC..'],
   hitl: ['GGGGGGG', '.G...G.', '..G.G..', '...G...', '..GWG..', '.GWWWG.', 'GGGGGGG'],
   patch: ['..MMM..', '..MWM..', 'MMMWMMM', 'MWWWWWM', 'MMMWMMM', '..MWM..', '..MMM..'],
+  factcheck: ['.GGG...', 'G...G..', 'G.W.G..', 'G...G..', '.GGG...', '....GG.', '.....GG'],
   killswitch: ['...W...', '.W.W.W.', 'W..W..W', 'W..W..W', 'W.....W', '.W...W.', '..WWW..'],
 };
 

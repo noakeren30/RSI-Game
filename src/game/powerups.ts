@@ -5,7 +5,8 @@ import type { DifficultyId } from './difficulty';
  * Power-ups that destroyed drones sometimes drop (Wave 5). Power Shot replaces the
  * plan's Spread Shot: the ship always fires a single bullet.
  */
-export type PowerKind = 'rapid' | 'power' | 'bubble' | 'hitl' | 'patch' | 'killswitch';
+export type PowerKind =
+  'rapid' | 'power' | 'bubble' | 'hitl' | 'patch' | 'killswitch' | 'factcheck';
 
 export interface PowerInfo {
   name: string;
@@ -38,16 +39,40 @@ export const POWERS: Record<PowerKind, PowerInfo> = {
     seconds: 0,
     colour: 0xffffff,
   },
+  factcheck: {
+    name: 'FACT-CHECK',
+    tagline: 'The next 3 cards show a source rating',
+    seconds: 0,
+    colour: 0x00ffa3,
+  },
 };
+/** Wave 17: how many cards one Fact-Check pickup rates. */
+export const FACTCHECK_CARDS = 3;
 
-export const POWER_ORDER: PowerKind[] = ['rapid', 'power', 'bubble', 'hitl', 'patch', 'killswitch'];
+export const POWER_ORDER: PowerKind[] = [
+  'rapid',
+  'power',
+  'bubble',
+  'hitl',
+  'patch',
+  'killswitch',
+  'factcheck',
+];
 
 /** Chance that a destroyed drone drops a capsule. */
 export const DROP_CHANCE: Record<DifficultyId, number> = { cadet: 0.24, pilot: 0.17, ace: 0.12 };
 
 /** Relative drop weights. Patch Kit and Kill Switch are rare; Cadet gets more Human-in-the-Loop. */
 export function dropWeights(diff: DifficultyId): Record<PowerKind, number> {
-  return { rapid: 5, power: 5, bubble: 4, hitl: diff === 'cadet' ? 8 : 4, patch: 1, killswitch: 1 };
+  return {
+    rapid: 5,
+    power: 5,
+    bubble: 4,
+    hitl: diff === 'cadet' ? 8 : 4,
+    patch: 1,
+    killswitch: 1,
+    factcheck: diff === 'cadet' ? 4 : 3,
+  };
 }
 
 /** Picks a capsule for a destroyed drone, or null for no drop. */

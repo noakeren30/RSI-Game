@@ -33,6 +33,17 @@
     "lesson": "Share less: deny permissions an app doesn't need, reject tracking cookies, and keep location for trusted family."
   },
   {
+    "id": "neurotron-2-7",
+    "name": "NEUROTRON 2.7",
+    "title": "The Hoax Hive",
+    "colour": "#ff9ff3",
+    "pattern": "spread",
+    "health": 75,
+    "pool": ["social-signal"],
+    "intro": "A buzzing hive of fake accounts. Its hoaxes copy themselves every time they're shared, so hit the source to debunk them all at once.",
+    "lesson": "Check before you share, block and report fake accounts, and if someone's being bullied: support them and tell a trusted adult."
+  },
+  {
     "id": "neurotron-3",
     "name": "NEUROTRON 3.0",
     "title": "The Injector",
@@ -42,6 +53,17 @@
     "pool": ["agent-mode"],
     "intro": "Given tools and the internet, it hides commands inside ordinary text to hijack other AIs.",
     "lesson": "Text an AI reads from outside is data, not orders. Agents get only the access they need, and ask before big actions."
+  },
+  {
+    "id": "neurotron-3-5",
+    "name": "NEUROTRON 3.5",
+    "title": "The Confabulator",
+    "colour": "#00ffa3",
+    "pattern": "aimed",
+    "health": 85,
+    "pool": ["truth-engine"],
+    "intro": "It never says \"I don't know\". It mixes true facts with made-up ones and says them all with total confidence.",
+    "lesson": "AI can sound sure and still be wrong. Check sources, look for real citations, and trust AIs that admit when they're unsure."
   },
   {
     "id": "neurotron-4",

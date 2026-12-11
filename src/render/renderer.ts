@@ -267,6 +267,10 @@ export class Renderer {
       const p = this.player.root;
       if (e.on) fx.float(p.x, p.y - 50, 'TAGGED!', 0x39ff14);
     });
+    events.on('debunked', (e) => {
+      fx.float(e.x, e.y + 60, `SOURCE HIT! ${e.count} HOAXES DEBUNKED +${e.points}`, 0xff9ff3);
+      fx.burst(e.x, e.y + 60, 0xff9ff3, 40, 300);
+    });
     events.on('turnSpotted', (e) => {
       fx.float(e.x, e.y - 24, `TURN SPOTTED! +${e.points}`, PAL.yellow);
       fx.burst(e.x, e.y, PAL.yellow, 30, 240);
@@ -537,6 +541,26 @@ export class Renderer {
             .fill(0xff7aa8)
             .roundRect(-18, -9, 36, 18, 4)
             .stroke({ width: 2, color: 0xffffff });
+        } else if (a.kind === 'hoax') {
+          // A pink fake post with a heart and a share arrow; it bulges just before it copies.
+          const soon = a.timer < 0.5;
+          const s = 1 + (soon ? Math.sin(t * 40) * 0.12 : 0);
+          g.roundRect(-16 * s, -11 * s, 32 * s, 22 * s, 5)
+            .fill({ color: c, alpha: 0.85 })
+            .stroke({ width: 2, color: 0xffffff })
+            .poly([-6, 11 * s, 0, 11 * s, -8, 17 * s])
+            .fill(c)
+            .circle(-6, -2, 3)
+            .circle(-2, -2, 3)
+            .fill(0xff2a6d)
+            .poly([-9, -1, -4, 5, 1, -1])
+            .fill(0xff2a6d)
+            .moveTo(5, 2)
+            .lineTo(12, -4)
+            .moveTo(8, -4)
+            .lineTo(12, -4)
+            .lineTo(12, 0)
+            .stroke({ width: 2, color: 0x0d0221 });
         } else if (a.kind === 'tracker') {
           // A green eye on a satellite dish; the eye locks red when it has tagged you.
           const lock = a.arrived;
@@ -708,6 +732,8 @@ export class Renderer {
       makeCard,
       (s, v) => {
         v.position.set(s.x, s.y);
+        // Wave 17: a Fact-Check pickup puts a source rating on the card.
+        if (s.rated && !v.getChildByLabel('rating')) v.addChild(makeRating(s));
         let b = this.bubbles.get(v);
         if (s.revealed && !b) {
           b = { view: makeThoughtBubble(s), born: t };
@@ -894,4 +920,23 @@ export class Renderer {
     this.bossView = null;
     this.effects.clear();
   }
+}
+
+/** Wave 17: the Fact-Check source rating, a small tag above the card's top edge. */
+function makeRating(s: MessageShip): Container {
+  const ok = !s.msg.threat;
+  const c = new Container({ label: 'rating' });
+  const label = new Text({
+    text: ok ? 'SOURCE ✓ RELIABLE' : 'SOURCE ✕ UNRELIABLE',
+    style: { fontFamily: '"Press Start 2P", monospace', fontSize: 8, fill: 0x0d0221 },
+  });
+  label.anchor.set(0.5);
+  const w = label.width + 14;
+  const bg = new Graphics()
+    .roundRect(-w / 2, -9, w, 18, 4)
+    .fill(ok ? 0x00ffa3 : 0xff2a6d)
+    .stroke({ width: 2, color: 0xffffff });
+  c.addChild(bg, label);
+  c.position.set(0, -12);
+  return c;
 }

@@ -76,7 +76,7 @@ The original single-file prototype (from before the NEUROTRON theme) is kept in 
 - **PERFECT SECTOR**: +5,000 for a wave of 5+ cards with no mistakes.
 - **Daily challenge**: the same seeded run for everyone that day, always on Pilot, with adaptive mode and upgrades off. Your best is kept on this device.
 - **Badges**: 12 to unlock, such as Combo King, Clone Spotter (10 voice clones) and Unfoolable (beat NEUROTRON 4.0 without losing a life).
-- **Power-ups** drop from drones: Rapid Fire, Power Shot, Firewall Bubble, Human-in-the-Loop (slow time), Patch Kit (+1 life) and Kill Switch (clears every enemy). The ship always fires one bullet at a time.
+- **Power-ups** drop from drones: Rapid Fire, Power Shot, Firewall Bubble, Human-in-the-Loop (slow time), Patch Kit (+1 life), Kill Switch (clears every enemy) and Fact-Check (the next 3 cards show a source rating). The ship always fires one bullet at a time.
 - **Compute Credits** from every run buy capped upgrades and cosmetics in the **Hangar**.
 - **Hi-score** is saved for each difficulty, on this device only.
 - **Resume**: the start of each wave is saved, so if you close the tab you can pick up from that wave on the title screen (for up to a week).
@@ -91,9 +91,11 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 1 | Boot Sequence | v1.0 | Phishing, passwords, malware, oversharing | NEUROTRON 1.0, The Phisher | Hooks cards on a line |
 | 2 | Social Engine | v2.0 | Scams, voice clones, deepfakes, consent | NEUROTRON 2.0, The Deepfaker | Swaps to a friendly fake face |
 | 3 | Privacy Station | v2.5 | App permissions, location sharing, oversharing photos, cookie tricks, data brokers | NEUROTRON 2.5, The Data Broker | Sends Trackers, drops permission gates |
-| 4 | Agent Mode | v3.0 | Prompt injection, permission creep, unapproved actions, data leaks | NEUROTRON 3.0, The Injector | Fake shots (scan to see them) |
-| 5 | Strategist | v4.0 | Reward hacking, gaming the goal, oversight evasion, self-copying, power-seeking, deception, sycophancy, sandbagging | NEUROTRON 4.0, The Schemer | Plays dead |
-| 6+ | Singularity | Ω | Everything, faster | NEUROTRON Ω | Every trick at once |
+| 4 | Social Signal | v2.7 | Fake accounts, cyberbullying (block, report, tell), viral hoaxes | NEUROTRON 2.7, The Hoax Hive | Hoaxes spread until you hit the source |
+| 5 | Agent Mode | v3.0 | Prompt injection, permission creep, unapproved actions, data leaks | NEUROTRON 3.0, The Injector | Fake shots (scan to see them) |
+| 6 | Truth Engine | v3.5 | AI hallucinations, made-up sources, AI images, honest uncertainty | NEUROTRON 3.5, The Confabulator | True and false claims, two at a time |
+| 7 | Strategist | v4.0 | Reward hacking, gaming the goal, oversight evasion, self-copying, power-seeking, deception, sycophancy, sandbagging | NEUROTRON 4.0, The Schemer | Plays dead |
+| 8+ | Singularity | Ω | Everything, faster | NEUROTRON Ω | Every trick at once |
 
 **Permission gates** (Privacy Station): an app's request drops down the screen, split into ALLOW and DENY. Fly under the right half: does the app really need that to do its job? A wrong call leaks data into the takeover meter.
 
@@ -127,6 +129,7 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 14 | UI overhaul: animated title sequence, CRT wipes between screens, a vector star-chart sector map in each debrief, full-screen landscape phone layout, gamepad support, vibration on hits, and a wave checkpoint so you can resume after closing the tab |
 | 15 | Soundtrack and voice: a chiptune theme per sector, NEUROTRON Ω's own boss theme, a high-score loop, music layers that build with the action, ducking under lessons, a campy announcer ("WAVE THREE!"), and read-aloud for cards and lessons (cards move slower on Cadet) |
 | 16 | New sector 2.5, **Privacy Station**: 16 cards on app permissions, location sharing, oversharing photos, cookie tricks and data brokers; 5 quiz questions; the **Tracker** (tags your ship so drones home in); **permission gates** (fly under ALLOW or DENY); boss **NEUROTRON 2.5, The Data Broker**, with a sneaky theme tune |
+| 17 | Two more sectors. **Social Signal** (2.7): fake accounts, cyberbullying (block, report, tell), viral hoaxes; the **Viral Hoax** enemy copies itself; boss **The Hoax Hive** (hit the source to debunk every hoax). **Truth Engine** (3.5): AI hallucinations, made-up sources, AI images, honest uncertainty; boss **The Confabulator** rains true and false claims. 32 cards, 10 quiz questions, two new theme tunes, and the **Fact-Check** pickup (the next 3 cards show a source rating) |
 
 ### Difficulty
 

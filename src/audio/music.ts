@@ -95,6 +95,44 @@ export const SONGS = {
     arp: true,
     drums: 'k..hs..hk.k.s.h.',
   },
+  /** Social Signal: bouncy, poppy, a little too catchy. */
+  signal: {
+    bpm: 126,
+    chords: [
+      ['C4', 'E4', 'G4'],
+      ['G3', 'B3', 'D4'],
+      ['A3', 'C4', 'E4'],
+      ['F3', 'A3', 'C4'],
+    ],
+    lead:
+      'E5 . E5 . G5 . E5 . D5 . C5 . D5 . E5 . ' +
+      'D5 . D5 . B4 . D5 . G5 . . . D5 . . . ' +
+      'C5 . E5 . A5 . G5 . E5 . C5 . E5 . A4 . ' +
+      'F5 . E5 . D5 . C5 . A4 . C5 . . . . .',
+    leadWave: 'square',
+    bass: 'octave',
+    arp: true,
+    drums: 'k.hsk.hsk.hsk.hS',
+  },
+  /** Truth Engine: glitchy, fast arpeggios. */
+  truth: {
+    bpm: 134,
+    chords: [
+      ['D3', 'F3', 'A3'],
+      ['A#2', 'D3', 'F3'],
+      ['F3', 'A3', 'C4'],
+      ['C3', 'E3', 'G3'],
+    ],
+    lead:
+      'D5 F5 A5 . D5 F5 A5 . C6 . A5 . F5 . D5 . ' +
+      'D5 F5 A#5 . D5 F5 A#5 . D6 . A#5 . F5 . D5 . ' +
+      'C5 F5 A5 . C5 F5 A5 . C6 . A5 . F5 . C5 . ' +
+      'C5 E5 G5 . C5 E5 G5 . E5 . . . G4 . . .',
+    leadWave: 'sawtooth',
+    bass: 'gallop',
+    arp: true,
+    drums: 'x.hSx.hhxhhSx.SS',
+  },
   /** Agent Mode: driving eighth notes. */
   agent: {
     bpm: 132,
@@ -217,6 +255,8 @@ const SECTOR_SONGS: Record<string, SongName> = {
   'boot-sequence': 'sector',
   'social-engine': 'social',
   'privacy-station': 'privacy',
+  'social-signal': 'signal',
+  'truth-engine': 'truth',
   'agent-mode': 'agent',
   strategist: 'strategist',
   singularity: 'singularity',

@@ -5,7 +5,9 @@ export const ContentSectorSchema = z.enum([
   'boot-sequence',
   'social-engine',
   'privacy-station',
+  'social-signal',
   'agent-mode',
+  'truth-engine',
   'strategist',
 ]);
 

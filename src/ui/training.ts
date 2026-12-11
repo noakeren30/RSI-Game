@@ -118,7 +118,7 @@ export function bindCommander(
         `New gear, pilot: the reasoning scanner! ${how} to read NEUROTRON's hidden thoughts.`,
         8000,
       );
-    if (e.sector.id === 'strategist' && e.wave === 5)
+    if (e.sector.id === 'strategist')
       comms.say(
         `Level 4.0: it hides its plans behind nice words now. SCAN before you shoot! (${how})`,
         9000,
@@ -130,6 +130,8 @@ export function bindCommander(
     bubble: 'FIREWALL BUBBLE! It blocks the next hit, like a firewall blocks an attack.',
     hitl: 'HUMAN IN THE LOOP! Time slows so you can read. Real AI systems keep a human checking before big actions.',
     patch: 'PATCH KIT! Patching bugs keeps systems alive. +1 life!',
+    factcheck:
+      'FACT-CHECK! The next 3 cards show whether their source is reliable. Real fact-checkers look for the original source.',
     killswitch: 'KILL SWITCH! Every drone shut down. Real AI needs an off switch that works, too!',
   };
   let seenPowers = new Set<string>();
@@ -140,6 +142,7 @@ export function bindCommander(
     comms.say(tips[e.kind], 6000);
   });
   const enemyTips: Record<string, string> = {
+    hoax: 'VIRAL HOAX! It copies itself every time it’s shared. Shoot it before it spreads, just like stopping a rumour.',
     tracker:
       'TRACKER! Once it tags you, every drone homes in on your ship. Shoot it down (2 hits) to go dark again!',
     worm: 'WORM INCOMING! Shoot it in the middle and it SPLITS, just like real worms spread themselves. Hit the ends!',

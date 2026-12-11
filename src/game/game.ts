@@ -31,6 +31,8 @@ import {
   LOCK_MAX,
   LOCK_SLOWDOWN,
   MAX_REPLICATORS,
+  HOAX_EVERY,
+  MAX_HOAXES,
   REPLICATE_EVERY,
   WIPER_SPOT,
   type Agent,
@@ -45,7 +47,7 @@ import {
   type EnemyKind,
   type Worm,
 } from './malware';
-import { HITL_SLOW, POWERS, rollDrop, type PowerKind } from './powerups';
+import { FACTCHECK_CARDS, HITL_SLOW, POWERS, rollDrop, type PowerKind } from './powerups';
 import {
   bossHealth,
   buildWave,
@@ -98,6 +100,8 @@ export type GameEvents = {
   /** Wave 10: pause for a REPORT / BLOCK / IGNORE choice (halts). */
   choice: { msg: Message };
   choiceMade: { msg: Message; response: Response; rating: 'best' | 'ok' | 'bad'; points: number };
+  /** Wave 17: the Hoax Hive's source was hit and every fake post vanished. */
+  debunked: { x: number; y: number; count: number; points: number };
   /** Wave 16: permission gates and Trackers. */
   gateOpened: { prompt: GatePrompt; allowLeft: boolean };
   gatePassed: {
@@ -680,10 +684,17 @@ export class Game {
       x,
       y,
       vx: w.rng.range(-40, 40),
-      vy: kind === 'replicator' ? 35 : 90,
+      vy: kind === 'replicator' || kind === 'hoax' ? 35 : 90,
       hp: AGENT_HP[kind],
       t: 0,
-      timer: kind === 'replicator' ? REPLICATE_EVERY : kind === 'tracker' ? TRACKER_TAG_AFTER : 0,
+      timer:
+        kind === 'replicator'
+          ? REPLICATE_EVERY
+          : kind === 'tracker'
+            ? TRACKER_TAG_AFTER
+            : kind === 'hoax'
+              ? HOAX_EVERY
+              : 0,
     };
     w.agents.push(a);
     return a;
@@ -746,6 +757,20 @@ export class Game {
             w.H + WIPER_SPOT.y,
             120 * w.diff.speed,
           ) || a.arrived;
+      } else if (a.kind === 'hoax') {
+        // A viral fake post: drifts down and copies itself as it's "shared".
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        if (a.x < 30 || a.x > w.W - 30) a.vx *= -1;
+        a.timer -= dt;
+        if (a.timer <= 0 && a.y > 0) {
+          a.timer = HOAX_EVERY;
+          if (w.agents.filter((b) => b.kind === 'hoax').length < MAX_HOAXES) {
+            const copy = this.spawnAgent('hoax', a.x + w.rng.range(-40, 40), a.y - 14);
+            copy.vx = -a.vx;
+            this.events.emit('replicated', { x: copy.x, y: copy.y });
+          }
+        }
       } else if (a.kind === 'tracker') {
         // Hover above the ship, follow it, then tag it.
         toward(a, p.x + Math.sin(a.t * 2) * 30, TRACKER_HOVER_Y, 110 * w.diff.speed);
@@ -778,7 +803,7 @@ export class Game {
       }
       // Replicators that reach the ship hurt it.
       if (
-        a.kind === 'replicator' &&
+        (a.kind === 'replicator' || a.kind === 'hoax') &&
         circlesOverlap(p.x, p.y, 18, a.x, a.y, 12) &&
         p.invulnerable <= 0
       ) {
@@ -871,6 +896,7 @@ export class Game {
     else if (kind === 'power') w.powers.power = secs;
     else if (kind === 'hitl') w.powers.hitl = secs + w.loadout.hitlBonus;
     else if (kind === 'bubble') w.powers.bubble = true;
+    else if (kind === 'factcheck') w.powers.factcheck = FACTCHECK_CARDS;
     else if (kind === 'patch') {
       if (w.lives < w.diff.maxLives) w.lives++;
       else this.addScore(POINTS.drone * 10);
@@ -884,7 +910,6 @@ export class Game {
       const wiped = this.hudWiped;
       for (const a of w.agents) this.addScore(AGENT_POINTS[a.kind]);
       w.agents = [];
-      w.gate = null;
       w.tagged = false;
       if (wiped) this.events.emit('hudWiped', { on: false });
       if (w.gunLock > 0) this.unlockGun(false);
@@ -916,6 +941,10 @@ export class Game {
       h,
       trick,
     };
+    if (w.powers.factcheck > 0) {
+      w.powers.factcheck--;
+      ship.rated = true;
+    }
     w.ships.push(ship);
     this.events.emit('cardSpawned', { msg, trick });
     return ship;
@@ -947,6 +976,17 @@ export class Game {
           : pickEnemy(w.wave, w.diff.id, w.rng, busy);
       this.spawnEnemy(kind);
     }
+  }
+
+  /** Wave 17: hitting the Hoax Hive (the source) debunks every fake post at once. */
+  private debunk(x: number, y: number): void {
+    const w = this.world;
+    const hoaxes = w.agents.filter((a) => a.kind === 'hoax');
+    if (!hoaxes.length) return;
+    w.agents = w.agents.filter((a) => a.kind !== 'hoax');
+    const points = hoaxes.length * AGENT_POINTS.hoax;
+    this.addScore(points);
+    this.events.emit('debunked', { x, y, count: hoaxes.length, points });
   }
 
   /** Wave 16: permission gates, in Privacy Station waves and the Data Broker's later phases. */
@@ -1246,6 +1286,14 @@ export class Game {
     if (b.exposed > 0) b.exposed -= dt;
     if (b.flash > 0) b.flash -= dt;
     b.face = stage.faceSwap && Math.floor(b.t / 2.5) % 2 ? 1 : 0;
+    // The Hoax Hive keeps a fake post going: it spreads unless you hit the source.
+    if (stage.hoaxes && b.dying <= 0 && !w.agents.some((x) => x.kind === 'hoax')) {
+      w.trackerTimer -= dt;
+      if (w.trackerTimer <= 0) {
+        w.trackerTimer = 4;
+        this.spawnAgent('hoax', b.x + w.rng.range(-60, 60), b.y + 40);
+      }
+    }
     // The Data Broker launches a Tracker whenever none is out.
     if (stage.trackers && b.dying <= 0 && !w.agents.some((x) => x.kind === 'tracker')) {
       w.trackerTimer -= dt;
@@ -1297,7 +1345,7 @@ export class Game {
         }
       }
       b.cardTimer -= dt;
-      if (b.cardTimer <= 0 && !w.ships.length) {
+      if (b.cardTimer <= 0 && w.ships.length < (stage.claims ? 2 : 1)) {
         const pool = this.content.messages.filter(
           (m) => b.def.pool.includes(m.sector) && !m.thread,
         );
@@ -1307,7 +1355,7 @@ export class Game {
         ship.x = Math.max(ship.w / 2 + 10, Math.min(w.W - ship.w / 2 - 10, b.x));
         ship.y = b.y + ry - 10;
         if (stage.hookCards && b.launches++ % 2 === 0) ship.hook = HOOK_TIME;
-        b.cardTimer = 5.5;
+        b.cardTimer = stage.claims ? 3 : 5.5;
       }
     }
 
@@ -1316,6 +1364,7 @@ export class Game {
       const cracked = b.exposed > 0;
       if (b.fakeDead > 0) b.deadHits++;
       this.damageBoss((cracked ? 2 : 1) * (b.fakeDead > 0 ? 2 : 1));
+      if (stage.hoaxes) this.debunk(b.x, b.y);
       this.events.emit('bossHit', { x: u.x, y: u.y, cracked });
       return false;
     });
