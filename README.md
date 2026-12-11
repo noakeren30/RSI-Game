@@ -312,4 +312,4 @@ The audience includes children, so these rules apply:
 
 ## License
 
-To be decided.
+[BSD 3-Clause](LICENSE). You can use, change and share this game, including in classrooms, as long as you keep the copyright notice.

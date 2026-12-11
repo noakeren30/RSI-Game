@@ -1,6 +1,7 @@
 {
   "name": "firewall-run",
   "private": true,
+  "license": "BSD-3-Clause",
   "version": "0.1.0",
   "description": "An arcade space shooter that teaches cyber safety and AI security.",
   "type": "module",
