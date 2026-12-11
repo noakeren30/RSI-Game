@@ -1,6 +1,7 @@
 import type { BossDef, Message, Quiz, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
 import type { Difficulty } from './difficulty';
+import type { Loadout } from './hangar';
 import type { PowerKind } from './powerups';
 
 export interface Bullet {
@@ -116,6 +117,8 @@ export interface World {
   shots: EnemyShot[];
   capsules: Capsule[];
   powers: Powers;
+  /** Hangar upgrades for this run. */
+  loadout: Loadout;
   boss: Boss | null;
   /** The card under the scanner beam this step, if any. */
   scanTarget: MessageShip | null;
@@ -172,6 +175,7 @@ export function createWorld(
     shots: [],
     capsules: [],
     powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
+    loadout: { extraLives: 0, scanBoost: 1, hitlBonus: 0, startBubble: false },
     boss: null,
     scanTarget: null,
     bossDone: false,

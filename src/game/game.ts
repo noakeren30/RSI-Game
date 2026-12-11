@@ -6,6 +6,7 @@ import { fireAttack } from './boss/patterns';
 import { circlesOverlap, pointInEllipse, pointInRect } from './collisions';
 import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
+import { BASE_LOADOUT, type Loadout } from './hangar';
 import { HITL_SLOW, POWERS, rollDrop, type PowerKind } from './powerups';
 import {
   bossHealth,
@@ -102,7 +103,7 @@ export class Game {
     private H = 700,
   ) {}
 
-  newRun(diff: Difficulty, seed: number = Date.now()): void {
+  newRun(diff: Difficulty, seed: number = Date.now(), loadout: Loadout = BASE_LOADOUT): void {
     this.world = createWorld(
       diff,
       this.W,
@@ -112,6 +113,10 @@ export class Game {
       this.content.quiz,
       POINTS.extraLifeEvery,
     );
+    const w = this.world;
+    w.loadout = loadout;
+    w.lives = Math.min(diff.maxLives, diff.startLives + loadout.extraLives);
+    w.powers.bubble = loadout.startBubble;
     this.startWave();
   }
 
@@ -339,7 +344,7 @@ export class Game {
     if (p.scanning && !was) this.events.emit('scanStart', { x: p.x, y: p.y });
     if (!p.scanning) {
       if (p.rechargeDelay > 0) p.rechargeDelay -= dt;
-      else p.energy = Math.min(1, p.energy + F.recharge * dt);
+      else p.energy = Math.min(1, p.energy + F.recharge * w.loadout.scanBoost * dt);
       return;
     }
     p.energy = Math.max(0, p.energy - F.drain * dt);
@@ -351,7 +356,7 @@ export class Game {
           Math.abs(s.x - p.x) < s.w / 2 &&
           bottom < p.y - 10 &&
           s.y + s.h > 10 &&
-          p.y - bottom < F.range
+          p.y - bottom < F.range * w.loadout.scanBoost
         );
       })
       .sort((a, b) => b.y - a.y)[0];
@@ -404,7 +409,7 @@ export class Game {
     const secs = POWERS[kind].seconds;
     if (kind === 'rapid') w.powers.rapid = secs;
     else if (kind === 'power') w.powers.power = secs;
-    else if (kind === 'hitl') w.powers.hitl = secs;
+    else if (kind === 'hitl') w.powers.hitl = secs + w.loadout.hitlBonus;
     else if (kind === 'bubble') w.powers.bubble = true;
     else if (kind === 'patch') {
       if (w.lives < w.diff.maxLives) w.lives++;
