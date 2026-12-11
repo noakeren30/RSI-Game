@@ -1,0 +1,7 @@
+[
+  { "id": "boot-sequence", "name": "Boot Sequence", "level": "1.0", "pool": ["boot-sequence"], "boss": "neurotron-1" },
+  { "id": "social-engine", "name": "Social Engine", "level": "2.0", "pool": ["boot-sequence", "social-engine"], "boss": "neurotron-2" },
+  { "id": "agent-mode", "name": "Agent Mode", "level": "3.0", "pool": ["agent-mode"], "boss": "neurotron-3" },
+  { "id": "strategist", "name": "Strategist", "level": "4.0", "pool": ["agent-mode", "strategist"], "boss": "neurotron-4" },
+  { "id": "singularity", "name": "Singularity", "level": "Ω", "pool": ["boot-sequence", "social-engine", "agent-mode", "strategist"], "boss": "neurotron-omega" }
+]
