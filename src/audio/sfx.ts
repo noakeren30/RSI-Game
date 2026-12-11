@@ -79,6 +79,35 @@ export class Sfx {
     this.a.hiss(this.a.sfx, 0.3, 0.2, 5000, this.now());
     this.notes([1319, 880], 0.07, 'triangle', 0.08);
   };
+  /** Campy B-movie laser: a big descending "PEW-wooo" when the beam fires up. */
+  scanStart = () => {
+    const t = this.now();
+    this.a.tone(this.a.sfx, 1800, 0.35, 'sawtooth', 0.05, t, -1500);
+    this.a.tone(this.a.sfx, 2400, 0.25, 'square', 0.025, t + 0.02, -2000);
+    this.a.tone(this.a.sfx, 300, 0.4, 'sine', 0.06, t + 0.05, 500);
+  };
+  private warbleT = 0;
+  private warbleUp = false;
+  /** While the beam is held: a wobbly sci-fi "wee-ooo" warble, higher when locked on a card. */
+  scanHum = (dt: number, locked: boolean) => {
+    this.warbleT -= dt;
+    if (this.warbleT > 0) return;
+    this.warbleT = 0.14;
+    this.warbleUp = !this.warbleUp;
+    const base = locked ? 880 : 620;
+    const f = this.warbleUp ? base : base * 1.5;
+    this.a.tone(
+      this.a.sfx,
+      f,
+      0.16,
+      'triangle',
+      0.035,
+      this.now(),
+      this.warbleUp ? base * 0.5 : -base * 0.5,
+    );
+  };
+  /** Thought bubble revealed: sparkly "ding-ding-DING!". */
+  reveal = () => this.notes([1319, 1760, 2637], 0.05, 'square', 0.05);
   coin = () => this.notes([988, 1319], 0.06, 'square', 0.07);
 
   bind(events: Emitter<GameEvents>): void {
@@ -102,6 +131,9 @@ export class Sfx {
     on('bossCracked', this.expose);
     on('bossDefeated', this.bossDie);
     on('powerUp', (e) => this.powerUp(e.kind));
+    on('scanStart', this.scanStart);
+    on('scanning', (e) => this.scanHum(e.dt, e.locked));
+    on('scanned', this.reveal);
     on('bubblePopped', this.bubblePop);
     on('killSwitch', this.bossDie);
   }

@@ -161,7 +161,7 @@ RSI-Game/
 ├── content/                   # All teaching content, validated with Zod
 │   ├── schema.ts              # Schemas and cross-reference checks
 │   ├── index.ts               # Loads and validates everything
-│   ├── messages.json          # 42 cards across 4 content sectors
+│   ├── messages.json          # 92 cards across 4 content sectors
 │   ├── quiz.json              # Debrief questions
 │   ├── bosses.json            # NEUROTRON versions
 │   └── sectors.json           # Sector order, level, pools, boss

@@ -47,6 +47,10 @@ export type GameEvents = {
   killSwitch: { count: number };
   /** A capsule fell off the bottom uncaught. */
   capsuleMissed: { kind: PowerKind };
+  /** The scanner beam switched on. */
+  scanStart: { x: number; y: number };
+  /** The scanner beam is on (emitted every step while it is). */
+  scanning: { dt: number; locked: boolean };
   /** The scanner revealed a card's hidden reasoning. */
   scanned: { msg: Message; x: number; y: number };
   playerHit: { x: number; y: number; cause: 'drone' | 'boss' };
@@ -330,7 +334,9 @@ export class Game {
     const p = w.player;
     const F = FEEL.scan;
     w.scanTarget = null;
+    const was = p.scanning;
     p.scanning = !!input.scan && p.energy > 0;
+    if (p.scanning && !was) this.events.emit('scanStart', { x: p.x, y: p.y });
     if (!p.scanning) {
       if (p.rechargeDelay > 0) p.rechargeDelay -= dt;
       else p.energy = Math.min(1, p.energy + F.recharge * dt);
@@ -349,6 +355,7 @@ export class Game {
         );
       })
       .sort((a, b) => b.y - a.y)[0];
+    this.events.emit('scanning', { dt, locked: !!target });
     if (!target) return;
     w.scanTarget = target;
     target.scanTime = (target.scanTime ?? 0) + dt;
