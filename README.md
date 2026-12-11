@@ -109,6 +109,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 9 | Adaptive difficulty: aims for 70–85% accuracy by nudging pace (±15%) and card subtlety; toggle in Settings |
 | 10 | Cards styled by channel (email, text, DM, voice note, video, AI chat, agent log); 7 escalating threads with a TURN SPOTTED bonus; REPORT / BLOCK / IGNORE choices |
 | 11 | Learning layer: saved concept mastery, spaced repetition of missed concepts, MISSION REPORT printout, searchable and printable field guide with badges |
+| 12 | Boss rework (in progress): 3 phases per boss (Cadet 2), attack warnings, villain lines, Phisher hook lines, Deepfaker face swap, Injector fake shots (scanner reveals them), Schemer plays dead, slow-motion defeat |
 
 ### Difficulty
 

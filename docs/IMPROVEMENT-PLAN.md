@@ -213,6 +213,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** repeat mistakes on the same concept fall by at least half by the second run.
 
 ### Wave 12: Boss rework, every NEUROTRON a showstopper
+**Status:** 🚧 In progress: phases, warnings, villain lines and all four boss tricks are built and tested. Still to do: boss intro cut-in with a 16-bit portrait, true ending after Ω, playtest notes.
+
 *Goal: bosses become the thing people talk about.*
 - **Enemies:** multi-phase bosses with clear warnings before attacks and campy villain lines shown as speech bubbles, like "YOU CANNOT SUPERVISE ME FOREVER, PILOT!":
   - **1.0 The Phisher:** the hook grabs a card. Cut the line if the card is a phish, but leave it if the card is safe.

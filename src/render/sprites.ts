@@ -271,6 +271,9 @@ export function makeBoss(def: BossDef, rx: number, ry: number): BossView {
       crack.alpha = 0.15 + 0.1 * Math.sin(t * 20);
       aura.alpha = 0.7 + 0.3 * Math.sin(t * 3);
       flash.alpha = boss.flash > 0 ? 0.6 : 0;
+      // Wave 12: playing dead dims it; the Deepfaker's fake face glows friendly green.
+      body.alpha = boss.fakeDead > 0 ? 0.45 : 1;
+      eye.tint = boss.face ? 0x7dff6a : 0xffffff;
 
       // Rotating shield of dots while the armour is intact.
       ring.clear();

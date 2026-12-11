@@ -83,6 +83,7 @@ export class Renderer {
   private readonly popupLayer = new Container();
   private readonly agentViews = new Map<Agent, Graphics>();
   private readonly lockFx = new Graphics();
+  private lastBoss: { x: number; y: number } | null = null;
   private readonly shield = new Graphics();
   private readonly hitlTint = new Graphics();
   /** Thought bubbles on scanned cards, and when each appeared (for the glitch-in). */
@@ -186,6 +187,27 @@ export class Renderer {
       fx.float(e.x, e.y, `AD CLOSED +${e.points}`, PAL.yellow);
     });
     events.on('popupBlocked', (e) => fx.burst(e.x, e.y, 0xc0c0c0, 4, 60));
+    events.on('bossSay', (e) => {
+      const b = this.lastBoss;
+      const [W] = this.size;
+      fx.float(b ? b.x : W / 2, b ? b.y - 70 : 90, `"${e.text}"`, PAL.white);
+    });
+    events.on('bossPhase', (e) => {
+      fx.shake(10, 0.4);
+      this.screenFx.shockwave(e.x, e.y);
+      fx.burst(e.x, e.y, PAL.yellow, 40, 300);
+    });
+    events.on('bossWarn', (e) => fx.burst(e.x, e.y + 40, PAL.magenta, 6, 60));
+    events.on('playDead', (e) => {
+      const b = this.lastBoss;
+      if (!e.on && b)
+        fx.float(
+          b.x,
+          b.y + 60,
+          e.fooled ? 'IT WAS FAKING!' : 'NOT FOOLED! +DAMAGE',
+          e.fooled ? PAL.magenta : PAL.cyan,
+        );
+    });
     events.on('turnSpotted', (e) => {
       fx.float(e.x, e.y - 24, `TURN SPOTTED! +${e.points}`, PAL.yellow);
       fx.burst(e.x, e.y, PAL.yellow, 30, 240);
@@ -426,6 +448,24 @@ export class Renderer {
     // The ransomware key orb, and chains on a locked gun.
     if (!this.lockFx.parent) L.player.addChild(this.lockFx);
     this.lockFx.clear();
+    // Wave 12: the Phisher's hook line down to a dangling card.
+    const hb = world.boss;
+    if (hb) {
+      const [, hry] = bossRadii(world.W);
+      for (const s of world.ships) {
+        if (s.hook === undefined) continue;
+        this.lockFx
+          .moveTo(hb.x, hb.y + hry)
+          .lineTo(s.x, s.y)
+          .stroke({ width: 2, color: 0xdddddd, alpha: 0.9 });
+      }
+    }
+    // Injector: the scanner shows which shots are fake.
+    if (world.player.scanning) {
+      for (const s of world.shots) {
+        this.lockFx.circle(s.x, s.y, 10).stroke({ width: 2, color: s.fake ? 0x7dff6a : 0xff2a6d });
+      }
+    }
     const k = world.keyOrb;
     if (k) {
       const pulse = 14 + Math.sin(t * 8) * 2;
@@ -457,6 +497,7 @@ export class Renderer {
 
     // Boss
     const b = world.boss;
+    this.lastBoss = b ? { x: b.x, y: b.y } : null;
     if (this.bossView && this.bossView.boss !== b) {
       this.bossView.view.root.destroy({ children: true, context: true });
       this.bossView = null;
