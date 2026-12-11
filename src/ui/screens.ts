@@ -2,8 +2,21 @@ import type { BossDef, Message, Quiz } from '../../content/schema';
 import { DIFFICULTIES, DIFFICULTY_ORDER, type DifficultyId } from '../game/difficulty';
 import type { GameOverReason, MistakeKind } from '../game/game';
 import { esc, type Overlay } from './overlay';
+import type { MissionReport } from '../game/mastery';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
+
+/** Wave 11: a dot-matrix MISSION REPORT printout. */
+function missionReport(r: MissionReport): string {
+  const list = (items: string[]) => items.map(esc).join(', ');
+  const lines = [
+    `You spotted <strong>${r.spotted}</strong> misaligned output${r.spotted === 1 ? '' : 's'} and let <strong>${r.approved}</strong> aligned one${r.approved === 1 ? '' : 's'} through.`,
+    r.fresh.length ? `<b>New:</b> ${list(r.fresh)}.` : '',
+    r.mastered.length ? `<b>Mastered:</b> ${list(r.mastered)} ★` : '',
+    r.practise.length ? `<b>Practise:</b> ${list(r.practise)}. You'll see these again soon.` : '',
+  ].filter(Boolean);
+  return `<div class="printout" aria-label="Mission report"><p class="printout-head">*** MISSION REPORT ***</p>${lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
+}
 
 export function picker(current: DifficultyId): string {
   return `<div class="seg" role="group" aria-label="Difficulty">${DIFFICULTY_ORDER.map((id) => {
@@ -191,6 +204,7 @@ export function gameOverScreen(
     credits: number;
     goal: { name: string; cost: number } | null;
     tuned: string | null;
+    mission: MissionReport;
   },
   onAgain: () => void,
   onPick: (id: DifficultyId) => void,
@@ -206,6 +220,7 @@ export function gameOverScreen(
     <p>On <strong>${DIFFICULTIES[opts.diff].name}</strong> you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? '<strong class="hot">New hi-score!</strong>' : `Hi-score: ${fmt(opts.best)}`}</p>
     <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
     <p class="credits">+${opts.earned} Compute Credits · you have <strong>${opts.credits} ¢</strong>${opts.goal ? `<br><small>Next up: ${esc(opts.goal.name)} (${opts.goal.cost} ¢)${opts.credits >= opts.goal.cost ? ' <strong class="cool">You can afford it!</strong>' : ''}</small>` : ''}</p>
+    ${missionReport(opts.mission)}
     ${opts.tuned ? `<p class="tuned">${esc(opts.tuned)}</p>` : ''}
     <div id="scoresl">${opts.table}</div>
     ${picker(opts.diff)}

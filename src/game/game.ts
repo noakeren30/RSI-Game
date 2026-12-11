@@ -150,6 +150,8 @@ export class Game {
 
   /** Adaptive difficulty for new runs (a setting; the daily challenge turns it off). */
   adaptive = false;
+  /** Wave 11: spaced-repetition deck order from saved mastery (null = no preference). */
+  priority: ((m: Message) => number) | null = null;
 
   newRun(diff: Difficulty, seed: number = Date.now(), loadout: Loadout = BASE_LOADOUT): void {
     this.world = createWorld(
@@ -203,6 +205,7 @@ export class Game {
       w.used,
       w.rng,
       subtletyLean(w.adapt),
+      this.priority ?? undefined,
     );
     w.spawnTimer = 1.5;
     w.banner = 2.6;

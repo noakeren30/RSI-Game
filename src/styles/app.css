@@ -1003,3 +1003,114 @@ button.buy {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+
+/* ---------------------------------------------------------------- Learning layer (Wave 11) */
+.printout {
+  margin: 12px 0;
+  padding: 10px 14px 10px 26px;
+  background:
+    radial-gradient(circle at 9px 10px, #0d0221 3px, transparent 3.5px) 0 0 / 18px 18px repeat-y,
+    repeating-linear-gradient(0deg, #f4f1e6 0 18px, #e3f0e3 18px 36px);
+  color: #222;
+  font-family: var(--terminal, monospace);
+  font-size: 0.95em;
+  border-radius: 2px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.printout p {
+  margin: 4px 0;
+}
+.printout-head {
+  text-align: center;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+}
+.guide-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.guide-tools input {
+  flex: 1;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: #0d0221;
+  color: inherit;
+  font: inherit;
+}
+.guide-tools button {
+  margin-top: 0;
+}
+.guide-stats {
+  color: var(--dim);
+  margin: 0 0 6px;
+}
+.guide-cat {
+  font: 9px/1.6 var(--pixel);
+  color: var(--cyan, #05d9e8);
+  margin: 12px 0 4px;
+  text-transform: uppercase;
+}
+.guide-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.guide-list li {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.guide-list b {
+  color: var(--magenta);
+  font: 9px/1.6 var(--pixel);
+  text-transform: uppercase;
+}
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: 7px/1.6 var(--pixel);
+  vertical-align: middle;
+}
+.badge.seen {
+  border: 1px solid var(--dim);
+  color: var(--dim);
+}
+.badge.practise {
+  background: #ff6c11;
+  color: #0d0221;
+}
+.badge.mastered {
+  background: #7dff6a;
+  color: #0d0221;
+}
+
+/* Printable field guide: only the guide, black on white. */
+@media print {
+  body.print-guide > *:not(.wrap),
+  body.print-guide .stage,
+  body.print-guide .below > :not(:has(#guide)),
+  body.print-guide header,
+  body.print-guide .guide-tools,
+  body.print-guide .foot {
+    display: none !important;
+  }
+  body.print-guide,
+  body.print-guide * {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+}
+.printout p,
+.printout b,
+.printout strong {
+  color: #1a1a1a;
+}
+.printout b {
+  color: #8a0f3a;
+}

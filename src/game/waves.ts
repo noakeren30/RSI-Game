@@ -20,6 +20,8 @@ export function buildWave(
   rng: Rng,
   /** Adaptive mode: −1 puts obvious cards first, +1 subtle ones. */
   lean: -1 | 0 | 1 = 0,
+  /** Wave 11 spaced repetition: lower comes first (missed concepts before mastered ones). */
+  priority?: (m: Message) => number,
 ): Message[] {
   const inPool = messages.filter((m) => sector.pool.includes(m.sector));
   const plain = inPool.filter((m) => !m.thread);
@@ -41,7 +43,11 @@ export function buildWave(
   const nSafe = Math.max(0, diff.safePerWave - thread.filter((m) => !m.threat).length);
   const order = (list: Message[]) => {
     const mixed = rng.shuffle(list);
-    return lean ? mixed.sort((a, b) => (subtlety(a) - subtlety(b)) * -lean) : mixed;
+    return mixed.sort(
+      (a, b) =>
+        (priority ? priority(a) - priority(b) : 0) ||
+        (lean ? (subtlety(a) - subtlety(b)) * -lean : 0),
+    );
   };
   const threats = order(fresh.filter((m) => m.threat)).slice(0, nThreats);
   const safe = order(fresh.filter((m) => !m.threat)).slice(0, nSafe);

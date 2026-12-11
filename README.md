@@ -88,7 +88,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 
 **Boss weak spot:** each boss launches message cards. Blocking a **misaligned** card cracks its armour, which deals a chunk of damage and gives double damage for 4 seconds. Blocking an aligned card is still a mistake.
 
-**Between waves:** a debrief question. A right answer gives +1 life and −15% takeover. A **field guide** under the game collects every red flag you've met.
+**Between waves:** a debrief question. A right answer gives +1 life and −15% takeover. The **field guide** under the game keeps every red flag you've met between visits, with mastery badges, search and a print button. Missed concepts come back sooner (spaced repetition), and each game over prints a **MISSION REPORT**.
 
 **Enemy files:** trading cards under the game for every enemy you've met, with the real-world lesson.
 
@@ -108,6 +108,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 8 | Misaligned agents with status effects: Self-Replicator, Reward Hacker, Log Wiper, Ransomware Lock |
 | 9 | Adaptive difficulty: aims for 70–85% accuracy by nudging pace (±15%) and card subtlety; toggle in Settings |
 | 10 | Cards styled by channel (email, text, DM, voice note, video, AI chat, agent log); 7 escalating threads with a TURN SPOTTED bonus; REPORT / BLOCK / IGNORE choices |
+| 11 | Learning layer: saved concept mastery, spaced repetition of missed concepts, MISSION REPORT printout, searchable and printable field guide with badges |
 
 ### Difficulty
 
@@ -193,7 +194,7 @@ RSI-Game/
 │   ├── core/                  # loop.ts (fixed timestep), rng.ts (seeded), events.ts, state.ts
 │   ├── game/                  # Headless rules: game.ts, world.ts, waves.ts, difficulty.ts,
 │   │   │                      #   collisions.ts, feel.ts, powerups.ts, hangar.ts, malware.ts, adaptive.ts,
-│   │   │                      #   channels.ts,
+│   │   │                      #   channels.ts, mastery.ts,
 │   │   │                      #   highscores.ts, autopilot.ts
 │   │   └── boss/              # boss.ts, patterns.ts
 │   ├── render/                # PixiJS: renderer.ts, background.ts, sprites.ts, effects.ts,
@@ -280,7 +281,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
-| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–10 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads) |
+| M3: Learning layer | ✅ Built | Waves 5–11. Waves 5–11 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads, learning layer) |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |

@@ -111,9 +111,16 @@
         </section>
         <section>
           <h2>Field guide</h2>
-          <ul id="guide">
-            <li class="empty">Red flags you meet in the game are saved here.</li>
-          </ul>
+          <div class="guide-tools">
+            <input
+              id="guide-search"
+              type="search"
+              placeholder="Search red flags"
+              aria-label="Search the field guide"
+            />
+            <button id="guide-print" class="ghost small" type="button">Print</button>
+          </div>
+          <div id="guide"></div>
         </section>
         <section>
           <h2>Enemy files</h2>

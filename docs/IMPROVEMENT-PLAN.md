@@ -201,6 +201,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** testers call threads a highlight, and choices don't annoy them.
 
 ### Wave 11: Learning layer
+**Status:** ✅ Built: saved mastery, spaced repetition, MISSION REPORT, searchable and printable field guide with badges. ⏳ Human test still to do: see [playtests/wave-11.md](playtests/wave-11.md).
+
 *Goal: prove learning happens, and show it.*
 - **Mechanics:** concept mastery saved between runs (seen, missed, mastered), with spaced repetition of missed concepts.
 - **UI and UX:**

@@ -13,6 +13,8 @@ import type { PowerKind } from './game/powerups';
 import { buyUpgrade, COSMETICS, creditsForRun, loadoutFor, nextGoal } from './game/hangar';
 import { hangarScreen } from './ui/hangar';
 import { adaptSummary } from './game/adaptive';
+import { level, priority, record, type MissionReport } from './game/mastery';
+import type { Message } from '../content/schema';
 import { bestResponse, RESPONSE_WHY } from './game/channels';
 import { renderEnemyFiles } from './ui/enemyFiles';
 import { Game, type GameOverReason } from './game/game';
@@ -64,7 +66,12 @@ function waitForFonts(): Promise<unknown> {
 async function boot(): Promise<void> {
   const host = $('game');
   const overlay = new Overlay($('ov'), $('box'));
-  const guide = new FieldGuide($('guide'));
+  const guide = new FieldGuide(
+    $('guide'),
+    content.messages,
+    document.getElementById('guide-search') as HTMLInputElement | null,
+    document.getElementById('guide-print'),
+  );
   const save = loadSave();
   let diffId: DifficultyId = save.difficulty;
   let state: AppState = 'loading';
@@ -162,6 +169,10 @@ async function boot(): Promise<void> {
     if (!save.trainingDone) return startTraining();
     renderer.reset();
     game.adaptive = save.adaptive;
+    save.runs++;
+    writeSave(save);
+    game.priority = (m) => priority(save.mastery, m, save.runs);
+    mission = { spotted: 0, approved: 0, fresh: [], practise: [], mastered: [] };
     game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades));
     commander.newRun();
     recorder.startRun(diffId);
@@ -316,6 +327,7 @@ async function boot(): Promise<void> {
     sfx.enabled = false;
     renderer.reset();
     game.adaptive = false;
+    game.priority = null;
     game.newRun(DIFFICULTIES.pilot);
     renderer.hiScore = save.best.pilot;
     overlay.hide();
@@ -412,6 +424,7 @@ async function boot(): Promise<void> {
         credits: save.credits,
         goal: nextGoal(save.upgrades, save.owned),
         tuned: adaptSummary(w.adapt),
+        mission,
       },
       startRun,
       pickDifficulty,
@@ -442,9 +455,30 @@ async function boot(): Promise<void> {
 
   // ------------------------------------------------------------ game events
 
-  game.events.on('learned', (e) => {
-    if (state !== 'demo') guide.add(e.msg);
+  // Wave 11: mastery between runs, and this run's MISSION REPORT.
+  let mission: MissionReport = { spotted: 0, approved: 0, fresh: [], practise: [], mastered: [] };
+  const learn = (msg: Message, correct: boolean) => {
+    if (state === 'demo' || !game.world || game.world.training) return;
+    const before = level(save.mastery[msg.concept]);
+    const first = record(save.mastery, msg.concept, correct, save.runs);
+    const after = level(save.mastery[msg.concept]);
+    const add = (list: string[], label: string) => !list.includes(label) && list.push(label);
+    if (first && msg.threat) add(mission.fresh, msg.label);
+    if (!correct) add(mission.practise, msg.label);
+    if (after === 'mastered' && before !== 'mastered') add(mission.mastered, msg.label);
+    writeSave(save);
+    guide.update(save.mastery);
+  };
+  guide.update(save.mastery);
+  game.events.on('threatBlocked', (e) => {
+    if (state !== 'demo') mission.spotted++;
+    learn(e.msg, true);
   });
+  game.events.on('safeApproved', (e) => {
+    if (state !== 'demo') mission.approved++;
+    learn(e.msg, true);
+  });
+  game.events.on('mistake', (e) => learn(e.msg, false));
   game.events.on('waveStart', (e) => {
     if (state === 'demo') return;
     music.play('sector', SECTOR_KEYS[Math.min(e.wave, SECTOR_KEYS.length) - 1]);

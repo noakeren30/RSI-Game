@@ -1,5 +1,6 @@
 import { DIFFICULTY_ORDER, isDifficultyId, type DifficultyId } from '../game/difficulty';
 import { ENEMY_ORDER } from '../game/malware';
+import { parseMastery, type Mastery } from '../game/mastery';
 import {
   COSMETICS,
   DEFAULT_EQUIPPED,
@@ -40,6 +41,9 @@ export interface SaveData {
   equipped: Record<CosmeticSlot, string>;
   /** Enemy kinds met, for the Enemy files. */
   bestiary: string[];
+  /** Wave 11: concept mastery, and how many runs have been started. */
+  mastery: Mastery;
+  runs: number;
 }
 
 export interface ScoreEntry {
@@ -70,6 +74,8 @@ export const defaultSave = (): SaveData => ({
   owned: [],
   equipped: { ...DEFAULT_EQUIPPED },
   bestiary: [],
+  mastery: {},
+  runs: 0,
 });
 
 const vol = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : null);
@@ -127,6 +133,8 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
         if (Number.isInteger(v) && v! >= 0)
           data.upgrades[id] = Math.min(v!, UPGRADES[id].costs.length);
       }
+      data.mastery = parseMastery(parsed.mastery);
+      if (Number.isInteger(parsed.runs) && parsed.runs! >= 0) data.runs = parsed.runs!;
       if (Array.isArray(parsed.bestiary))
         data.bestiary = [
           ...new Set(
