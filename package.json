@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "lint:content": "vitest run tests/unit/contentLint.test.ts",
-    "i18n:template": "node scripts/i18n-template.mjs"
+    "i18n:template": "node scripts/i18n-template.mjs",
+    "proofs": "cd proofs && lake build && lake exe vectors > vectors/rules.json"
   },
   "dependencies": {
     "pixi-filters": "^6.1.5",

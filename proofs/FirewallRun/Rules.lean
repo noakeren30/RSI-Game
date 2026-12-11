@@ -65,6 +65,15 @@ def gainScore (d : Diff) (s : State) (p : Nat) : State :=
   { s with score := sc, nextExtraLife := s.nextExtraLife + k * extraLifeEvery,
            lives := min d.maxLives (s.lives + k) }
 
+/-- Before the quiz points: one life back (up to the cap) and 15% off takeover. -/
+def quizState (d : Diff) (s : State) : State :=
+  { s with lives := min d.maxLives (s.lives + 1), takeover := s.takeover - 150 }
+
+theorem quizState_lives (d : Diff) (s : State) :
+    (quizState d s).lives = min d.maxLives (s.lives + 1) := rfl
+theorem quizState_takeover (d : Diff) (s : State) : (quizState d s).takeover = s.takeover - 150 := rfl
+theorem quizState_over (d : Diff) (s : State) : (quizState d s).over = s.over := rfl
+
 inductive Event where
   /-- A right call: a threat blocked or a safe card approved. -/
   | correct (points : Nat)
@@ -86,9 +95,7 @@ def step (d : Diff) (s : State) : Event → State
   | .hit => { s with lives := s.lives - 1, over := decide (s.lives - 1 = 0) }
   | .wrongGate => { s with takeover := max s.takeover (min 990 (s.takeover + d.takeoverPerMiss * 5)) }
   | .bite n => { s with score := s.score - min n s.score }
-  | .quizRight =>
-      gainScore d { s with lives := min d.maxLives (s.lives + 1), takeover := s.takeover - 150 }
-        quizPoints
+  | .quizRight => gainScore d (quizState d s) quizPoints
 
 /-- Once the game is over, nothing changes. -/
 def play (d : Diff) (s : State) (e : Event) : State := if s.over then s else step d s e
@@ -137,7 +144,7 @@ theorem gainScore_lives (d : Diff) (s : State) (p : Nat) :
     (gainScore d s p).lives = min d.maxLives (s.lives + crossings (s.score + p) s.nextExtraLife) := rfl
 
 /-- After earning, the next threshold is still ahead, so no threshold ever pays twice. -/
-theorem gainScore_score_lt (d : Diff) (s : State) (p : Nat) (h : s.score < s.nextExtraLife) :
+theorem gainScore_score_lt (d : Diff) (s : State) (p : Nat) :
     (gainScore d s p).score < (gainScore d s p).nextExtraLife := by
   simp only [gainScore, crossings, extraLifeEvery]
   split <;> omega
@@ -157,8 +164,9 @@ theorem step_inv (d : Diff) (s : State) (e : Event) (h : Inv d s) (hnot : s.over
   obtain ⟨hl0, ht0⟩ := halive
   cases e with
   | correct p =>
+    show Inv d (gainScore d s p)
     refine ⟨gainScore_lives_le d s p, by rw [gainScore_takeover]; exact ht,
-      gainScore_score_lt d s p hs, ?_⟩
+      gainScore_score_lt d s p, ?_⟩
     have := gainScore_lives_ge d s p hl
     rw [gainScore_over, gainScore_takeover, hnot]
     constructor
@@ -197,12 +205,13 @@ theorem step_inv (d : Diff) (s : State) (e : Event) (h : Inv d s) (hnot : s.over
     · intro h; cases h
     · intro h; exfalso; omega
   | quizRight =>
-    have hl' : min d.maxLives (s.lives + 1) ≤ d.maxLives := Nat.min_le_left _ _
-    refine ⟨gainScore_lives_le _ _ _, ?_, gainScore_score_lt _ _ _ hs, ?_⟩
-    · simp only [step, gainScore_takeover]; omega
-    · have := gainScore_lives_ge d { s with lives := min d.maxLives (s.lives + 1),
-          takeover := s.takeover - 150 } quizPoints hl'
-      simp only [step, gainScore_over, gainScore_takeover] at this ⊢
+    show Inv d (gainScore d (quizState d s) quizPoints)
+    have hl' : (quizState d s).lives ≤ d.maxLives := Nat.min_le_left _ _
+    have hge := gainScore_lives_ge d (quizState d s) quizPoints hl'
+    refine ⟨gainScore_lives_le _ _ _, ?_, gainScore_score_lt _ _ _, ?_⟩
+    · rw [gainScore_takeover, quizState_takeover]; omega
+    · rw [gainScore_over, gainScore_takeover, quizState_over, quizState_takeover]
+      rw [quizState_lives] at hge
       rw [hnot]
       constructor
       · intro h; cases h
@@ -242,10 +251,12 @@ theorem correct_is_fair (d : Diff) (s : State) (p : Nat) (h : s.lives ≤ d.maxL
 /-- A right quiz answer never costs a life and never adds takeover. -/
 theorem quiz_is_fair (d : Diff) (s : State) (h : s.lives ≤ d.maxLives) :
     s.lives ≤ (step d s .quizRight).lives ∧ (step d s .quizRight).takeover ≤ s.takeover := by
-  have hl' : min d.maxLives (s.lives + 1) ≤ d.maxLives := Nat.min_le_left _ _
-  have := gainScore_lives_ge d { s with lives := min d.maxLives (s.lives + 1),
-    takeover := s.takeover - 150 } quizPoints hl'
-  simp only [step, gainScore_takeover] at this ⊢
+  show s.lives ≤ (gainScore d (quizState d s) quizPoints).lives ∧
+    (gainScore d (quizState d s) quizPoints).takeover ≤ s.takeover
+  have hl' : (quizState d s).lives ≤ d.maxLives := Nat.min_le_left _ _
+  have hge := gainScore_lives_ge d (quizState d s) quizPoints hl'
+  rw [gainScore_takeover, quizState_takeover]
+  rw [quizState_lives] at hge
   omega
 
 /-- A wrong gate never lowers the meter, and never ends the game on its own. -/

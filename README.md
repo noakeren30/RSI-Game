@@ -50,6 +50,7 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run lint` | Lint with ESLint |
 | `npm run format` | Format with Prettier |
 | `npm run lint:content` | Content linter: real brands, real phone numbers, duplicate cards, long sentences, unbalanced sectors |
+| `npm run proofs` | Check the Lean proofs and refresh their test vectors (needs [Lean 4](https://lean-lang.org)) |
 | `npm run i18n:template` | Write `content/locales/template.json`, every string to translate |
 
 The **How to stay safe** page (`/safety.html`) is for players and families: red flags in plain words and free help lines.
@@ -139,7 +140,7 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 18 | Accessibility and offline: installable PWA that plays offline, colour-blind colours, sound captions (including the announcer), hold-to-slow-time (Z, gamepad B or the SLOW button), clean mode now also stops shake, screen-reader announcements for cards, gates and new enemies, visible keyboard focus, low-end mode (switches itself on if the game struggles), and a plain message if WebGL is missing |
 | 19 | Classroom and family: **teacher and parent mode** (choose sectors, difficulty, combos and timers on or off), shareable **class codes** that seed the same run for everyone with no accounts, discussion questions and a printable sheet; tools: a **content linter**, a **card preview page** and a **translation scaffold** (`?lang=` language packs) |
 | 20 | Polish and launch, **v1.0.0**: a soak-test bug bash on every difficulty (fixed enemy pile-ups on long Ace runs and an offline-cache mix-up), a balance pass, an 80s **credits roll**, a **How to stay safe** page with free help lines, and a [launch checklist](docs/LAUNCH-CHECKLIST.md) |
-| 21 | Proofs: the core rules moved into pure functions (`src/game/rules.ts`) that the game uses; **property tests** check every planned theorem on thousands of random games; a **Lean 4 model** with theorems (`proofs/`) and a vector exporter that the tests replay. Found and fixed a latent bug (a wrong gate could lower the takeover meter). ⏳ The Lean proofs aren't checked yet: Lean isn't installed. See [docs/PROOFS.md](docs/PROOFS.md) |
+| 21 | Proofs: the core rules are pure functions (`src/game/rules.ts`) that the game uses, and **proven in Lean 4** (`proofs/`, no `sorry`): lives and takeover stay in bounds, game over happens exactly when it should, right calls never cost you, extra lives pay once per threshold, Cadet ≤ Pilot ≤ Ace, every boss fight ends, waves never repeat a card. 24 Lean-generated games replay exactly in the TypeScript; property tests check the same theorems. Found and fixed a latent bug (a wrong gate could lower the takeover meter). See [docs/PROOFS.md](docs/PROOFS.md) |
 
 ### Difficulty
 

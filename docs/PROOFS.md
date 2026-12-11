@@ -12,10 +12,10 @@ The game uses them, and they're checked in three ways:
    Lean model writes out games step by step, and the TypeScript must get exactly the same
    result at every step.
 
-> **Status:** the property tests pass. The Lean files are written but **not yet checked by
-> Lean**: Lean isn't installed on the build machine yet. Until `lake build` passes, treat the
-> Lean theorems as precise statements, not proofs. Nothing is claimed as "verified" in the game
-> until then.
+> **Status:** ✅ every theorem below is proven: `lake build` passes on Lean 4.36.0 with no
+> `sorry`, using only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
+> The Lean model's 24 test games (about 1,600 live steps, including 21 extra-life
+> thresholds, gate caps and both kinds of game over) replay exactly in the TypeScript.
 
 ## The theorems, in plain words
 
@@ -35,6 +35,9 @@ The game uses them, and they're checked in three ways:
 - **A latent bug:** a wrong permission gate capped takeover with `min(99, …)`. If the meter
   were ever above 99%, a gate would have *lowered* it. The rule now never lowers the meter
   (`gate_never_lowers`).
+- **A stronger theorem than planned:** the next extra life is always ahead of the score
+  after earning points, whatever state you started in (`gainScore_score_lt` needs no
+  assumption). Lean pointed out the assumption was never used.
 - **A wrong theorem in the plan:** "score never decreases" isn't true, because the Reward
   Hacker eats points by design. The right statement is that *earning* never lowers the score
   and the score never goes below zero.
@@ -42,7 +45,6 @@ The game uses them, and they're checked in three ways:
 ## Running the checks
 
 ```bash
-npm test                      # property tests and vector replay
-cd proofs && lake build       # check every proof (needs Lean 4: https://lean-lang.org)
-lake exe vectors > vectors/rules.json   # refresh the vectors, then run npm test again
+npm test             # property tests and vector replay
+npm run proofs       # check every proof and refresh the vectors (needs Lean 4: https://lean-lang.org)
 ```

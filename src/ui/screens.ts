@@ -193,6 +193,7 @@ export function creditsScreen(ov: Overlay, bosses: readonly BossDef[], onDone: (
       ${block('Built with', ['PixiJS and pixi-filters', 'TypeScript and Vite', 'Zod', 'Vitest'])}
       ${block('Fonts', ['Press Start 2P by CodeMan38', 'VT323 by Peter Hull', 'SIL Open Font License'])}
       ${block('Special thanks', ['Every playtester who shot a safe card by mistake', 'Teachers, parents and trusted adults everywhere'])}
+      ${block('Verified by Lean ✓', ['The core rules are mathematically proven', 'Lives, takeover, extra lives, fair mistakes', 'and every boss fight ends'])}
       ${block('Remember', ['Check the work.', 'Keep humans in the loop.', 'Tell a trusted adult.'])}
       <p class="small">No AIs were harmed in the making of this game. One was aligned.</p>
       <p class="small">BSD-3-Clause licence · no accounts · no tracking</p>

@@ -9,14 +9,15 @@ open FirewallRun
 
 def lcg (x : Nat) : Nat := (x * 1103515245 + 12345) % 2147483648
 
+/-- Mostly right calls (as in a real game), with every kind of mistake mixed in. -/
 def eventOf (r : Nat) : Event :=
-  match r % 7 with
-  | 0 => .correct ((r / 7) % 9000)
-  | 1 => .missedThreat
-  | 2 => .blockedSafe
-  | 3 => .hit
-  | 4 => .wrongGate
-  | 5 => .bite ((r / 7) % 400)
+  match r % 16 with
+  | 0 | 1 | 2 | 3 | 4 | 5 | 6 => .correct ((r / 16) % 12000)
+  | 7 => .missedThreat
+  | 8 => .blockedSafe
+  | 9 => .hit
+  | 10 | 11 => .wrongGate
+  | 12 | 13 => .bite ((r / 16) % 3000)
   | _ => .quizRight
 
 def evJson : Event → String
@@ -47,9 +48,9 @@ def trace (d : Diff) (seed steps : Nat) : List String := Id.run do
 
 def game (name : String) (d : Diff) (seed : Nat) : String :=
   "{\"diff\":\"" ++ name ++ "\",\"seed\":" ++ toString seed ++ ",\"steps\":[" ++
-  ",".intercalate (trace d seed 120) ++ "]}"
+  ",".intercalate (trace d seed 200) ++ "]}"
 
 def main : IO Unit := do
-  let games := [1, 2, 3, 4, 5].flatMap fun seed =>
+  let games := (List.range 8).flatMap fun seed =>
     [game "cadet" cadet seed, game "pilot" pilot seed, game "ace" ace seed]
   IO.println ("{\"games\":[" ++ ",".intercalate games ++ "]}")
