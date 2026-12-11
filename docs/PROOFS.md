@@ -44,6 +44,8 @@ The game uses them, and they're checked in three ways:
 
 ## Running the checks
 
+CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs all of this on every push and pull request.
+
 ```bash
 npm test             # property tests and vector replay
 npm run proofs       # check every proof and refresh the vectors (needs Lean 4: https://lean-lang.org)

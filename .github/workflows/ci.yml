@@ -1,0 +1,62 @@
+# Runs on every push and pull request: the game's checks, and the Lean proofs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    name: Type-check, lint, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --check src tests
+      - run: npm run lint
+      # Includes the property tests and the replay of the Lean test games.
+      - run: npm test
+      - run: npm run build
+
+  proofs:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proofs
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache the Lean toolchain and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            proofs/.lake
+          key: lean-${{ hashFiles('proofs/lean-toolchain', 'proofs/lake-manifest.json') }}
+      - name: Install elan (the Lean version manager)
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none --no-modify-path
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check every proof
+        run: lake build
+      - name: No sorry or admit anywhere
+        run: '! grep -rnE "\bsorry\b|\badmit\b" FirewallRun Vectors.lean'
+      - name: The committed test games match the proven model
+        run: |
+          lake exe vectors > vectors/rules.json
+          git diff --exit-code vectors/rules.json || {
+            echo "::error::proofs/vectors/rules.json is out of date: run npm run proofs and commit it"
+            exit 1
+          }

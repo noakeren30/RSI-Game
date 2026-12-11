@@ -335,6 +335,7 @@ The full plan, covering mechanics, upgrades, enemies, UI/UX, difficulty, fun tes
   - Waves: the right mix, no repeats, deterministic for a seed.
   - Difficulty ordering and collisions.
   - Headless `Game` scenarios: block, approve, lessons, lives, takeover game over, extra lives, debrief reward, a full boss fight, and bounds over a long run.
+- **CI:** [GitHub Actions](.github/workflows/ci.yml) runs on every push to `main` and every pull request: formatting, lint, all tests, the build, and the Lean proofs (`lake build`, no `sorry`, and the committed test games must match the model).
 - **Rules (Wave 21):** property tests of every theorem in [docs/PROOFS.md](docs/PROOFS.md), a long soak on every difficulty, and replay of the Lean model's test vectors.
 - **Planned:**
   - Playwright end-to-end tests on phone and desktop viewports.

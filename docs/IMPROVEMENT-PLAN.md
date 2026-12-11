@@ -354,7 +354,7 @@ Fitting for a game about keeping a powerful system in check: the game's own rule
 - **Fun testing:** none needed for the proofs. Do re-run the balance checks if a proof forces a rule change, for example if one finds a way lives could exceed the cap.
 - **Done when:** every theorem above is proven with no `sorry`, the vectors pass in CI, and any bug the proofs find is fixed in the TypeScript.
 
-**Status:** ✅ Built and proven: `src/game/rules.ts` (used by the game); every theorem proven in Lean 4.36.0 with no `sorry` (`npm run proofs`); 24 Lean test games replay exactly in the TypeScript; property tests for the same theorems; the "VERIFIED BY LEAN ✓" credit; [PROOFS.md](PROOFS.md). Found and fixed: a wrong gate could lower takeover. Corrected: "score never decreases" (the Reward Hacker eats points). ⏳ CI (`lake build` and tests on every push) isn't set up yet.
+**Status:** ✅ Built and proven: `src/game/rules.ts` (used by the game); every theorem proven in Lean 4.36.0 with no `sorry` (`npm run proofs`); 24 Lean test games replay exactly in the TypeScript; property tests for the same theorems; the "VERIFIED BY LEAN ✓" credit; [PROOFS.md](PROOFS.md). Found and fixed: a wrong gate could lower takeover. Corrected: "score never decreases" (the Reward Hacker eats points). CI runs the tests, build and `lake build` on every push and pull request.
 
 ---
 
