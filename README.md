@@ -139,6 +139,7 @@ NEUROTRON's reasoning levels up each sector, and every sector has its own theme 
 | 18 | Accessibility and offline: installable PWA that plays offline, colour-blind colours, sound captions (including the announcer), hold-to-slow-time (Z, gamepad B or the SLOW button), clean mode now also stops shake, screen-reader announcements for cards, gates and new enemies, visible keyboard focus, low-end mode (switches itself on if the game struggles), and a plain message if WebGL is missing |
 | 19 | Classroom and family: **teacher and parent mode** (choose sectors, difficulty, combos and timers on or off), shareable **class codes** that seed the same run for everyone with no accounts, discussion questions and a printable sheet; tools: a **content linter**, a **card preview page** and a **translation scaffold** (`?lang=` language packs) |
 | 20 | Polish and launch, **v1.0.0**: a soak-test bug bash on every difficulty (fixed enemy pile-ups on long Ace runs and an offline-cache mix-up), a balance pass, an 80s **credits roll**, a **How to stay safe** page with free help lines, and a [launch checklist](docs/LAUNCH-CHECKLIST.md) |
+| 21 | Proofs: the core rules moved into pure functions (`src/game/rules.ts`) that the game uses; **property tests** check every planned theorem on thousands of random games; a **Lean 4 model** with theorems (`proofs/`) and a vector exporter that the tests replay. Found and fixed a latent bug (a wrong gate could lower the takeover meter). ⏳ The Lean proofs aren't checked yet: Lean isn't installed. See [docs/PROOFS.md](docs/PROOFS.md) |
 
 ### Difficulty
 
@@ -333,10 +334,10 @@ The full plan, covering mechanics, upgrades, enemies, UI/UX, difficulty, fun tes
   - Waves: the right mix, no repeats, deterministic for a seed.
   - Difficulty ordering and collisions.
   - Headless `Game` scenarios: block, approve, lessons, lives, takeover game over, extra lives, debrief reward, a full boss fight, and bounds over a long run.
+- **Rules (Wave 21):** property tests of every theorem in [docs/PROOFS.md](docs/PROOFS.md), a long soak on every difficulty, and replay of the Lean model's test vectors.
 - **Planned:**
   - Playwright end-to-end tests on phone and desktop viewports.
   - A local playtest kit (Wave 2).
-  - Lean proofs with replayed test vectors (Wave 21).
 - **Playtesting:** see the fun testing protocol in the [improvement plan](docs/IMPROVEMENT-PLAN.md#fun-testing-protocol).
 
 ---

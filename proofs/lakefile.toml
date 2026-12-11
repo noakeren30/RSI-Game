@@ -1,0 +1,10 @@
+name = "firewall-run-proofs"
+defaultTargets = ["FirewallRun", "vectors"]
+
+[[lean_lib]]
+name = "FirewallRun"
+
+# `lake exe vectors > vectors/rules.json` writes test vectors that the TypeScript replays.
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"

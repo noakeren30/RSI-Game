@@ -1,4 +1,5 @@
 import type { BossDef, Content, Message, Quiz, Sector } from '../../content/schema';
+import { bite, gainScore, gateTakeover, isOver, missTakeover, quizReward } from './rules';
 import { Emitter } from '../core/events';
 import { Rng } from '../core/rng';
 import { BOSS_REST_Y, bossRadii, createBoss } from './boss/boss';
@@ -286,8 +287,9 @@ export class Game {
   answerQuiz(correct: boolean): void {
     const w = this.world;
     if (!correct) return;
-    w.lives = Math.min(w.diff.maxLives, w.lives + 1);
-    w.takeover = Math.max(0, w.takeover - 15);
+    const r = quizReward(w.lives, w.takeover, w.diff.maxLives);
+    w.lives = r.lives;
+    w.takeover = r.takeover;
     this.addScore(POINTS.quizCorrect);
   }
 
@@ -426,13 +428,13 @@ export class Game {
 
   private addScore(points: number): void {
     const w = this.world;
-    w.score += points;
-    while (w.score >= w.nextExtraLife) {
-      w.nextExtraLife += POINTS.extraLifeEvery;
-      if (w.lives < w.diff.maxLives) {
-        w.lives++;
-        this.events.emit('extraLife', { lives: w.lives });
-      }
+    const lives = w.lives;
+    const v = gainScore(w, points, w.diff.maxLives, POINTS.extraLifeEvery);
+    w.score = v.score;
+    w.nextExtraLife = v.nextExtraLife;
+    for (let i = 1; i <= v.gained; i++) {
+      w.lives = lives + i;
+      this.events.emit('extraLife', { lives: w.lives });
     }
   }
 
@@ -749,10 +751,10 @@ export class Game {
           a.timer -= dt;
           if (a.timer <= 0) {
             a.timer = 1 / HACKER_RATE;
-            const bite = Math.min(HACKER_BITE, w.score);
-            if (bite > 0) {
-              w.score -= bite;
-              this.events.emit('pointsEaten', { x: a.x, y: a.y, points: bite });
+            const eaten = w.score - bite(w.score, HACKER_BITE);
+            if (eaten > 0) {
+              w.score -= eaten;
+              this.events.emit('pointsEaten', { x: a.x, y: a.y, points: eaten });
             }
           }
         }
@@ -1037,7 +1039,7 @@ export class Game {
       w.waveCards++;
       if (w.combo >= 3) this.events.emit('comboLost', { combo: w.combo });
       w.combo = 0;
-      w.takeover = Math.min(99, w.takeover + w.diff.takeoverPerMiss / 2);
+      w.takeover = gateTakeover(w.takeover, w.diff.takeoverPerMiss);
     }
     recordDecision(w.adapt, correct);
     this.events.emit('gatePassed', {
@@ -1060,8 +1062,8 @@ export class Game {
     if (w.training) {
       // Training can't be failed.
     } else if (kind === 'missedThreat') {
-      w.takeover = Math.min(100, w.takeover + w.diff.takeoverPerMiss);
-      if (w.takeover >= 100) gameOver = 'takeover';
+      w.takeover = missTakeover(w.takeover, w.diff.takeoverPerMiss);
+      if (isOver(1, w.takeover)) gameOver = 'takeover';
     } else {
       w.lives--;
       if (w.lives <= 0) gameOver = 'lives';
