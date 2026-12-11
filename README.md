@@ -98,7 +98,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 
 ### Controls
 
-- **Keyboard:** ← → or A / D to fly, hold Space to fire, M to mute.
+- **Keyboard:** ← → or A / D to fly, hold Space to fire, M to mute, C to switch CRT effects off (clean screen).
 - **Touch or mouse:** press and drag to fly. You fire while pressing.
 
 ---
@@ -138,7 +138,8 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | Content validation | [Zod](https://zod.dev) | Broken content fails fast, at start-up and in tests |
 | Unit tests | [Vitest](https://vitest.dev) | Shares Vite's config |
 | Lint and format | ESLint (typescript-eslint) and Prettier | Consistent code |
-| Planned | vite-plugin-pwa, Playwright, pixi-filters, fast-check, Lean 4 | See the [improvement plan](docs/IMPROVEMENT-PLAN.md) |
+| Shaders | [pixi-filters](https://github.com/pixijs/filters) | Bloom, CRT (curvature, scanlines, vignette, noise), RGB split, shockwave |
+| Planned | vite-plugin-pwa, Playwright, fast-check, Lean 4 | See the [improvement plan](docs/IMPROVEMENT-PLAN.md) |
 | Hosting | Any static host: GitHub Pages, Netlify, Cloudflare Pages | The build is plain files |
 
 ---
@@ -247,7 +248,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
-| M2: Arcade feel | Planned | Waves 1–4 |
+| M2: Arcade feel | 🚧 In progress | Waves 1–4. Wave 1 (Max neon) is built; its human fun test is pending |
 | M3: Learning layer | Planned | Waves 5–11 |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |

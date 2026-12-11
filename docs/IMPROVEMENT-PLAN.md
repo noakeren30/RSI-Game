@@ -75,6 +75,8 @@ Results go in `docs/playtests/wave-NN.md`.
 ## The waves
 
 ### Wave 1: Max neon
+**Status:** ✅ Built (shaders, pixel art, hit-stop, control tuning). ⏳ Human fun test and real-phone fps check still to do: see [playtests/wave-01.md](playtests/wave-01.md).
+
 *Goal: the cabinet feels like 1989 at its best.*
 - **UI and UX:**
   - A real bloom shader (pixi-filters) and a CRT curvature and chromatic-aberration shader, with a "clean screen" toggle.
