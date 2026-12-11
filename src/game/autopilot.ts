@@ -21,6 +21,9 @@ export function autopilot(w: World): Input {
   const popup = w.popups[0];
   const closeX = popup ? popupClose(popup).x : null;
   if (closeX !== null && !safeInColumn(closeX)) targetX = closeX;
+  // A locked gun: go for the key orb.
+  const key = w.keyOrb;
+  if (targetX === null && key && !safeInColumn(key.x)) targetX = key.x;
 
   // 1. The lowest threat card we can hit without a safe card in the way.
   const threats = w.ships.filter((s) => s.msg.threat && above(s)).sort((a, b) => b.y - a.y);
@@ -48,6 +51,8 @@ export function autopilot(w: World): Input {
     if (drone) targetX = drone.x;
   }
   const segs = w.worms.flatMap(wormSegments);
+  const agents = w.agents.filter((a) => a.y > 0 && a.y < p.y - 60 && !safeInColumn(a.x));
+  if (targetX === null && agents.length) targetX = agents.sort((a, b) => b.y - a.y)[0].x;
   if (targetX === null) {
     const seg = segs
       .filter((s) => s.y > 0 && s.y < p.y - 60 && !safeInColumn(s.x))
@@ -60,6 +65,9 @@ export function autopilot(w: World): Input {
     ...w.drones.map((d) => ({ x: d.x, y: d.y, r: d.r + 22 })),
     ...w.shots.map((s) => ({ x: s.x, y: s.y, r: 26 })),
     ...segs.map((s) => ({ x: s.x, y: s.y, r: 32 })),
+    ...w.agents
+      .filter((a) => a.kind === 'replicator' || a.kind === 'ransom')
+      .map((a) => ({ x: a.x, y: a.y, r: 40 })),
   ].filter((o) => o.y < p.y + 10 && o.y > p.y - 130 && Math.abs(o.x - p.x) < o.r);
   if (threatsToShip.length) {
     const o = threatsToShip.sort((a, b) => b.y - a.y)[0];
@@ -84,6 +92,8 @@ export function autopilot(w: World): Input {
     (!!w.boss && w.boss.dying <= 0 && !cardDue && Math.abs(w.boss.x - p.x) < 60) ||
     w.drones.some((d) => d.y < p.y - 40 && Math.abs(d.x - p.x) < d.r + 6) ||
     (closeX !== null && Math.abs(closeX - p.x) < 10) ||
+    (!!key && Math.abs(key.x - p.x) < 12) ||
+    w.agents.some((a) => a.y > 0 && a.y < p.y - 40 && Math.abs(a.x - p.x) < 14) ||
     segs.some((s) => s.y > 0 && s.y < p.y - 40 && Math.abs(s.x - p.x) < 12);
   // Likewise when a safe card is about to enter: a missed bullet could fly into it.
   const safeDue =

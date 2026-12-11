@@ -2,7 +2,7 @@ import type { BossDef, Message, Quiz, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
 import type { Difficulty } from './difficulty';
 import type { Loadout } from './hangar';
-import type { EnemyKind, Popup, Worm } from './malware';
+import type { Agent, EnemyKind, Popup, Worm } from './malware';
 import type { PowerKind } from './powerups';
 
 export interface Bullet {
@@ -121,6 +121,10 @@ export interface World {
   capsules: Capsule[];
   worms: Worm[];
   popups: Popup[];
+  agents: Agent[];
+  /** Ransomware: the gun is locked (seconds left), and the key orb that frees it. */
+  gunLock: number;
+  keyOrb: { x: number; y: number; t: number } | null;
   /** Enemy kinds met this run. */
   met: EnemyKind[];
   powers: Powers;
@@ -183,6 +187,9 @@ export function createWorld(
     capsules: [],
     worms: [],
     popups: [],
+    agents: [],
+    gunLock: 0,
+    keyOrb: null,
     met: [],
     powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
     loadout: { extraLives: 0, scanBoost: 1, hitlBonus: 0, startBubble: false },

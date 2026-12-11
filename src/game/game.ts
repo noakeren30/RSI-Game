@@ -8,6 +8,18 @@ import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
 import { BASE_LOADOUT, type Loadout } from './hangar';
 import {
+  AGENT_HP,
+  AGENT_POINTS,
+  HACKER_BITE,
+  HACKER_RATE,
+  HACKER_SPOT,
+  LOCK_MAX,
+  LOCK_SLOWDOWN,
+  MAX_REPLICATORS,
+  REPLICATE_EVERY,
+  WIPER_SPOT,
+  type Agent,
+  type AgentKind,
   hitWorm,
   pickEnemy,
   POPUP_ADS,
@@ -60,6 +72,12 @@ export type GameEvents = {
   popupClosed: { x: number; y: number; points: number };
   /** A pop-up window soaked up a bullet. */
   popupBlocked: { x: number; y: number };
+  /** Wave 8 agents. */
+  agentHit: { kind: AgentKind; x: number; y: number; points: number; destroyed: boolean };
+  replicated: { x: number; y: number };
+  pointsEaten: { x: number; y: number; points: number };
+  hudWiped: { on: boolean };
+  gunLocked: { on: boolean; byKey: boolean };
   /** A power-up capsule was caught. */
   powerUp: { kind: PowerKind; x: number; y: number };
   /** The Firewall Bubble absorbed a hit. */
@@ -215,6 +233,8 @@ export class Game {
     this.updateWorms(edt);
     if (this.halted) return;
     this.updatePopups(edt);
+    this.updateAgents(edt, dt);
+    if (this.halted) return;
     this.updateShots(edt);
     if (this.halted) return;
     this.updateCapsules(dt);
@@ -251,6 +271,9 @@ export class Game {
     w.drones = [];
     w.worms = [];
     w.popups = [];
+    w.agents = [];
+    w.gunLock = 0;
+    w.keyOrb = null;
     w.shots = [];
     w.player.invulnerable = 2;
   }
@@ -270,6 +293,9 @@ export class Game {
     w.drones = [];
     w.worms = [];
     w.popups = [];
+    w.agents = [];
+    w.gunLock = 0;
+    w.keyOrb = null;
     w.shots = [];
     w.bullets = [];
     w.boss = null;
@@ -351,7 +377,8 @@ export class Game {
     p.cooldown -= dt;
     if (p.scanning) return; // The beam replaces the gun while it's on: check, then act.
     if (!(input.fire || input.pointerX !== null) || p.cooldown > 0) return;
-    p.cooldown = FEEL.fireCooldown * (w.powers.rapid > 0 ? 0.5 : 1);
+    p.cooldown =
+      FEEL.fireCooldown * (w.powers.rapid > 0 ? 0.5 : 1) * (w.gunLock > 0 ? LOCK_SLOWDOWN : 1);
     w.bullets.push({ x: p.x, y: p.y - 22, big: w.powers.power > 0 });
     this.events.emit('shoot', { x: p.x, y: p.y });
   }
@@ -442,6 +469,8 @@ export class Game {
         len: WORM_LEN,
         vy: pace * 0.7,
       });
+    } else if (kind !== 'popup') {
+      this.spawnAgent(kind, rng.range(40, w.W - 40), -20);
     } else {
       const pw = Math.min(240, w.W - 40);
       const p = {
@@ -525,6 +554,150 @@ export class Game {
     }
   }
 
+  private spawnAgent(kind: AgentKind, x: number, y: number): Agent {
+    const w = this.world;
+    const a: Agent = {
+      kind,
+      x,
+      y,
+      vx: w.rng.range(-40, 40),
+      vy: kind === 'replicator' ? 35 : 90,
+      hp: AGENT_HP[kind],
+      t: 0,
+      timer: kind === 'replicator' ? REPLICATE_EVERY : 0,
+    };
+    w.agents.push(a);
+    return a;
+  }
+
+  /** Wiper or hacker parked on the HUD: the HUD is blacked out while a wiper is there. */
+  get hudWiped(): boolean {
+    return this.world.agents.some((a) => a.kind === 'wiper' && a.arrived);
+  }
+
+  private updateAgents(dt: number, realDt: number): void {
+    const w = this.world;
+    const p = w.player;
+    const toward = (a: Agent, tx: number, ty: number, speed: number) => {
+      const dx = tx - a.x;
+      const dy = ty - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const step = Math.min(d, speed * dt);
+      a.x += (dx / d) * step;
+      a.y += (dy / d) * step;
+      return d < 6;
+    };
+    const wipedBefore = this.hudWiped;
+    for (const a of [...w.agents]) {
+      a.t += dt;
+      if (a.kind === 'replicator') {
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        if (a.x < 20 || a.x > w.W - 20) a.vx *= -1;
+        a.timer -= dt;
+        const count = w.agents.filter((b) => b.kind === 'replicator').length;
+        if (a.timer <= 0 && a.y > 0) {
+          a.timer = REPLICATE_EVERY;
+          if (count < MAX_REPLICATORS) {
+            const copy = this.spawnAgent('replicator', a.x + w.rng.range(-30, 30), a.y - 10);
+            copy.vx = -a.vx;
+            this.events.emit('replicated', { x: copy.x, y: copy.y });
+          }
+        }
+      } else if (a.kind === 'hacker') {
+        a.arrived =
+          toward(a, HACKER_SPOT.x + Math.sin(a.t * 3) * 8, HACKER_SPOT.y, 160 * w.diff.speed) ||
+          a.arrived;
+        if (a.arrived) {
+          a.timer -= dt;
+          if (a.timer <= 0) {
+            a.timer = 1 / HACKER_RATE;
+            const bite = Math.min(HACKER_BITE, w.score);
+            if (bite > 0) {
+              w.score -= bite;
+              this.events.emit('pointsEaten', { x: a.x, y: a.y, points: bite });
+            }
+          }
+        }
+      } else if (a.kind === 'wiper') {
+        a.arrived =
+          toward(
+            a,
+            WIPER_SPOT.x + Math.sin(a.t * 2) * 10,
+            w.H + WIPER_SPOT.y,
+            120 * w.diff.speed,
+          ) || a.arrived;
+      } else if (a.kind === 'ransom') {
+        toward(a, p.x, p.y - 4, 150 * w.diff.speed);
+        if (circlesOverlap(p.x, p.y, 20, a.x, a.y, 12)) {
+          remove(w.agents, a);
+          if (this.absorbHit(a.x, a.y)) continue;
+          this.lockGun();
+          continue;
+        }
+      }
+      // Bullets.
+      const hit = w.bullets.find((b) => circlesOverlap(b.x, b.y, b.big ? 14 : 6, a.x, a.y, 14));
+      if (hit) {
+        if (!hit.big) remove(w.bullets, hit);
+        a.hp -= hit.big ? 2 : 1;
+        const destroyed = a.hp <= 0;
+        const points = destroyed ? AGENT_POINTS[a.kind] : 0;
+        if (destroyed) {
+          remove(w.agents, a);
+          this.addScore(points);
+        }
+        this.events.emit('agentHit', { kind: a.kind, x: a.x, y: a.y, points, destroyed });
+        continue;
+      }
+      // Replicators that reach the ship hurt it.
+      if (
+        a.kind === 'replicator' &&
+        circlesOverlap(p.x, p.y, 18, a.x, a.y, 12) &&
+        p.invulnerable <= 0
+      ) {
+        remove(w.agents, a);
+        if (this.absorbHit(a.x, a.y)) continue;
+        this.loseLife(a.x, a.y, 'drone');
+        if (this.halted) return;
+      }
+    }
+    w.agents = w.agents.filter((a) => a.y < w.H + 30);
+    if (this.hudWiped !== wipedBefore) this.events.emit('hudWiped', { on: this.hudWiped });
+
+    // The ransomware lock and its key orb (real time: slow-mo doesn't stretch the lock).
+    if (w.gunLock > 0) {
+      w.gunLock = Math.max(0, w.gunLock - realDt);
+      const k = w.keyOrb;
+      if (k) {
+        k.t += dt;
+        k.x = w.W / 2 + Math.sin(k.t * 0.9) * (w.W / 2 - 50);
+        k.y = 120 + Math.sin(k.t * 1.7) * 50;
+        const hit = w.bullets.find((b) => circlesOverlap(b.x, b.y, b.big ? 14 : 6, k.x, k.y, 14));
+        if (hit) {
+          remove(w.bullets, hit);
+          this.addScore(300);
+          this.unlockGun(true);
+        }
+      }
+      if (w.gunLock <= 0 && w.keyOrb) this.unlockGun(false);
+    }
+  }
+
+  private lockGun(): void {
+    const w = this.world;
+    w.gunLock = LOCK_MAX;
+    w.keyOrb = { x: w.W / 2, y: 120, t: w.rng.range(0, 6) };
+    this.events.emit('gunLocked', { on: true, byKey: false });
+  }
+
+  private unlockGun(byKey: boolean): void {
+    const w = this.world;
+    w.gunLock = 0;
+    w.keyOrb = null;
+    this.events.emit('gunLocked', { on: false, byKey });
+  }
+
   // ---------------------------------------------------------------- power-ups
 
   private popDrone(d: World['drones'][number]): void {
@@ -577,6 +750,11 @@ export class Game {
       w.worms = [];
       for (const p of w.popups) this.events.emit('popupClosed', { x: p.x, y: p.y, points: 0 });
       w.popups = [];
+      const wiped = this.hudWiped;
+      for (const a of w.agents) this.addScore(AGENT_POINTS[a.kind]);
+      w.agents = [];
+      if (wiped) this.events.emit('hudWiped', { on: false });
+      if (w.gunLock > 0) this.unlockGun(false);
       w.shots = [];
       this.events.emit('killSwitch', { count });
     }
@@ -622,7 +800,12 @@ export class Game {
     w.droneTimer -= dt;
     if (w.droneTimer <= 0) {
       w.droneTimer = droneDelay(w.wave, w.diff, w.rng);
-      this.spawnEnemy(pickEnemy(w.wave, w.diff.id, w.rng, w.popups.length === 0));
+      const busy: EnemyKind[] = [];
+      if (w.popups.length) busy.push('popup');
+      for (const k of ['hacker', 'wiper', 'ransom'] as const)
+        if (w.agents.some((a) => a.kind === k) || (k === 'ransom' && w.gunLock > 0)) busy.push(k);
+      if (w.agents.filter((a) => a.kind === 'replicator').length >= 3) busy.push('replicator');
+      this.spawnEnemy(pickEnemy(w.wave, w.diff.id, w.rng, busy));
     }
   }
 
@@ -737,6 +920,9 @@ export class Game {
     w.drones = [];
     w.worms = [];
     w.popups = [];
+    w.agents = [];
+    w.gunLock = 0;
+    w.keyOrb = null;
     w.shots = [];
     this.halt('bossIntro', { boss: def });
   }
