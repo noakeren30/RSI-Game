@@ -12,6 +12,7 @@ import { insertScore, qualifies } from './game/highscores';
 import type { PowerKind } from './game/powerups';
 import { buyUpgrade, COSMETICS, creditsForRun, loadoutFor, nextGoal } from './game/hangar';
 import { hangarScreen } from './ui/hangar';
+import { adaptSummary } from './game/adaptive';
 import { renderEnemyFiles } from './ui/enemyFiles';
 import { Game, type GameOverReason } from './game/game';
 import { InputState } from './input/input';
@@ -158,6 +159,7 @@ async function boot(): Promise<void> {
     if (state === 'demo') stopDemo();
     if (!save.trainingDone) return startTraining();
     renderer.reset();
+    game.adaptive = save.adaptive;
     game.newRun(DIFFICULTIES[diffId], Date.now(), loadoutFor(save.upgrades));
     commander.newRun();
     recorder.startRun(diffId);
@@ -311,6 +313,7 @@ async function boot(): Promise<void> {
     recorder.enabled = false;
     sfx.enabled = false;
     renderer.reset();
+    game.adaptive = false;
     game.newRun(DIFFICULTIES.pilot);
     renderer.hiScore = save.best.pilot;
     overlay.hide();
@@ -406,6 +409,7 @@ async function boot(): Promise<void> {
         earned: lastEarned,
         credits: save.credits,
         goal: nextGoal(save.upgrades, save.owned),
+        tuned: adaptSummary(w.adapt),
       },
       startRun,
       pickDifficulty,

@@ -25,6 +25,8 @@ export interface SaveData {
   largeText: boolean;
   /** Fire all the time without holding a button. */
   autoFire: boolean;
+  /** Adaptive difficulty (Wave 9). */
+  adaptive: boolean;
   /** The first-run TRAINING SIMULATION has been finished or skipped. */
   trainingDone: boolean;
   /** Last initials entered, offered again next time. */
@@ -59,6 +61,7 @@ export const defaultSave = (): SaveData => ({
   shake: true,
   largeText: false,
   autoFire: false,
+  adaptive: true,
   trainingDone: false,
   initials: 'AAA',
   scores: { cadet: [], pilot: [], ace: [] },
@@ -114,7 +117,7 @@ export function loadSave(store: StorageLike | null = storage()): SaveData {
       if (isDifficultyId(parsed.difficulty)) data.difficulty = parsed.difficulty;
       data.musicVol = vol(parsed.musicVol) ?? data.musicVol;
       data.sfxVol = vol(parsed.sfxVol) ?? data.sfxVol;
-      for (const k of ['shake', 'largeText', 'autoFire', 'trainingDone'] as const) {
+      for (const k of ['shake', 'largeText', 'autoFire', 'trainingDone', 'adaptive'] as const) {
         if (typeof parsed[k] === 'boolean') data[k] = parsed[k];
       }
       if (isInitials(parsed.initials)) data.initials = parsed.initials;

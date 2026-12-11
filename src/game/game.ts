@@ -6,6 +6,7 @@ import { fireAttack } from './boss/patterns';
 import { circlesOverlap, pointInEllipse, pointInRect } from './collisions';
 import type { Difficulty } from './difficulty';
 import { FEEL } from './feel';
+import { newAdapt, pacing, recordDecision, recordLifeLost, subtletyLean } from './adaptive';
 import { BASE_LOADOUT, type Loadout } from './hangar';
 import {
   AGENT_HP,
@@ -141,6 +142,9 @@ export class Game {
     private H = 700,
   ) {}
 
+  /** Adaptive difficulty for new runs (a setting; the daily challenge turns it off). */
+  adaptive = false;
+
   newRun(diff: Difficulty, seed: number = Date.now(), loadout: Loadout = BASE_LOADOUT): void {
     this.world = createWorld(
       diff,
@@ -152,6 +156,7 @@ export class Game {
       POINTS.extraLifeEvery,
     );
     const w = this.world;
+    w.adapt = newAdapt(this.adaptive);
     w.loadout = loadout;
     w.lives = Math.min(diff.maxLives, diff.startLives + loadout.extraLives);
     w.powers.bubble = loadout.startBubble;
@@ -185,7 +190,14 @@ export class Game {
     const w = this.world;
     w.wave++;
     w.sector = sectorForWave(w.wave, this.content.sectors);
-    w.queue = buildWave(w.sector, w.diff, this.content.messages, w.used, w.rng);
+    w.queue = buildWave(
+      w.sector,
+      w.diff,
+      this.content.messages,
+      w.used,
+      w.rng,
+      subtletyLean(w.adapt),
+    );
     w.spawnTimer = 1.5;
     w.banner = 2.6;
     w.bossDone = false;
@@ -341,6 +353,7 @@ export class Game {
   private loseLife(x: number, y: number, cause: 'drone' | 'boss'): void {
     const w = this.world;
     w.lives--;
+    recordLifeLost(w.adapt);
     this.events.emit('playerHit', { x, y, cause });
     if (w.lives <= 0) this.halt('gameOver', { reason: 'lives' });
   }
@@ -795,11 +808,12 @@ export class Game {
     const maxShips = w.training ? 1 : 2;
     if (w.spawnTimer <= 0 && w.queue.length && w.ships.length < maxShips) {
       this.spawnShip(w.queue.shift()!);
-      w.spawnTimer = spawnGap(w.wave, w.diff);
+      w.spawnTimer = spawnGap(w.wave, w.diff) * pacing(w.adapt).gap;
     }
-    w.droneTimer -= dt;
+    // Adaptive mode eases enemy pressure while a card is on screen: read, then aim.
+    w.droneTimer -= dt * (w.adapt.enabled && w.ships.length ? 0.5 : 1);
     if (w.droneTimer <= 0) {
-      w.droneTimer = droneDelay(w.wave, w.diff, w.rng);
+      w.droneTimer = droneDelay(w.wave, w.diff, w.rng) * pacing(w.adapt).drones;
       const busy: EnemyKind[] = [];
       if (w.popups.length) busy.push('popup');
       for (const k of ['hacker', 'wiper', 'ransom'] as const)
@@ -826,7 +840,7 @@ export class Game {
 
   private updateShips(dt: number): void {
     const w = this.world;
-    const speed = messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1);
+    const speed = messageSpeed(w.wave, w.diff) * (w.training ? 0.6 : 1) * pacing(w.adapt).speed;
     for (const s of w.ships) s.y += speed * dt * (s === w.scanTarget ? FEEL.scan.slow : 1);
 
     for (const s of [...w.ships]) {
@@ -841,6 +855,7 @@ export class Game {
         const cy = s.y + s.h / 2;
         if (s.msg.threat) {
           this.addScore(POINTS.threatBlocked);
+          recordDecision(w.adapt, true);
           this.events.emit('threatBlocked', {
             x: s.x,
             y: cy,
@@ -849,6 +864,7 @@ export class Game {
           });
           if (s.trick && w.boss) this.crackArmour();
         } else {
+          recordDecision(w.adapt, false);
           this.mistake(s.msg, 'blockedSafe', s.x, cy);
           return;
         }
@@ -856,10 +872,12 @@ export class Game {
         remove(w.ships, s);
         this.events.emit('learned', { msg: s.msg });
         if (s.msg.threat) {
+          recordDecision(w.adapt, false);
           this.mistake(s.msg, 'missedThreat', w.player.x, w.player.y);
           return;
         }
         this.addScore(POINTS.safeApproved);
+        recordDecision(w.adapt, true);
         this.events.emit('safeApproved', {
           x: s.x,
           y: w.player.y - 40,

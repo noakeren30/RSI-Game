@@ -177,6 +177,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** no tester calls an effect "random".
 
 ### Wave 9: Adaptive difficulty
+**Status:** ✅ Built: rolling-accuracy tuning within ±15%, card subtlety 1–3, eased pressure while reading, Adaptive toggle, end-of-run note. ⏳ Human test still to do: see [playtests/wave-09.md](playtests/wave-09.md).
+
 *Goal: keep every player in the 70–85% accuracy band.*
 - **Difficulty:**
   - Dynamic difficulty adjustment within limits set by the chosen mode. It tracks rolling accuracy, lives lost and reaction time, then nudges speed, spawn gaps and how subtle the cards are.

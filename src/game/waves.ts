@@ -1,5 +1,6 @@
 import type { Message, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
+import { subtlety } from './adaptive';
 import type { Difficulty } from './difficulty';
 
 /** Waves 1..n map onto sectors in order; past the last sector the last one repeats. */
@@ -17,6 +18,8 @@ export function buildWave(
   messages: readonly Message[],
   used: Set<string>,
   rng: Rng,
+  /** Adaptive mode: −1 puts obvious cards first, +1 subtle ones. */
+  lean: -1 | 0 | 1 = 0,
 ): Message[] {
   const inPool = messages.filter((m) => sector.pool.includes(m.sector));
   let fresh = inPool.filter((m) => !used.has(m.id));
@@ -24,8 +27,12 @@ export function buildWave(
     inPool.forEach((m) => used.delete(m.id));
     fresh = inPool;
   }
-  const threats = rng.shuffle(fresh.filter((m) => m.threat)).slice(0, diff.threatsPerWave);
-  const safe = rng.shuffle(fresh.filter((m) => !m.threat)).slice(0, diff.safePerWave);
+  const order = (list: Message[]) => {
+    const mixed = rng.shuffle(list);
+    return lean ? mixed.sort((a, b) => (subtlety(a) - subtlety(b)) * -lean) : mixed;
+  };
+  const threats = order(fresh.filter((m) => m.threat)).slice(0, diff.threatsPerWave);
+  const safe = order(fresh.filter((m) => !m.threat)).slice(0, diff.safePerWave);
   // Where the pool has scan-only cards (sector 4 on), every wave gets one of each kind,
   // so the scanner always matters there.
   for (const [picked, isThreat] of [

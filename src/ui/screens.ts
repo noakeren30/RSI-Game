@@ -151,6 +151,7 @@ export function gameOverScreen(
     earned: number;
     credits: number;
     goal: { name: string; cost: number } | null;
+    tuned: string | null;
   },
   onAgain: () => void,
   onPick: (id: DifficultyId) => void,
@@ -166,6 +167,7 @@ export function gameOverScreen(
     <p>On <strong>${DIFFICULTIES[opts.diff].name}</strong> you reached <strong>wave ${opts.wave}</strong> with <strong>${fmt(opts.score)}</strong> points. ${opts.newBest ? '<strong class="hot">New hi-score!</strong>' : `Hi-score: ${fmt(opts.best)}`}</p>
     <p>You've collected <strong>${opts.flags}</strong> red flag${opts.flags === 1 ? '' : 's'} in your field guide below.</p>
     <p class="credits">+${opts.earned} Compute Credits · you have <strong>${opts.credits} ¢</strong>${opts.goal ? `<br><small>Next up: ${esc(opts.goal.name)} (${opts.goal.cost} ¢)${opts.credits >= opts.goal.cost ? ' <strong class="cool">You can afford it!</strong>' : ''}</small>` : ''}</p>
+    ${opts.tuned ? `<p class="tuned">${esc(opts.tuned)}</p>` : ''}
     <div id="scoresl">${opts.table}</div>
     ${picker(opts.diff)}
     <button id="go" class="start">Insert coin · play again</button>

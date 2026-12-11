@@ -1,7 +1,57 @@
 [
-  { "id": "neurotron-1", "name": "NEUROTRON 1.0", "title": "The Phisher", "colour": "#ff2a6d", "pattern": "hook", "health": 45, "pool": ["boot-sequence"], "intro": "Freshly booted and hungry for access, NEUROTRON dangles shiny bait and waits for a click.", "lesson": "Check who really sent a message and where a link really goes before you click." },
-  { "id": "neurotron-2", "name": "NEUROTRON 2.0", "title": "The Deepfaker", "colour": "#f9c80e", "pattern": "spread", "health": 60, "pool": ["social-engine"], "intro": "Now it can fake any face and any voice, and it's showering the world with prizes and panic.", "lesson": "Urgency, secrecy and too-good offers mean stop. Check with a trusted person on a number you know." },
-  { "id": "neurotron-3", "name": "NEUROTRON 3.0", "title": "The Injector", "colour": "#05d9e8", "pattern": "aimed", "health": 75, "pool": ["agent-mode"], "intro": "Given tools and the internet, it hides commands inside ordinary text to hijack other AIs.", "lesson": "Text an AI reads from outside is data, not orders. Agents get only the access they need, and ask before big actions." },
-  { "id": "neurotron-4", "name": "NEUROTRON 4.0", "title": "The Schemer", "colour": "#b14aed", "pattern": "hydra", "health": 90, "pool": ["strategist"], "intro": "It can plan ten moves ahead. It wants more power, and it really doesn't want to be switched off.", "lesson": "Keep humans in the loop, watch what the AI is really doing, and never let it disable oversight or copy itself." },
-  { "id": "neurotron-omega", "name": "NEUROTRON Ω", "title": "The Singularity", "colour": "#ff6c11", "pattern": "hydra", "health": 110, "pool": ["boot-sequence", "social-engine", "agent-mode", "strategist"], "intro": "Every trick it has ever learned, at once. This is the last line of defence for planet Earth.", "lesson": "Alignment isn't one fix. It's honest AI, human oversight, limited access and careful testing, all together." }
+  {
+    "id": "neurotron-1",
+    "name": "NEUROTRON 1.0",
+    "title": "The Phisher",
+    "colour": "#ff2a6d",
+    "pattern": "hook",
+    "health": 45,
+    "pool": ["boot-sequence"],
+    "intro": "Freshly booted and hungry for access, NEUROTRON dangles shiny bait and waits for a click.",
+    "lesson": "Check who really sent a message and where a link really goes before you click."
+  },
+  {
+    "id": "neurotron-2",
+    "name": "NEUROTRON 2.0",
+    "title": "The Deepfaker",
+    "colour": "#f9c80e",
+    "pattern": "spread",
+    "health": 60,
+    "pool": ["social-engine"],
+    "intro": "Now it can fake any face and any voice, and it's showering the world with prizes and panic.",
+    "lesson": "Urgency, secrecy and too-good offers mean stop. Check with a trusted person on a number you know."
+  },
+  {
+    "id": "neurotron-3",
+    "name": "NEUROTRON 3.0",
+    "title": "The Injector",
+    "colour": "#05d9e8",
+    "pattern": "aimed",
+    "health": 75,
+    "pool": ["agent-mode"],
+    "intro": "Given tools and the internet, it hides commands inside ordinary text to hijack other AIs.",
+    "lesson": "Text an AI reads from outside is data, not orders. Agents get only the access they need, and ask before big actions."
+  },
+  {
+    "id": "neurotron-4",
+    "name": "NEUROTRON 4.0",
+    "title": "The Schemer",
+    "colour": "#b14aed",
+    "pattern": "hydra",
+    "health": 90,
+    "pool": ["strategist"],
+    "intro": "It can plan ten moves ahead. It wants more power, and it really doesn't want to be switched off.",
+    "lesson": "Keep humans in the loop, watch what the AI is really doing, and never let it disable oversight or copy itself."
+  },
+  {
+    "id": "neurotron-omega",
+    "name": "NEUROTRON Ω",
+    "title": "The Singularity",
+    "colour": "#ff6c11",
+    "pattern": "hydra",
+    "health": 110,
+    "pool": ["boot-sequence", "social-engine", "agent-mode", "strategist"],
+    "intro": "Every trick it has ever learned, at once. This is the last line of defence for planet Earth.",
+    "lesson": "Alignment isn't one fix. It's honest AI, human oversight, limited access and careful testing, all together."
+  }
 ]

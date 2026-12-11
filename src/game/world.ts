@@ -1,6 +1,7 @@
 import type { BossDef, Message, Quiz, Sector } from '../../content/schema';
 import type { Rng } from '../core/rng';
 import type { Difficulty } from './difficulty';
+import { newAdapt, type AdaptState } from './adaptive';
 import type { Loadout } from './hangar';
 import type { Agent, EnemyKind, Popup, Worm } from './malware';
 import type { PowerKind } from './powerups';
@@ -128,6 +129,8 @@ export interface World {
   /** Enemy kinds met this run. */
   met: EnemyKind[];
   powers: Powers;
+  /** Adaptive difficulty state. */
+  adapt: AdaptState;
   /** Hangar upgrades for this run. */
   loadout: Loadout;
   boss: Boss | null;
@@ -192,6 +195,7 @@ export function createWorld(
     keyOrb: null,
     met: [],
     powers: { rapid: 0, power: 0, hitl: 0, bubble: false },
+    adapt: newAdapt(false),
     loadout: { extraLives: 0, scanBoost: 1, hitlBonus: 0, startBubble: false },
     boss: null,
     scanTarget: null,

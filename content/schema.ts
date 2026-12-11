@@ -26,6 +26,8 @@ export const MessageSchema = z.object({
   scan: z.string().min(10).max(90),
   /** The visible text alone isn't enough to judge: only scanning tells (sector 4 onward). */
   scanOnly: z.boolean().optional(),
+  /** 1 obvious … 3 subtle. Worked out from the card when missing. */
+  subtlety: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
 });
 
 export const QuizSchema = z

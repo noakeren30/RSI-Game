@@ -992,3 +992,9 @@ button.buy {
   filter: grayscale(1);
   opacity: 0.55;
 }
+.tuned {
+  font-size: 0.85em;
+  opacity: 0.85;
+  border-left: 3px solid #7dff6a;
+  padding-left: 8px;
+}

@@ -105,6 +105,7 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | 6 | Hangar: Compute Credits, capped upgrades, paint jobs, flame trails and cabinet bezels |
 | 7 | Malware family: Worm, Spam Swarm, Pop-up Ad, plus Enemy files trading cards |
 | 8 | Misaligned agents with status effects: Self-Replicator, Reward Hacker, Log Wiper, Ransomware Lock |
+| 9 | Adaptive difficulty: aims for 70–85% accuracy by nudging pace (±15%) and card subtlety; toggle in Settings |
 
 ### Difficulty
 
@@ -115,6 +116,8 @@ NEUROTRON's reasoning levels up each sector, and the music climbs in key with it
 | Speed | ~30% slower | normal | ~30% faster |
 | Cards per wave | 7 | 8 | 10 |
 | Boss health | 65% | 100% | 135% |
+
+With **Adaptive** on (the default), each mode can drift up to 15% easier or harder to keep you at 70–85% right.
 
 ### Controls
 
@@ -187,7 +190,7 @@ RSI-Game/
 │   ├── main.ts                # Boot, state machine, wiring
 │   ├── core/                  # loop.ts (fixed timestep), rng.ts (seeded), events.ts, state.ts
 │   ├── game/                  # Headless rules: game.ts, world.ts, waves.ts, difficulty.ts,
-│   │   │                      #   collisions.ts, feel.ts, powerups.ts, hangar.ts, malware.ts,
+│   │   │                      #   collisions.ts, feel.ts, powerups.ts, hangar.ts, malware.ts, adaptive.ts,
 │   │   │                      #   highscores.ts, autopilot.ts
 │   │   └── boss/              # boss.ts, patterns.ts
 │   ├── render/                # PixiJS: renderer.ts, background.ts, sprites.ts, effects.ts,
@@ -274,7 +277,7 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
 | M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
-| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–8 are built (power-ups, Hangar, malware family, misaligned agents) |
+| M3: Learning layer | 🚧 In progress | Waves 5–11. Waves 5–9 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty) |
 | M4: Web app quality | Planned | Waves 12–15 |
 | M5: More content | Planned | Waves 16–18 |
 | M6: Release | Planned | Waves 19–20 |

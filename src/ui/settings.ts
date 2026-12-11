@@ -3,7 +3,7 @@ import type { Overlay } from './overlay';
 
 export type Settings = Pick<
   SaveData,
-  'musicVol' | 'sfxVol' | 'shake' | 'clean' | 'largeText' | 'autoFire'
+  'musicVol' | 'sfxVol' | 'shake' | 'clean' | 'largeText' | 'autoFire' | 'adaptive'
 >;
 
 const toggle = (id: string, label: string, hint: string, on: boolean) =>
@@ -28,6 +28,7 @@ export function settingsScreen(
       ${toggle('set-crt', 'CRT effect', 'Curved old-TV screen with scanlines (C key)', !s.clean)}
       ${toggle('set-large', 'Large text', 'Bigger text on message cards and screens', s.largeText)}
       ${toggle('set-auto', 'Auto-fire', 'Always shooting, no button to hold. Steer around safe cards!', s.autoFire)}
+      ${toggle('set-adapt', 'Adaptive', 'The game quietly adjusts speed and how sneaky cards are, to keep you challenged but not stuck.', s.adaptive)}
     </div>
     <button id="go">Back</button>`,
     0,
@@ -40,6 +41,7 @@ export function settingsScreen(
     clean: !val('set-crt').checked,
     largeText: val('set-large').checked,
     autoFire: val('set-auto').checked,
+    adaptive: val('set-adapt').checked,
   });
   box
     .querySelectorAll('input')
