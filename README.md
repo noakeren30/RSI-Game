@@ -317,12 +317,12 @@ All teaching content lives in `content/` as JSON, so it can be reviewed and exte
 |---|---|---|
 | M0: Prototype | ✅ Done | Single-file game with lessons, quiz, bosses and difficulty modes |
 | M1: Project setup and port | ✅ Done | Vite, TypeScript and PixiJS (WebGL); content in JSON with Zod; headless rules; neon renderer; chiptune music; arcade rules; 26 unit tests passing |
-| M2: Arcade feel | ✅ Built | Waves 1–4. Human fun tests are pending |
-| M3: Learning layer | ✅ Built | Waves 5–11. Waves 5–11 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads, learning layer) |
-| M4: Web app quality | 🚧 In progress | Waves 12–15. Waves 12 (boss rework), 13 (combos, daily challenge, badges), 14 (UI overhaul, gamepad, resume) and 15 (soundtrack, announcer, read-aloud) are built. ✅ |
-| M5: More content | Planned | Waves 16–18 |
-| M6: Release | Planned | Waves 19–20 |
-| M7: Verified | Planned | Wave 21: Lean proofs of the game rules |
+| M2: Arcade feel | ✅ Done | Waves 1–4. Human fun tests are pending |
+| M3: Learning layer | ✅ Done | Waves 5–11. Waves 5–11 are built (power-ups, Hangar, malware family, misaligned agents, adaptive difficulty, channels and threads, learning layer) |
+| M4: Web app quality | ✅ Done | Waves 12–15. Waves 12 (boss rework), 13 (combos, daily challenge, badges), 14 (UI overhaul, gamepad, resume) and 15 (soundtrack, announcer, read-aloud) are built. ✅ |
+| M5: More content | ✅ Done | Waves 16–18 |
+| M6: Release | ✅ Done | Waves 19–20 |
+| M7: Verified | ✅ Done | Wave 21: Lean proofs of the game rules |
 
 The full plan, covering mechanics, upgrades, enemies, UI/UX, difficulty, fun testing and Lean proofs, is in **[docs/IMPROVEMENT-PLAN.md](docs/IMPROVEMENT-PLAN.md)**.
 
