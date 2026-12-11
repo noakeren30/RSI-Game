@@ -167,3 +167,41 @@ export function gameOverScreen(
     b.textContent = (await onCopy()) ? 'Copied!' : 'Could not copy';
   });
 }
+
+/** "CONTINUE? 10… 9…": one continue per run. Runs out → onNo. */
+export function continueScreen(
+  ov: Overlay,
+  opts: { score: number; lives: number; seconds: number },
+  onYes: () => void,
+  onNo: () => void,
+  onTick: () => void,
+): void {
+  let left = opts.seconds;
+  const box = ov.show(
+    `<p class="kicker">NEUROTRON is winning…</p>
+    <h2 class="hot">CONTINUE?</h2>
+    <p class="countdown" aria-live="assertive">${left}</p>
+    <p>Jump back in with <strong>${opts.lives} li${opts.lives === 1 ? 'fe' : 'ves'}</strong> and the takeover meter pulled back. Your score resets to 0, but your <strong>${fmt(opts.score)}</strong> points still count for the hi-score table.</p>
+    <p class="keys">One continue per game.</p>
+    <div class="menu">
+      <button id="go" class="start">Insert coin · continue</button>
+      <button id="no" class="ghost">No thanks</button>
+    </div>`,
+  );
+  const n = box.querySelector<HTMLElement>('.countdown')!;
+  let finished = false;
+  const done = (fn: () => void) => {
+    if (finished) return;
+    finished = true;
+    clearInterval(timer);
+    fn();
+  };
+  const timer = setInterval(() => {
+    left--;
+    n.textContent = String(Math.max(0, left));
+    if (left <= 0) done(onNo);
+    else onTick();
+  }, 1000);
+  ov.on('#go', () => done(onYes));
+  ov.on('#no', () => done(onNo));
+}

@@ -191,3 +191,28 @@ describe('Fair cards', () => {
     expect(w.ships).toHaveLength(1);
   });
 });
+
+describe('Arcade continue', () => {
+  it('resumes once with half lives, takeover at most 50% and the score reset', () => {
+    const { game, w } = setup();
+    w.score = 12000;
+    w.lives = 0;
+    w.takeover = 80;
+    expect(game.canContinue).toBe(true);
+    game.continueRun();
+    expect(w.lives).toBe(Math.ceil(DIFFICULTIES.pilot.startLives / 2));
+    expect(w.takeover).toBe(50);
+    expect(w.score).toBe(0);
+    expect(game.finalScore).toBe(12000);
+    expect(game.canContinue).toBe(false);
+    w.score = 15000;
+    expect(game.finalScore).toBe(15000);
+  });
+
+  it('gives back extra lives from zero after the score reset', () => {
+    const { game, w } = setup();
+    w.score = 30000;
+    game.continueRun();
+    expect(w.nextExtraLife).toBe(POINTS.extraLifeEvery);
+  });
+});

@@ -645,3 +645,15 @@ body.large-text main {
   color: var(--ink);
   border: 2px solid var(--line);
 }
+
+/* ---- Continue countdown ---- */
+.countdown {
+  margin: 0 0 8px;
+  font:
+    64px 'Press Start 2P',
+    monospace;
+  color: var(--yellow);
+  text-shadow:
+    0 0 14px rgba(249, 200, 14, 0.8),
+    4px 4px 0 var(--magenta);
+}

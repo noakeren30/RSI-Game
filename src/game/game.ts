@@ -159,6 +159,37 @@ export class Game {
     }
   }
 
+  // ---------------------------------------------------------------- continue
+
+  /** One continue per run, arcade style. */
+  get canContinue(): boolean {
+    return !this.world.continued;
+  }
+
+  /**
+   * CONTINUE? Resumes the run once with half the starting lives (rounded up) and the
+   * takeover meter pulled back to at most 50%. The score resets to 0, in true arcade
+   * style, but the old score is kept for the hi-score table.
+   */
+  continueRun(): void {
+    const w = this.world;
+    if (w.continued) return;
+    w.continued = true;
+    w.carriedScore = w.score;
+    w.score = 0;
+    w.nextExtraLife = POINTS.extraLifeEvery;
+    w.lives = Math.ceil(w.diff.startLives / 2);
+    w.takeover = Math.min(w.takeover, 50);
+    w.drones = [];
+    w.shots = [];
+    w.player.invulnerable = 2;
+  }
+
+  /** The score that counts for the hi-score table: the better of before and after a continue. */
+  get finalScore(): number {
+    return Math.max(this.world.score, this.world.carriedScore);
+  }
+
   // ---------------------------------------------------------------- debug tools
 
   /** Debug: clears the screen and starts wave n (1-based). */

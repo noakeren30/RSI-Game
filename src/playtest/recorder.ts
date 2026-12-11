@@ -22,6 +22,8 @@ export interface RunRecord {
   decisionTimes: number[];
   livesLost: { drone: number; boss: number; blockedSafe: number };
   bossesBeaten: number;
+  /** Arcade continues used (0 or 1). */
+  continues: number;
   quizRight: number;
   quizWrong: number;
   /** Seconds spent reading each lesson card. */
@@ -106,6 +108,7 @@ export class SessionRecorder {
       decisionTimes: [],
       livesLost: { drone: 0, boss: 0, blockedSafe: 0 },
       bossesBeaten: 0,
+      continues: 0,
       quizRight: 0,
       quizWrong: 0,
       lessonSeconds: [],
@@ -121,6 +124,10 @@ export class SessionRecorder {
     this.run.seconds = round(seconds);
     this.run.wave = wave;
     this.run.score = score;
+  }
+
+  continued(): void {
+    if (this.run) this.run.continues++;
   }
 
   quiz(correct: boolean): void {

@@ -94,6 +94,10 @@ export interface World {
   /** Seconds left on the "WAVE n" banner. Nothing spawns while it shows. */
   banner: number;
   used: Set<string>;
+  /** Used the one arcade continue this run. */
+  continued: boolean;
+  /** Score from before the continue; it still counts for the hi-score table. */
+  carriedScore: number;
   quizDeck: Quiz[];
 }
 
@@ -130,6 +134,8 @@ export function createWorld(
     droneTimer: 2,
     banner: 0,
     used: new Set(),
+    continued: false,
+    carriedScore: 0,
     quizDeck: rng.shuffle([...quiz]),
   };
 }

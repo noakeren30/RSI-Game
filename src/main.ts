@@ -24,6 +24,7 @@ import {
   bossIntroScreen,
   bossWinScreen,
   briefingScreen,
+  continueScreen,
   gameOverScreen,
   lessonCard,
   titleScreen,
@@ -209,16 +210,36 @@ async function boot(): Promise<void> {
 
   const copyJson = () => copyText(recorder.toJSON());
 
-  const endGame = (reason: GameOverReason) => finishRun(reason);
+  const endGame = (reason: GameOverReason) => {
+    if (!game.canContinue) return finishRun(reason);
+    setState('continue');
+    music.stop();
+    sfx.over();
+    continueScreen(
+      overlay,
+      { score: game.finalScore, lives: Math.ceil(game.world.diff.startLives / 2), seconds: 10 },
+      () => {
+        game.continueRun();
+        recorder.continued();
+        sfx.coin();
+        const w = game.world;
+        const key = SECTOR_KEYS[Math.min(w.wave, SECTOR_KEYS.length) - 1];
+        music.play(w.boss ? 'boss' : 'sector', key);
+        resume();
+      },
+      () => finishRun(reason, false),
+      () => sfx.tick(),
+    );
+  };
 
   /** The run is really over: record it, offer initials if it placed, then show results. */
-  const finishRun = (reason: GameOverReason) => {
+  const finishRun = (reason: GameOverReason, playOverSound = true) => {
     recorder.progress(game.world.time, game.world.wave, game.world.score);
     recorder.endRun(reason);
-    sfx.over();
+    if (playOverSound) sfx.over();
     music.play('title');
     const w = game.world;
-    const score = w.score;
+    const score = game.finalScore;
     const newBest = score > save.best[diffId];
     if (newBest) save.best[diffId] = score;
     writeSave(save);
