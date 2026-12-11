@@ -139,6 +139,8 @@ Results go in `docs/playtests/wave-NN.md`.
 - **Done when:** every power-up is picked up and understood, with none dominant or ignored.
 
 ### Wave 6: Hangar and progression
+**Status:** ✅ Built: credits, four capped upgrades, 12 cosmetics, Hangar screen with a spinning wireframe ship. ⏳ Human test still to do: see [playtests/wave-06.md](playtests/wave-06.md).
+
 *Goal: a reason to come back.*
 - **Upgrades:** runs earn **Compute Credits**. Players spend them in the **Hangar** on ship upgrades (hull, scanner, Human-in-the-Loop length, a starting power-up) and cosmetics (ship paint jobs, neon trail colours, retro cabinet bezels).
 - **Mechanics:** upgrades are capped, so skill still beats grinding.
