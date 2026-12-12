@@ -1,5 +1,10 @@
-I designed Firewall Run to teach cyber safety and AI alignment through an arcade game. I spent a lot of time developing the idea and directing the project, and I used an LLM agent to help with writing the code. I uploaded it to GitHub on December 10, 2026, to share it as part of my RSI application.
+Authorship & Technical Ownership
 
+Firewall Run was conceived, architected, and directed by Noa Keren as an interactive educational platform for AI alignment and cyber safety.
+• System Architecture & Game Design: Designed the headless state machine, 120Hz fixed-timestep simulation loop, adaptive difficulty mechanics, 8-sector progression, and Teacher/Parent Mode with deterministic class codes.
+• AI Alignment & Cyber Safety Curriculum: Authored and structured the 114-card educational dataset (content/messages.json), multi-turn escalating threads, and debrief quizzes covering prompt injection, reward hacking, oversight evasion, sycophancy, and sandbagging.
+• Formal Verification (Lean 4): Defined the formal invariants and game-rule specifications proven in Lean 4 (proofs/, zero sorry placeholders) alongside property-based TypeScript replay tests (docs/PROOFS.md).
+• Development Workflow: Directed iterative software implementation across 21 development waves using LLM-assisted code generation under human architectural specification, automated Zod schema validation, Vitest unit/soak testing, and GitHub Actions CI verification.
 # Firewall Run
 
 **It's 199X. A rogue AI called NEUROTRON is getting smarter by the second. You are the last oversight pilot.**
