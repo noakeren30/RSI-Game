@@ -1,4 +1,4 @@
-I designed Firewall Run to teach cyber safety and AI alignment through an arcade game. I spent a lot of time developing the idea and directing the project, and I used an LLM agent to write the code. I uploaded it to GitHub on December 10, 2026, to share it as part of my RSI application.
+I designed Firewall Run to teach cyber safety and AI alignment through an arcade game. I spent a lot of time developing the idea and directing the project, and I used an LLM agent to help with writing the code. I uploaded it to GitHub on December 10, 2026, to share it as part of my RSI application.
 
 # Firewall Run
 
