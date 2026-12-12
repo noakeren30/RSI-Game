@@ -352,7 +352,9 @@ npm run build
 
 The output in `dist/` is static and uses relative paths (`base: './'`), so it works on any static host, including a GitHub Pages sub-path.
 
-**Live site:** https://noakeren30.github.io/RSI-Game/ . CI deploys it to GitHub Pages after every push to `main`, but only when every check and proof passes. In the repository settings, Settings → Pages → Source must be set to **GitHub Actions**.
+**Live on Vercel:** https://rsi-game.vercel.app . Deploy with `vercel deploy --prod` ([`vercel.json`](vercel.json) runs the full `npm run build`, type-check included).
+
+**GitHub Pages:** https://noakeren30.github.io/RSI-Game/ . CI deploys it to GitHub Pages after every push to `main`, but only when every check and proof passes. In the repository settings, Settings → Pages → Source must be set to **GitHub Actions**.
 
 ---
 

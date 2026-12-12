@@ -25,5 +25,6 @@
 
 ## Release
 - ✅ `npm run build` produces a static site with relative paths; offline service worker
+- ✅ Live on Vercel: https://rsi-game.vercel.app
 - ✅ CI deploys to GitHub Pages from `main` once every check passes (https://noakeren30.github.io/RSI-Game/)
 - ⏳ Tag the release `v1.0.0`

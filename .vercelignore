@@ -1,0 +1,8 @@
+# Vercel builds from source: keep the upload small and private files out.
+node_modules
+dist
+proofs/.lake
+.claude
+.env
+.env.*
+coverage
